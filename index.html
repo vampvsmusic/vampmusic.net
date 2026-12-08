@@ -10,6 +10,9 @@
 <meta property="og:description" content="Don Foolio's $250 Cash Tournament. Free to enter.">
 <meta property="og:url" content="https://vampmusic.net/">
 <meta name="theme-color" content="#0A0A0C">
+<meta property="og:image" content="https://vampmusic.net/bg.jpg">
+<link rel="preload" as="image" href="bg-mobile.jpg" media="(max-width:899px)">
+<link rel="preload" as="image" href="bg.jpg" media="(min-width:900px)">
 <title>THE VAMP NETWORK</title>
 <style>
 /* VOICE underground insider, says less
@@ -32,6 +35,15 @@ a{color:#fff}a:focus-visible,button:focus-visible{outline:2px solid var(--flare)
 <body>
 <style>
 .wrap{max-width:440px;min-height:100svh;margin:0 auto;padding:clamp(32px,8vw,56px) 26px 30px;display:flex;flex-direction:column;gap:28px}
+/* background art: banner on phones, full scene behind the page on computers */
+.art{display:block;width:100%;aspect-ratio:2940/1327;background:url(bg-mobile.jpg) center/cover no-repeat;position:relative}
+.art::after{content:"";position:absolute;inset:auto 0 0 0;height:45%;background:linear-gradient(to bottom,rgba(10,10,12,0),#0A0A0C)}
+@media (min-width:900px){
+  html{background:#0A0A0C url(bg.jpg) center top/cover no-repeat fixed}
+  body{background:transparent}
+  .art{display:none}
+  .wrap{min-height:auto;margin:48px auto;background:rgba(10,10,12,.82);border:1.5px solid #3A2A30;box-shadow:8px 8px 0 #6E0A17}
+}
 .kick{color:var(--ash);letter-spacing:2px;font-size:11px}
 h1{margin:0;font:400 clamp(44px,15.5vw,84px)/.9 Impact,"Anton","Haettenschweiler","Arial Narrow Bold",sans-serif;color:#fff;text-transform:uppercase;letter-spacing:0;overflow-wrap:anywhere}
 .close{color:var(--ash)}
@@ -56,6 +68,7 @@ h1{margin:0;font:400 clamp(44px,15.5vw,84px)/.9 Impact,"Anton","Haettenschweiler
 details summary{cursor:pointer;color:var(--ash);font-size:11px}
 code{font:inherit;color:var(--ink);word-break:break-all}
 </style>
+<div class="art" role="img" aria-label="Two VAMP characters in crowns, headphones and chains under a full moon with bats, in front of a castle"></div>
 <main class="wrap">
 <h1>THE VAMP<br>NETWORK</h1>
 <div class="live"><span class="pill">● LIVE</span><span class="kick">CURRENT TOURNAMENT</span></div>
