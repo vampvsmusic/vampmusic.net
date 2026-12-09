@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 280" aria-hidden="true">
+<defs>
+<mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="240" height="280">
+<rect width="240" height="280" fill="#fff"/>
+<g fill="#000">
+<g transform="rotate(-18 120 55)">
+<ellipse cx="104" cy="78" rx="15" ry="11"/>
+<ellipse cx="160" cy="70" rx="15" ry="11"/>
+<rect x="114" y="22" width="6" height="56"/>
+<rect x="170" y="14" width="6" height="56"/>
+<polygon points="114,22 176,14 176,28 114,36"/>
+</g>
+<g transform="rotate(-18 205 115)">
+<ellipse cx="196" cy="128" rx="14" ry="10"/>
+<rect x="205" y="80" width="6" height="48"/>
+<path d="M211 80c4 10 18 14 16 32c-1 6-4 9-6 11c2-12-4-20-10-24z"/>
+</g>
+</g>
+</mask>
+</defs>
+<path mask="url(#m)" fill="#D4142A" d="M122 0H240V280L226 272Q212 230 180 200Q154 170 118 162Q64 156 6 178C20 166 34 150 46 130C60 104 78 82 88 56C98 34 108 16 122 0Z"/>
+</svg>
