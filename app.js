@@ -4,7 +4,6 @@
   var C = window.VAMP || {};
   var $ = function (id) { return document.getElementById(id); };
   var sub = $("sub"), dl = $("dl"), close = $("close"), name = $("tName");
-  if (C.tournamentName && name) name.textContent = C.tournamentName;
   if (C.closesText && close) close.firstChild.textContent = C.closesText;
   if (C.beatFile && dl) { dl.setAttribute("href", C.beatFile); dl.setAttribute("download", C.beatDownloadName || C.beatFile); }
   var info = document.querySelector("[data-beatinfo]");

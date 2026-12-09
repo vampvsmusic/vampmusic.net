@@ -3,9 +3,6 @@
 //  Keep the quotes and commas exactly as they are.
 // =====================================================================
 window.VAMP = {
-  // Big red line under "THE VAMP NETWORK"
-  tournamentName: "DON FOOLIO'S $250 CASH TOURNAMENT‼️",
-
   // Shown under the title. Eastern time.
   closesText: "closes fri 12/11 · 11:59pm ET",
 
