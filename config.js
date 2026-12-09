@@ -3,7 +3,7 @@
 //  Keep the quotes and commas exactly as they are.
 // =====================================================================
 window.VAMP = {
-  // Shown under the title. Eastern time.
+  // Shown next to the countdown. Eastern time.
   closesText: "closes fri 12/11 · 11:59pm ET",
 
   // Exact closing moment in UTC (11:59pm ET = 04:59 UTC the next day).
