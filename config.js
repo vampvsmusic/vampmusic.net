@@ -4,11 +4,11 @@
 // =====================================================================
 window.VAMP = {
   // Shown next to the countdown. Eastern time.
-  closesText: "closes fri 12/11 · 11:59pm ET",
+  closesText: "SAT 12/19 · 11:59PM ET",
 
   // Exact closing moment in UTC (11:59pm ET = 04:59 UTC the next day).
   // After this time the submit button switches to "entries closed".
-  closesAtUTC: "2026-12-12T04:59:00Z",
+  closesAtUTC: "2026-12-20T04:59:00Z",
 
   // Google Form link for entries (must start with https://docs.google.com/forms/ or https://forms.gle/)
   formLink: "https://docs.google.com/forms/d/e/1FAIpQLSc2Bn8ubNr7Oq63W_P1ZzYWgLbgFm3xFMVwJb5cLaEJ_WkCPA/viewform",

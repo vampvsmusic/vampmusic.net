@@ -3,7 +3,7 @@
   if (window.top !== window.self) { window.top.location = window.self.location; return; }
   var C = window.VAMP || {};
   var $ = function (id) { return document.getElementById(id); };
-  var sub = $("sub"), dl = $("dl"), when = $("when"), cdv = $("cdv"), closeLbl = $("close");
+  var sub = $("sub"), dl = $("dl"), when = $("when"), cdv = $("cdv"), closeLbl = $("close"), ext = $("ext");
   if (C.closesText && when) when.textContent = C.closesText;
   if (C.beatFile && dl) { dl.setAttribute("href", C.beatFile); dl.setAttribute("download", C.beatDownloadName || C.beatFile); }
   var info = document.querySelector("[data-beatinfo]");
@@ -22,12 +22,17 @@
     if (ms <= 0) {
       sub.removeAttribute("href"); sub.setAttribute("aria-disabled", "true");
       sub.firstElementChild.textContent = "> entries closed";
-      if (closeLbl) closeLbl.textContent = "status:";
+      if (closeLbl) closeLbl.textContent = "STATUS";
       if (cdv) cdv.textContent = "ENTRIES CLOSED";
+      if (ext) ext.textContent = "ENTRIES CLOSED · WINNER ANNOUNCED SUN 12/20";
+      document.body.classList.remove("urgent");
       return true;
     }
+    var last = ms < 86400000;
+    document.body.classList.toggle("urgent", last);
+    if (ext && last) ext.textContent = "LAST DAY TO ENTER · CLOSES TONIGHT";
     var t = Math.floor(ms / 1000), d = Math.floor(t / 86400), h = Math.floor(t % 86400 / 3600), m = Math.floor(t % 3600 / 60), s = t % 60;
-    if (cdv) cdv.innerHTML = pad(d) + "<u>d</u> " + pad(h) + "<u>h</u> " + pad(m) + "<u>m</u> " + pad(s) + "<u>s</u>";
+    if (cdv) cdv.innerHTML = pad(d) + "<u>d</u> " + pad(h) + "<u>h</u>" + (cdv.className.indexOf("two") > -1 ? "<br>" : " ") + pad(m) + "<u>m</u> " + pad(s) + "<u>s</u>";
   }
   if (!tick()) { var iv = setInterval(function () { if (tick()) clearInterval(iv); }, 1000); }
 
@@ -36,6 +41,8 @@
   if (au && wv) {
     if (C.beatFile) au.setAttribute("src", C.beatFile);
     var peaks = (wv.getAttribute("data-peaks") || "").split(",").map(Number), bars = [];
+    var tkwf = $("tkwf");
+    if (tkwf) peaks.forEach(function (v) { var i = document.createElement("i"); i.style.height = Math.max(2, v / 8 * 100) + "%"; tkwf.appendChild(i); });
     peaks.forEach(function (v) { var b = document.createElement("span"); b.style.height = Math.max(2, v / 8 * 100) + "%"; wv.appendChild(b); bars.push(b); });
     function fmt(x) { x = Math.floor(x || 0); return Math.floor(x / 60) + ":" + pad(x % 60); }
     function paint() {

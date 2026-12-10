@@ -7,7 +7,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; font-src data:; img-src 'self' data:; media-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="description" content="THE VAMP NETWORK: free-to-enter cash song tournaments for unsigned artists. Download the beat, record your song, submit your entry.">
 <meta property="og:title" content="VAMP X DONFOOLIO · LIVE TOURNAMENT">
-<meta property="og:description" content="FT. YOU · BEAT. FCO · PRIZE POOL. $250 · Free to enter.">
+<meta property="og:description" content="FT. YOU · BEAT. FCO · PRIZE POOL $250 · Free to enter · Deadline extended to Sat 12/19.">
 <meta property="og:url" content="https://vampmusic.net/">
 <meta name="theme-color" content="#0A0A0C">
 <meta property="og:image" content="https://vampmusic.net/og.png">
@@ -87,22 +87,43 @@ code{font:inherit;color:var(--ink);word-break:break-all}
 @media (prefers-reduced-motion:reduce){.typed{width:20ch}}
 @media (max-width:360px){.ps{font-size:11px}.prize .s{letter-spacing:1px;font-size:10px}}
 </style>
-<img class="bat" src="bat.png" alt="" aria-hidden="true" width="462" height="538">
 <main class="wrap">
+<style>
+.tk{background:#f4efe8;color:#0a0a0c;border-radius:8px;position:relative;font-family:"JB",ui-monospace,monospace}
+.xb{background:var(--blood);color:#fff;font:700 10px/1.2 "JB",ui-monospace,monospace;letter-spacing:1.5px;padding:8px 14px;border-radius:8px 8px 0 0}
+.bite{position:absolute;top:-1px;right:34px;display:flex;gap:10px;z-index:3}
+.bite i{width:10px;height:12px;background:var(--bg);clip-path:polygon(0 0,100% 0,50% 100%)}
+.tk small{display:block;font-size:9px;line-height:1.4;letter-spacing:1.5px;color:#7a7072}
+.tk h1{margin:4px 0;font:700 clamp(16px,5vw,21px)/1.1 "JB",ui-monospace,monospace;letter-spacing:-.5px;color:#0a0a0c}
+.tk p{margin:0;font-size:10.5px;line-height:1.4;color:#2a2426}
+.tk .lv{color:var(--blood);font-weight:700}
+.sd{display:flex}
+.mn{flex:1;min-width:0;padding:14px 12px 12px 14px}
+.st{width:clamp(104px,30%,124px);flex:none;border-left:1.5px dashed #c9c0b8;padding:14px 10px 12px 12px;position:relative;display:flex;flex-direction:column;gap:8px}
+.st:before,.st:after{content:"";position:absolute;left:-9px;width:16px;height:16px;border-radius:50%;background:var(--bg)}
+.st:before{top:-9px}.st:after{bottom:-9px}
+.pz b{display:block;font:700 26px/1 "JB",ui-monospace,monospace;letter-spacing:-1px;color:var(--blood)}
+#cdv{display:block;font:700 15px/1.25 "JB",ui-monospace,monospace;color:#0a0a0c;font-variant-numeric:tabular-nums}
+#cdv u{text-decoration:none;color:var(--blood)}
+.tk .when{color:#7a7072;letter-spacing:.5px}
+.wf{display:grid;grid-template-columns:repeat(40,1fr);align-items:end;height:22px;gap:1px;margin-top:10px}
+.wf i{display:block;background:#0a0a0c}
+.sn{display:flex;justify-content:space-between;font-size:8px;letter-spacing:1px;color:#7a7072;margin-top:3px}
+body.urgent #cdv,body.urgent .pz b{animation:ur 1s ease-in-out infinite}
+body.urgent #cdv{color:var(--blood)}
+@keyframes ur{50%{opacity:.55}}
+@media (max-width:360px){.tk small{letter-spacing:.6px}}
+</style>
 <header class="hd">
-<div class="ps" aria-hidden="true"><i>vamp@music</i>:~$ <span class="typed">./tournament --live</span><span class="cur">▌</span></div>
-<div class="tag"><span class="pill"><span class="dot" aria-hidden="true"></span>LIVE</span><span class="no">TOURNAMENT_001</span></div>
-<h1 class="gl"><span class="l">VAMP <span class="x">X</span></span><span class="l">DONFOOLIO</span></h1>
-<div class="line">ft. <b>YOU</b><span class="sl">//</span>beat. <b>FCO</b></div>
+<div class="tk" role="group" aria-label="Tournament ticket">
+<div class="bite" aria-hidden="true"><i></i><i></i></div>
+<div class="xb" id="ext">DEADLINE EXTENDED → SAT 12/19</div>
+<div class="sd">
+<div class="mn"><small>ADMIT ONE · FREE ENTRY</small><h1>VAMP X DONFOOLIO</h1><p><span class="lv">●</span> LIVE TOURNAMENT · FT. YOU · BEAT. FCO</p><div class="wf" id="tkwf" aria-hidden="true"></div><div class="sn" aria-hidden="true"><span>VAMP-001-FCO</span><span>BEAT · 2:36</span></div></div>
+<div class="st"><div class="pz"><small>PRIZE POOL</small><b>$250</b></div><div><small id="close">CLOSES IN</small><output id="cdv" class="two" aria-live="off">--d --h --m --s</output></div><small class="when" id="when">SAT 12/19 · 11:59PM ET</small></div>
+</div>
+</div>
 </header>
-
-<section class="prize" aria-label="Prize pool">
-<div class="k">PRIZE_POOL</div>
-<div class="amt"><span>$</span>250</div>
-<div class="s">CASH · 1 WINNER · PAID VIA ZELLE</div>
-</section>
-
-<div class="cd" id="cd"><span id="close">entries close in</span><output id="cdv" aria-live="off">--d --h --m --s</output><span id="when">closes fri 12/11 · 11:59pm ET</span></div>
 
 <section class="grp" aria-label="Official beat">
 <div class="lbl"><b>//01</b> the beat</div>
@@ -142,19 +163,19 @@ we'll never ask for your password, a login code, or payment info. the only offic
 </style>
 <nav class="legal" aria-label="Legal">
 <details id="rules"><summary>OFFICIAL RULES</summary><div class="doc">
-<p>Open V.E.R.S.E. Official Rules. Last updated December 7, 2026.</p>
+<p>Open V.E.R.S.E. Official Rules. Last updated December 9, 2026.</p>
 <ol>
-<li><b>Sponsor.</b> The Open V.E.R.S.E., presented as Don Foolio's $250 Cash Tournament (the "Competition"), is run by VAMPMUSIC, LLC, a Florida limited liability company ("VAMP"). The $250 prize is funded by Don Foolio ("Prize Sponsor"). The Prize Sponsor has no role in judging. Contact: <a href="mailto:vampmusicapp@gmail.com">vampmusicapp@gmail.com</a>.</li>
+<li><b>Sponsor.</b> The Open V.E.R.S.E., presented as Don Foolio's $250 Cash Tournament (the "Competition"), is run by VAMPMUSIC, LLC, a Florida limited liability company ("VAMP"). The $250 prize is funded by Don Foolio ("Prize Sponsor"). The Prize Sponsor has no role in judging. Contact: <a href="mailto:vampmusicnetwork@gmail.com">vampmusicnetwork@gmail.com</a>.</li>
 <li><b>No purchase necessary.</b> Entry is free. Paying or buying anything does not improve your chances. Void where prohibited.</li>
 <li><b>Eligibility.</b> Open to legal residents of the United States who are 18 or older, or 13 to 17 with written permission of a parent or legal guardian who agrees to these rules. No one under 13 may enter. VAMP owners, judges and their immediate families may not enter.</li>
-<li><b>Entry period.</b> Entries open December 7, 2026 and close Friday, December 11, 2026 at 11:59pm Eastern Time. Late entries are not accepted.</li>
+<li><b>Entry period.</b> Entries open December 7, 2026 and close Saturday, December 19, 2026 at 11:59pm Eastern Time (extended from the original Friday, December 11 deadline). Late entries are not accepted.</li>
 <li><b>How to enter.</b> Download the official beat from this page, record an original song on it, upload it with a link anyone can play, and submit the official Google Form linked on this page. Limit one entry per person and per Google account.</li>
 <li><b>Entry requirements.</b> Your song must use the official beat, be your original work (and any featured artists'), contain no uncleared samples or other people's recordings, and contain no hate speech, threats, or content targeting a real private person. VAMP may disqualify any entry that breaks these rules.</li>
 <li><b>Beat license.</b> The beat is licensed to you only for this Competition. You may not sell, distribute or commercially release a song on it without a written agreement with VAMP and the producer.</li>
 <li><b>Your rights.</b> You keep ownership of your lyrics and vocals. By entering you give VAMP a non-exclusive, royalty-free, worldwide permission to host, stream, post and promote your entry and to use your artist name, image and likeness to promote this Competition.</li>
-<li><b>Judging.</b> Verified VAMP members vote in THE VAMP NETWORK Discord on December 12, 2026, judging lyrics, delivery, creativity and use of the beat. The entry with the most votes wins. If there is a tie, VAMP staff vote to break it. Decisions are final.</li>
+<li><b>Judging.</b> Verified VAMP members vote in THE VAMP NETWORK Discord on December 20, 2026, judging lyrics, delivery, creativity and use of the beat. The entry with the most votes wins. If there is a tie, VAMP staff vote to break it. Decisions are final.</li>
 <li><b>Prize.</b> One winner receives $250 USD, paid by Zelle from VAMP's business account within 7 days after the winner's confirmation is signed. No substitutions. The winner is responsible for any taxes on the prize. Odds of winning depend on the number and quality of entries.</li>
-<li><b>Winner announcement.</b> The winner is announced December 12, 2026 on @vampmusicapp. VAMP contacts the winner only from @vampmusicapp or vampmusicapp@gmail.com. The winner must reply within 72 hours and sign a short winner confirmation, or VAMP may pick the runner-up. A winner under 18 is paid through their parent or guardian, who signs for them.</li>
+<li><b>Winner announcement.</b> The winner is announced December 20, 2026 on @vampmusicapp. VAMP contacts the winner only from @vampmusicapp or vampmusicnetwork@gmail.com. The winner must reply within 72 hours and sign a short winner confirmation, or VAMP may pick the runner-up. A winner under 18 is paid through their parent or guardian, who signs for them.</li>
 <li><b>Scam warning.</b> VAMP will never ask for money, a password, a login code or payment card details to enter or to claim a prize. Report impersonators to @vampmusicapp.</li>
 <li><b>Privacy.</b> Entry information is handled as described in the Privacy Policy on this page.</li>
 <li><b>Changes and cancellation.</b> If fraud, technical failure or anything else outside VAMP's control affects the Competition, VAMP may change or cancel it and will announce that publicly.</li>
@@ -163,7 +184,7 @@ we'll never ask for your password, a login code, or payment info. the only offic
 </ol></div></details>
 
 <details id="privacy"><summary>PRIVACY POLICY</summary><div class="doc">
-<p>Last updated December 7, 2026. This policy covers this page and the Open V.E.R.S.E. entry form, run by VAMPMUSIC, LLC ("VAMP").</p>
+<p>Last updated December 9, 2026. This policy covers this page and the Open V.E.R.S.E. entry form, run by VAMPMUSIC, LLC ("VAMP").</p>
 <h3>What this page collects</h3>
 <p>Nothing. It sets no cookies, runs no analytics or ad trackers, and loads nothing from other companies. The service that hosts the page may keep standard technical logs (such as IP address and browser type) under its own privacy policy.</p>
 <h3>What the entry form collects</h3>
@@ -177,13 +198,13 @@ we'll never ask for your password, a login code, or payment info. the only offic
 <h3>Children</h3>
 <p>No one under 13 may enter, and VAMP does not knowingly collect information from anyone under 13. If you believe a child under 13 has submitted information, email VAMP and it will be deleted. Entrants 13 to 17 need a parent or guardian's permission.</p>
 <h3>Your choices</h3>
-<p>Email <a href="mailto:vampmusicapp@gmail.com">vampmusicapp@gmail.com</a> to see, correct or delete your information, or to withdraw your entry.</p>
+<p>Email <a href="mailto:vampmusicnetwork@gmail.com">vampmusicnetwork@gmail.com</a> to see, correct or delete your information, or to withdraw your entry.</p>
 <h3>Changes</h3>
 <p>If this policy changes, the date at the top changes too.</p>
 </div></details>
 
 <details id="terms"><summary>TERMS OF USE</summary><div class="doc">
-<p>Last updated December 7, 2026. By using this page you agree to these terms.</p>
+<p>Last updated December 9, 2026. By using this page you agree to these terms.</p>
 <h3>The page</h3>
 <p>This page is run by VAMPMUSIC, LLC. It is provided as is, without warranties of any kind, and may change or go offline at any time.</p>
 <h3>The beat</h3>
@@ -195,17 +216,17 @@ we'll never ask for your password, a login code, or payment info. the only offic
 <h3>Limits</h3>
 <p>To the extent the law allows, VAMP is not liable for indirect or consequential damages from using this page or the beat, and its total liability is limited to $100.</p>
 <h3>Law</h3>
-<p>These terms are governed by the laws of the State of Florida. Questions: <a href="mailto:vampmusicapp@gmail.com">vampmusicapp@gmail.com</a>.</p>
+<p>These terms are governed by the laws of the State of Florida. Questions: <a href="mailto:vampmusicnetwork@gmail.com">vampmusicnetwork@gmail.com</a>.</p>
 </div></details>
 
 <details id="copyright"><summary>COPYRIGHT AND TAKEDOWNS</summary><div class="doc">
-<p>VAMP respects copyright. If you believe an entry or anything on this page uses your work without permission, email <a href="mailto:vampmusicapp@gmail.com">vampmusicapp@gmail.com</a> with: your name and contact details, the work you own, where the copy appears, a statement that you believe in good faith the use is not authorized, a statement that your notice is accurate and that you are the owner or authorized to act for them, and your signature. VAMP will review it and remove material that infringes.</p>
+<p>VAMP respects copyright. If you believe an entry or anything on this page uses your work without permission, email <a href="mailto:vampmusicnetwork@gmail.com">vampmusicnetwork@gmail.com</a> with: your name and contact details, the work you own, where the copy appears, a statement that you believe in good faith the use is not authorized, a statement that your notice is accurate and that you are the owner or authorized to act for them, and your signature. VAMP will review it and remove material that infringes.</p>
 </div></details>
 
 <details id="accessibility"><summary>ACCESSIBILITY</summary><div class="doc">
-<p>VAMP wants everyone to be able to enter. This page is built to work with screen readers, keyboards and zoom, with high-contrast text. If anything gets in your way, email <a href="mailto:vampmusicapp@gmail.com">vampmusicapp@gmail.com</a> and VAMP will help you enter another way.</p>
+<p>VAMP wants everyone to be able to enter. This page is built to work with screen readers, keyboards and zoom, with high-contrast text. If anything gets in your way, email <a href="mailto:vampmusicnetwork@gmail.com">vampmusicnetwork@gmail.com</a> and VAMP will help you enter another way.</p>
 </div></details>
-<div class="fine">© 2026 VAMPMUSIC, LLC · Florida · <a href="mailto:vampmusicapp@gmail.com">vampmusicapp@gmail.com</a><br>Not affiliated with Instagram, Meta, Discord or Google.</div>
+<div class="fine">© 2026 VAMPMUSIC, LLC · Florida · <a href="mailto:vampmusicnetwork@gmail.com">vampmusicnetwork@gmail.com</a><br>Not affiliated with Instagram, Meta, Discord or Google.</div>
 </nav>
 </main>
 
