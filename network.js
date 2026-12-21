@@ -29,7 +29,7 @@
   function ariaHide(t) { return h("span", { "aria-hidden": "true", text: t }); }
   function handle(s) { return (s || "").replace(/^@+/, "").replace(/[^A-Za-z0-9._]/g, ""); }
   function igUrl(s) { s = handle(s); return s ? "https://instagram.com/" + encodeURIComponent(s) : null; }
-  function media(p) { return p ? (/^(https:\/\/|\/)/.test(p) ? p : MEDIA + p.split("/").map(encodeURIComponent).join("/")) : null; }
+  function media(p) { return p ? (/^(https?:\/\/|\/)/.test(p) ? p : MEDIA + p.split("/").map(encodeURIComponent).join("/")) : null; }
   function fmtDate(d) { return new Date(d).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }); }
   function fmtDay(d) { return new Date(d).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }); }
   function money(c) { return "$" + Math.round((c || 0) / 100).toLocaleString(); }
