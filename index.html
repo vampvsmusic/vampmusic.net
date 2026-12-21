@@ -65,9 +65,10 @@ h1.gl{animation:gl 6s infinite}
 .lbl b{color:var(--blood);font-weight:700}
 .grp{display:flex;flex-direction:column;gap:10px}
 .pl{display:flex;align-items:center;gap:10px;border:1px solid var(--line);padding:10px 12px}
-.pb{flex:none;background:none;border:1px solid #fff;color:#fff;font:700 11px/1 "JB",ui-monospace,monospace;padding:8px 9px;cursor:pointer;min-width:62px}
+.pb{flex:none;background:none;border:1px solid #fff;color:#fff;font:700 .75rem/1 "JB",ui-monospace,monospace;padding:0 12px;cursor:pointer;min-width:84px;min-height:44px;touch-action:manipulation}
+.pb[aria-busy=true]{color:var(--ash);border-color:var(--ash)}
 .pb:hover{background:#fff;color:var(--bg)}
-.wv{flex:1;display:grid;grid-template-columns:repeat(40,1fr);align-items:end;height:30px;cursor:pointer;font:16px/1 "JB",monospace}
+.wv{flex:1;display:grid;grid-template-columns:repeat(40,1fr);align-items:end;height:44px;cursor:pointer;font:16px/1 "JB",monospace;touch-action:manipulation}
 .wv span{display:block;background:#4a3a40;margin:0 1px}
 .wv span.on{background:var(--blood)}
 .tm{flex:none;color:var(--ash);font-size:11px;font-variant-numeric:tabular-nums}
@@ -128,7 +129,7 @@ body.urgent #cdv{color:var(--blood)}
 <section class="grp" aria-label="Official beat">
 <div class="lbl"><b>//01</b> the beat</div>
 <div class="pl"><button class="pb" id="pb" type="button" aria-label="Play beat preview">▶ PLAY</button><div class="wv" id="wv" data-peaks="8,5,4,7,6,4,6,6,5,5,6,5,5,6,6,4,6,6,4,5,6,5,6,6,6,5,6,5,4,5,6,4,6,6,5,5,6,6,4,1" role="slider" aria-label="Seek" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0"></div><span class="tm" id="tm">0:00</span></div>
-<audio id="au" src="beat.mp3" preload="none"></audio>
+<audio id="au" src="preview.mp3" preload="metadata" playsinline></audio>
 <a class="btn dl" id="dl" href="beat.mp3" download="VAMP_VS_MUSIC_TOURNAMENT_1_3.mp3"><span>&gt; download beat</span><span>.mp3 ↓</span></a>
 <div class="meta" data-beatinfo>VAMP_VS_MUSIC_TOURNAMENT_1_3.mp3 · 2:36 · 320k · 6.3 MB</div>
 </section>
@@ -230,7 +231,7 @@ we'll never ask for your password, a login code, or payment info. the only offic
 </nav>
 </main>
 
-<script src="config.js?v=20261209"></script>
-<script src="app.js?v=20261209"></script>
+<script src="config.js?v=20261221"></script>
+<script src="app.js?v=20261221"></script>
 </body>
 </html>

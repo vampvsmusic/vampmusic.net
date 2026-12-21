@@ -15,6 +15,8 @@ window.VAMP = {
 
   // Beat: upload the mp3 to this repo, then put its file name here
   beatFile: "beat.mp3",
+  // Smaller 128k copy the PLAY button streams (fast on phones). Download still uses beatFile.
+  beatPreviewFile: "preview.mp3",
   beatDownloadName: "VAMP_VS_MUSIC_TOURNAMENT_1_3.mp3",
   beatInfo: "VAMP_VS_MUSIC_TOURNAMENT_1_3.mp3 · 2:36 · 320k · 6.3 MB"
 };
