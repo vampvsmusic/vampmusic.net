@@ -147,3 +147,50 @@ h2.sec{font-size:.75rem;letter-spacing:.14em;color:var(--ash);margin:2rem 0 .5re
   .ls a,.ls .row{grid-template-columns:1fr auto}
   .ls .perm{display:none}
 }
+
+/* ---------- feed ---------- */
+.ring{list-style:none;margin:0 0 1rem;padding:.25rem 0 .5rem;display:flex;gap:1rem;overflow-x:auto;border-bottom:1px solid var(--line)}
+.ring li{flex:none}
+.ring a{display:flex;flex-direction:column;align-items:center;gap:.35rem;text-decoration:none;width:4.75rem;color:var(--ash);font-size:.75rem;text-align:center}
+.ring a span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;width:100%}
+.ring .fa{width:3.75rem;height:3.75rem;font-size:1.25rem;box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--blood)}
+.fa{width:2.25rem;height:2.25rem;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--panel);border:1px solid var(--line);color:var(--red-text);font-weight:700;overflow:hidden}
+.fa img{width:100%;height:100%;object-fit:cover}
+.fpost{display:flex;align-items:center;gap:.5rem;border:1px solid var(--line);background:var(--panel);padding:0 .75rem;margin-bottom:.75rem}
+.fake-in{flex:1;min-height:48px;background:none;border:0;color:var(--ash);font:inherit;text-align:left;cursor:pointer}
+.ftabs{display:flex;gap:.25rem;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-bottom:1rem}
+.ftabs button{min-height:44px;padding:0 .75rem;background:none;border:0;border-bottom:2px solid transparent;color:var(--ash);font:inherit;cursor:pointer}
+.ftabs button[aria-pressed=true]{color:#fff;border-bottom-color:var(--blood)}
+.ftabs .sp{flex:1}
+.ftabs .vm{min-width:44px;font-size:1rem}
+.flist{display:flex;flex-direction:column;gap:1.25rem;max-width:34rem;margin:0 auto}
+.fcard{border:1px solid var(--line);background:var(--panel)}
+.fh{display:flex;align-items:center;gap:.6rem;padding:.6rem .75rem}
+.fw{flex:1;display:flex;flex-direction:column;line-height:1.3}
+.fw b a{color:#fff;text-decoration:none;display:inline-block;min-height:24px;padding:2px 0}
+.fw b a:hover{text-decoration:underline}
+.fw span{color:var(--ash);font-size:.75rem}
+.fh time{color:var(--ash);font-size:.75rem}
+.fm{position:relative;aspect-ratio:1/1;background:#000;border-top:1px solid var(--line);border-bottom:1px solid var(--line);overflow:hidden}
+.fm>img{width:100%;height:100%;object-fit:cover;display:block}
+.fm.txt{aspect-ratio:auto;min-height:10rem;display:flex;align-items:center;padding:1.5rem 1.25rem;background:linear-gradient(160deg,rgba(212,20,42,.18),transparent 65%)}
+.fm.txt p{margin:0;font-size:1.125rem;line-height:1.45;color:#fff;font-weight:700;white-space:pre-wrap;overflow-wrap:anywhere}
+.cv{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:1rem}
+.cv-type{color:#fff;font-size:.75rem;letter-spacing:.12em;opacity:.9}
+.cv-title{font:700 clamp(1.25rem,6vw,2rem)/1.05 "JB",ui-monospace,monospace;text-transform:uppercase;color:#fff;overflow-wrap:anywhere;text-shadow:0 2px 12px rgba(0,0,0,.6)}
+.cv-bars{display:flex;align-items:center;gap:3px;height:28%}
+.cv-bars i{flex:1;background:rgba(255,255,255,.75)}
+.fp{position:absolute;right:.75rem;bottom:.75rem;min-height:44px;min-width:6rem;background:var(--bg);color:#fff;border:1px solid #fff;font:700 .75rem/1 "JB",monospace;cursor:pointer;touch-action:manipulation}
+.fp[aria-busy=true]{color:var(--ash);border-color:var(--ash)}
+.fx{display:flex;flex-wrap:wrap;gap:.25rem;padding:.4rem .5rem 0}
+.fb{min-height:44px;display:inline-flex;align-items:center;gap:.3rem;padding:0 .6rem;background:none;border:0;color:#fff;font:inherit;font-size:.8125rem;cursor:pointer;text-decoration:none;overflow-wrap:anywhere}
+.fb:hover{color:var(--red-text)}
+.fc{margin:0;padding:.25rem .75rem .9rem;overflow-wrap:anywhere}
+.fc b{margin-right:.25rem}
+.fgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
+.gt{position:relative;aspect-ratio:1/1;padding:0;border:0;background:var(--panel);cursor:pointer;overflow:hidden;color:#fff;font:inherit}
+.gt>img{width:100%;height:100%;object-fit:cover;display:block}
+.gt .cv{padding:.5rem}
+.gt .cv-title{font-size:.8125rem}
+.gt .cv-type{font-size:.75rem}
+.gt.txt p{margin:0;padding:.5rem;font-size:.75rem;text-align:left;overflow:hidden;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical}

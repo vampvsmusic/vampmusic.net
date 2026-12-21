@@ -132,16 +132,91 @@
       }) : h("p", { class: "empty", text: "Nothing posted here yet." })];
   }
 
+  // ---------- feed: picture-first cards, tabs, list or grid ----------
+  var feedTab = "all", feedGrid = false;
+  function hue(str) { var x = 0; for (var i = 0; i < str.length; i++) x = (x * 31 + str.charCodeAt(i)) | 0; return Math.abs(x); }
+  function cover(u) { // generated cover art for a song or beat, in VAMP colours
+    var n = hue(u.id + u.title), ang = n % 360, tones = ["#D4142A", "#FF3D8B", "#FF8A3D", "#7A0F1E"];
+    var c1 = tones[n % 4], c2 = tones[(n >> 3) % 4];
+    var bars = h("div", { class: "cv-bars", "aria-hidden": "true" });
+    for (var i = 0; i < 28; i++) bars.appendChild(h("i", { style: "height:" + (18 + ((n >> (i % 16)) * (i + 7)) % 80) + "%" }));
+    var meta = [u.type_slug === "beat" ? "BEAT" : "SONG", u.extra && u.extra.bpm ? u.extra.bpm + " BPM" : null, u.extra && u.extra.key ? u.extra.key : null].filter(Boolean).join(" · ");
+    return h("div", { class: "cv", style: "background:radial-gradient(120% 90% at " + (n % 100) + "% 0%," + c1 + " 0%,transparent 60%),linear-gradient(" + ang + "deg," + c2 + "33,#0A0A0C 70%)" },
+      h("span", { class: "cv-type", text: meta }), bars, h("span", { class: "cv-title", text: u.title }));
+  }
+  function avatarFor(name, profile) {
+    var src = profile && profile.avatar_path ? media(profile.avatar_path) : null;
+    return h("span", { class: "fa", "aria-hidden": "true" }, src ? h("img", { src: src, alt: "" }) : (name || "?").charAt(0).toUpperCase());
+  }
+  function feedItems() {
+    var items = D.posts.map(function (p) { return { k: "post", t: p.created_at, p: p }; })
+      .concat(D.uploads.map(function (u) { return { k: u.type_slug === "beat" ? "beat" : "song", t: u.created_at, u: u }; }));
+    items.sort(function (a, b) { return Date.parse(b.t) - Date.parse(a.t); });
+    return items.filter(function (it) {
+      if (feedTab === "all") return true;
+      if (feedTab === "pictures") return it.k === "post" && (it.p.image_path || it.p.image_url);
+      if (feedTab === "posts") return it.k === "post";
+      return it.k === feedTab.replace(/s$/, "");
+    });
+  }
+  function share(btn, hash) {
+    var url = location.origin + location.pathname + "#" + hash;
+    var ok = function () { btn.textContent = "link copied"; setTimeout(function () { btn.textContent = "share"; }, 1800); };
+    try { navigator.clipboard.writeText(url).then(ok, function () { btn.textContent = url; }); } catch (e) { btn.textContent = url; }
+  }
+  function feedCard(it) {
+    var x = it.p || it.u, name = it.p ? x.author_name : x.creator_name, prof = profileById(x.profile_id);
+    var ig = igUrl(x.ig_handle), who = prof ? h("a", { href: lk("p-" + prof.id), text: name }) : h("span", { text: name });
+    var head = h("header", { class: "fh" }, avatarFor(name, prof),
+      h("div", { class: "fw" }, h("b", null, who), h("span", { text: [x.ig_handle ? "@" + handle(x.ig_handle) : null, x.city].filter(Boolean).join(" · ") })),
+      h("time", { datetime: it.t, text: fmtDay(it.t) }));
+    var body, actions = h("div", { class: "fx" });
+    if (it.p) {
+      var img = x.image_url || (x.image_path ? FN + "file?t=p&id=" + encodeURIComponent(x.id) : null);
+      body = img ? h("div", { class: "fm" }, h("img", { src: img, alt: "Picture posted by " + name, loading: "lazy" })) : h("div", { class: "fm txt" }, h("p", { text: x.body }));
+    } else {
+      body = h("div", { class: "fm" }, cover(x), playButton(x, "fp"));
+      add(actions, h("a", { class: "fb", href: dlSrc(x), download: "", "aria-label": "Download " + x.title }, "download ", ariaHide("↓")));
+      var ms = x.mission_id && D.missions.filter(function (m) { return m.id === x.mission_id; })[0];
+      if (ms) add(actions, h("a", { class: "fb", href: lk("m-" + ms.slug), text: "entry · " + ms.title }));
+    }
+    if (ig) add(actions, h("a", { class: "fb", href: ig, target: "_blank", rel: "noopener" }, "instagram ", ariaHide("↗"), h("span", { class: "sr", text: "(opens in a new tab)" })));
+    var sb = h("button", { class: "fb", type: "button", text: "share" }); sb.addEventListener("click", function () { share(sb, it.p ? "feed" : (prof ? "p-" + prof.id : "feed")); });
+    add(actions, sb);
+    var cap = it.p ? (x.image_url || x.image_path ? h("p", { class: "fc" }, h("b", { text: name }), " ", x.body) : null)
+                   : h("p", { class: "fc" }, h("b", { text: name }), " ", x.title);
+    return h("article", { class: "fcard" }, head, body, actions, cap);
+  }
+  function gridTile(it) {
+    var x = it.p || it.u, img = it.p && (x.image_url || (x.image_path ? FN + "file?t=p&id=" + encodeURIComponent(x.id) : null));
+    var inner = it.u ? cover(x) : img ? h("img", { src: img, alt: "Picture posted by " + x.author_name, loading: "lazy" }) : h("p", { text: x.body });
+    var t = h("button", { class: "gt" + (it.p && !img ? " txt" : ""), type: "button", "aria-label": (it.u ? x.title + " by " + x.creator_name : "Post by " + x.author_name) + ". Open in list view" }, inner);
+    t.addEventListener("click", function () { feedGrid = false; render(true); });
+    return t;
+  }
   function viewFeed() {
-    return [title("feed", "Posts from the network. Everything is reviewed before it shows up."),
-      h("div", { class: "rowbtns" }, h("button", { class: "btn", type: "button", on: { click: function () { openPost(); } }, text: "POST TO THE VAMP NETWORK" })),
-      D.posts.length ? D.posts.map(function (p) {
-        var ig = igUrl(p.ig_handle);
-        return h("article", { class: "card" },
-          h("div", { class: "by" }, h("b", { text: p.author_name }), ig ? [" · ", h("a", { href: ig, rel: "noopener", target: "_blank", text: "@" + handle(p.ig_handle) })] : null, " · ", fmtDate(p.created_at)),
-          h("p", { text: p.body }),
-          p.image_path ? h("img", { src: FN + "file?t=p&id=" + encodeURIComponent(p.id), alt: "Picture posted by " + p.author_name, loading: "lazy" }) : null);
-      }) : h("p", { class: "empty", text: "No posts yet. Be the first." })];
+    var tabs = [["all", "all"], ["pictures", "pictures"], ["songs", "songs"], ["beats", "beats"], ["posts", "posts"]];
+    var bar = h("div", { class: "ftabs", role: "group", "aria-label": "Feed sections" }, tabs.map(function (t) {
+      var b = h("button", { type: "button", "aria-pressed": feedTab === t[0] ? "true" : "false", text: t[1] });
+      b.addEventListener("click", function () { feedTab = t[0]; render(true); });
+      return b;
+    }), h("span", { class: "sp" }),
+      ["list", "grid"].map(function (m) {
+        var b = h("button", { type: "button", class: "vm", "aria-pressed": (m === "grid") === feedGrid ? "true" : "false", "aria-label": m + " view", text: m === "grid" ? "▦" : "☰" });
+        b.addEventListener("click", function () { feedGrid = m === "grid"; render(true); });
+        return b;
+      }));
+    var feat = D.profiles.filter(function (p) { return p.featured; });
+    var ring = feat.length ? h("ul", { class: "ring", "aria-label": "Featured on the network" }, feat.map(function (p) {
+      return h("li", null, h("a", { href: lk("p-" + p.id) }, avatarFor(p.display_name, p), h("span", { text: p.display_name })));
+    })) : null;
+    var items = feedItems();
+    return [h("h1", { class: "sr", text: "feed" }), ring,
+      h("div", { class: "fpost" }, h("span", { class: "dim", "aria-hidden": "true", text: "> " }),
+        h("button", { class: "fake-in", type: "button", on: { click: function () { openPost(); } }, text: "what's good? post to the network…" })),
+      bar,
+      items.length ? (feedGrid ? h("div", { class: "fgrid" }, items.map(gridTile)) : h("div", { class: "flist" }, items.map(feedCard)))
+        : h("p", { class: "empty", text: feedTab === "all" ? "Nothing on the feed yet. Be the first to post." : "Nothing in " + feedTab + " yet." })];
   }
 
   function viewDirectory(slug, label) {
@@ -241,25 +316,26 @@
   au.addEventListener("waiting", function () { if (!au.paused) setBtn(curBtn, "… LOADING", "Loading", true); });
   au.addEventListener("pause", function () { setBtn(curBtn, "▶ PLAY", "Play " + (curBtn && curBtn.dataset.t), false); });
   au.addEventListener("error", function () { setBtn(curBtn, "▶ RETRY", "Retry " + (curBtn && curBtn.dataset.t), false); });
+  function audioSrc(u) { return u.direct ? media(u.preview_path || u.file_path) : FN + "file?t=u&id=" + encodeURIComponent(u.id); }
+  function dlSrc(u) { return u.direct ? media(u.file_path) : audioSrc(u) + "&dl=1"; }
+  function playButton(u, cls) {
+    var label = u.title + " by " + u.creator_name, src = audioSrc(u);
+    var b = h("button", { class: cls || "pb", type: "button", "aria-label": "Play " + label, text: "▶ PLAY" });
+    b.dataset.t = label;
+    b.addEventListener("click", function () {
+      if (curBtn === b && !au.paused) { au.pause(); return; }
+      if (curBtn && curBtn !== b) setBtn(curBtn, "▶ PLAY", "Play " + curBtn.dataset.t, false);
+      if (curBtn !== b) { curBtn = b; au.src = src; }
+      setBtn(b, "… LOADING", "Loading " + label, true);
+      var p = au.play(); if (p && p.catch) p.catch(function (e) { if (e && e.name !== "AbortError") setBtn(b, "▶ RETRY", "Retry " + label, false); });
+    });
+    return b;
+  }
   function tracks(list, emptyText) {
     if (!list.length) return emptyText ? h("p", { class: "empty", text: emptyText }) : null;
     return h("div", null, list.map(function (u) {
-      // community uploads stream through the 'file' function, which only serves approved files
-      var src = u.direct ? media(u.preview_path || u.file_path) : FN + "file?t=u&id=" + encodeURIComponent(u.id);
-      var dl = u.direct ? media(u.file_path) : src + "&dl=1";
-      var isAudio = !u.mime || /^audio\//.test(u.mime);
-      var label = u.title + " by " + u.creator_name;
-      var b = isAudio ? h("button", { class: "pb", type: "button", "aria-label": "Play " + label, text: "▶ PLAY" }) : null;
-      if (b) {
-        b.dataset.t = label;
-        b.addEventListener("click", function () {
-          if (curBtn === b && !au.paused) { au.pause(); return; }
-          if (curBtn && curBtn !== b) setBtn(curBtn, "▶ PLAY", "Play " + curBtn.dataset.t, false);
-          if (curBtn !== b) { curBtn = b; au.src = src; }
-          setBtn(b, "… LOADING", "Loading " + label, true);
-          var p = au.play(); if (p && p.catch) p.catch(function (e) { if (e && e.name !== "AbortError") setBtn(b, "▶ RETRY", "Retry " + label, false); });
-        });
-      }
+      var dl = dlSrc(u), label = u.title + " by " + u.creator_name;
+      var b = (!u.mime || /^audio\//.test(u.mime)) ? playButton(u) : null;
       var bits = [u.type_slug ? u.type_slug.toUpperCase() : null, u.extra && u.extra.bpm ? u.extra.bpm + " BPM" : null, u.extra && u.extra.key ? u.extra.key : null, u.created_at ? fmtDay(u.created_at) : null].filter(Boolean).join(" · ");
       return h("div", { class: "trk" }, b,
         h("div", { class: "t" }, h("b", { text: u.title }), h("span", { text: u.creator_name + (bits ? " · " + bits : "") })),
@@ -351,15 +427,16 @@
     return h("div", { class: "fld" }, h("label", { for: id, text: label }), input, hint ? h("span", { class: "hint", id: id + "-h", text: hint }) : null);
   }
   function termsBlock(onReady) {
-    var box = h("div", { class: "terms", tabindex: "0", role: "region", "aria-label": "Terms and privacy" });
+    var box = h("div", { class: "terms", tabindex: "0", role: "region", "aria-label": "Terms of Use and Privacy Policy" });
     if (D.terms) add(box, md(D.terms.body_md)); else add(box, h("p", { text: "Terms are being finalized. Uploads open once they're published." }));
-    var cb = h("input", { type: "checkbox", id: "acc", disabled: true });
-    var note = h("span", { class: "hint", text: "Scroll to the bottom of the terms to unlock this." });
-    function check() { if (box.scrollTop + box.clientHeight >= box.scrollHeight - 8) { cb.disabled = false; note.textContent = ""; } }
-    box.addEventListener("scroll", check);
-    setTimeout(check, 50);
-    cb.addEventListener("change", onReady);
-    return { el: [h("div", { class: "fld" }, h("span", { class: "hint", text: "TERMS AND PRIVACY" }), box), h("label", { class: "chk", for: "acc" }, cb, "I've read and accept the terms"), note], cb: cb };
+    var c1 = h("input", { type: "checkbox", id: "acc" }), c2 = h("input", { type: "checkbox", id: "acc2" });
+    c1.addEventListener("change", onReady); c2.addEventListener("change", onReady);
+    return {
+      el: [h("div", { class: "fld" }, h("span", { class: "hint", text: "TERMS OF USE + PRIVACY POLICY" }), box),
+        h("label", { class: "chk", for: "acc" }, c1, "I agree to the Terms of Use"),
+        h("label", { class: "chk", for: "acc2" }, c2, "I've read and agree to the Privacy Policy")],
+      ok: function () { return c1.checked && c2.checked; }
+    };
   }
   var tsWidget = null, tsToken = "";
   function turnstileInto(slot, action, onToken) {
@@ -409,7 +486,7 @@
     var sendBtn = h("button", { class: "btn", type: "button", disabled: true, text: "> SEND FOR REVIEW" });
     var bar = h("i"), prog = h("div", { class: "prog", hidden: true }, bar);
     var t = termsBlock(ready), ts = h("div");
-    function ready() { sendBtn.disabled = !(t.cb.checked && tsToken && state.type && state.file); }
+    function ready() { sendBtn.disabled = !(t.ok() && tsToken && state.type && state.file); }
     function build() {
       step2.hidden = false; step2.textContent = "";
       var who = state.type.slug === "beat" ? "Producer name" : "Artist name";
@@ -459,7 +536,7 @@
     var sendBtn = h("button", { class: "btn", type: "button", disabled: true, text: "> POST FOR REVIEW" });
     var bar = h("i"), prog = h("div", { class: "prog", hidden: true }, bar);
     var t = termsBlock(ready), ts = h("div");
-    function ready() { sendBtn.disabled = !(t.cb.checked && tsToken && body.value.trim()); }
+    function ready() { sendBtn.disabled = !(t.ok() && tsToken && body.value.trim()); }
     sendBtn.addEventListener("click", function () {
       err.textContent = "";
       var name = $("p-name").value.trim(); if (!name) { err.textContent = "Add your name."; return; }
