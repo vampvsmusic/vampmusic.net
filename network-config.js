@@ -1,0 +1,17 @@
+// =====================================================================
+//  THE VAMP NETWORK settings. These keys are PUBLIC on purpose:
+//  the database only lets visitors read approved stuff.
+//  Never put a secret or service_role key in this file.
+// =====================================================================
+window.VAMPNET = {
+  supabaseUrl: "https://oevrnvtjnkvmshpdfjco.supabase.co",
+  publishableKey: "sb_publishable_IEL25o3aePT6gEtvyOZVYQ_2DIh4rjN",
+  turnstileSiteKey: "0x4AAAAAAG6N8JOVt1wY-35H",
+  // Which directory folder shows which profile role
+  roleFolders: {
+    artists: "artist", members: "member", producers: "producer",
+    influencers: "influencer", sponsors: "sponsor", studios: "studio"
+  },
+  // Re-check the database this often (ms) so edits show up without a refresh
+  refreshMs: 30000
+};

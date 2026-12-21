@@ -14,9 +14,10 @@ window.VAMP = {
   formLink: "https://docs.google.com/forms/d/e/1FAIpQLSc2Bn8ubNr7Oq63W_P1ZzYWgLbgFm3xFMVwJb5cLaEJ_WkCPA/viewform",
 
   // Beat: upload the mp3 to this repo, then put its file name here
-  beatFile: "beat.mp3",
+  // Paths are from the site root so the archived page in /missions/tournament-1/ still finds them.
+  beatFile: "/beat.mp3",
   // Smaller 128k copy the PLAY button streams (fast on phones). Download still uses beatFile.
-  beatPreviewFile: "preview.mp3",
+  beatPreviewFile: "/preview.mp3",
   beatDownloadName: "VAMP_VS_MUSIC_TOURNAMENT_1_3.mp3",
   beatInfo: "VAMP_VS_MUSIC_TOURNAMENT_1_3.mp3 · 2:36 · 320k · 6.3 MB"
 };
