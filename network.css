@@ -140,8 +140,8 @@ h2.sec{font-size:.75rem;letter-spacing:.14em;color:var(--ash);margin:2rem 0 .5re
 @media (max-width:48rem){
   .menu{display:inline-block}
   .shell{grid-template-columns:1fr}
-  .side{position:fixed;top:0;left:0;bottom:0;width:min(18rem,85vw);max-height:none;z-index:40;background:var(--bg);transform:translateX(-102%);transition:transform .18s;top:0;padding-top:4.5rem}
-  .side.open{transform:none;box-shadow:0 0 0 100vmax rgba(0,0,0,.6)}
+  .side{position:fixed;top:0;left:0;bottom:0;width:min(18rem,85vw);max-height:none;z-index:40;background:var(--bg);transform:translateX(-102%);visibility:hidden;transition:transform .18s,visibility 0s .18s;padding-top:4.5rem}
+  .side.open{transform:none;visibility:visible;transition:transform .18s;box-shadow:0 0 0 100vmax rgba(0,0,0,.6)}
   .acts{width:100%}
   .acts .btn{flex:1;justify-content:center}
   .ls a,.ls .row{grid-template-columns:1fr auto}

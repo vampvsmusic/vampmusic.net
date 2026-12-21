@@ -27,6 +27,7 @@
     el.appendChild(typeof c === "string" || typeof c === "number" ? document.createTextNode(String(c)) : c);
   }
   function ariaHide(t) { return h("span", { "aria-hidden": "true", text: t }); }
+  function lk(x) { return location.pathname + location.search + "#" + x; } // full in-page link
   function handle(s) { return (s || "").replace(/^@+/, "").replace(/[^A-Za-z0-9._]/g, ""); }
   function igUrl(s) { s = handle(s); return s ? "https://instagram.com/" + encodeURIComponent(s) : null; }
   function media(p) { return p ? (/^(https?:\/\/|\/)/.test(p) ? p : MEDIA + p.split("/").map(encodeURIComponent).join("/")) : null; }
@@ -102,7 +103,7 @@
       groups[sec].forEach(function (f) {
         var cur = route.folder === f.slug;
         var live = f.slug === "missions" && D.missions.some(function (m) { return missionState(m) === "open"; });
-        ul.appendChild(h("li", null, h("a", { href: "#/" + f.slug, "aria-current": cur ? "page" : null, on: { click: closeMenu } },
+        ul.appendChild(h("li", null, h("a", { href: lk(f.slug), "aria-current": cur ? "page" : null, on: { click: closeMenu } },
           h("span", { class: "h", "aria-hidden": "true", text: "#" }), f.name,
           live ? h("span", { class: "live", text: "● live" }) : null)));
       });
@@ -148,7 +149,7 @@
     var people = D.profiles.filter(function (p) { return p.role === role; });
     return [title(label, people.length + " in ~/vamp/" + slug),
       people.length ? h("ul", { class: "ls" }, people.map(function (p) {
-        return h("li", null, h("a", { href: "#/p/" + p.id },
+        return h("li", null, h("a", { href: lk("p-" + p.id) },
           h("span", { class: "perm", "aria-hidden": "true", text: "drwxr-x" }),
           h("span", { class: "nm" }, p.display_name, p.city ? h("small", { text: p.city }) : null, p.featured ? h("span", { class: "tagx feat", text: "featured" }) : null),
           h("span", { class: "meta", text: p.ig_handle ? "@" + handle(p.ig_handle) : "" })));
@@ -178,7 +179,7 @@
   function missionList(list) {
     return h("ul", { class: "ls" }, list.map(function (m) {
       var st = missionState(m);
-      return h("li", null, h("a", { href: "#/m/" + m.slug },
+      return h("li", null, h("a", { href: lk("m-" + m.slug) },
         h("span", { class: "perm", "aria-hidden": "true", text: m.kind === "beat_off" ? "beatoff" : "verse" }),
         h("span", { class: "nm" }, m.title, h("span", { class: "tagx" + (st === "open" ? " open" : ""), text: st === "open" ? "open" : st === "soon" ? "opens " + fmtDay(m.opens_at) : "closed" })),
         h("span", { class: "meta", text: money(m.payout_cents) })));
@@ -222,7 +223,7 @@
           h("div", null, h("dt", { text: "opens" }), h("dd", { text: fmtDate(m.opens_at) })),
           h("div", null, h("dt", { text: "closes" }), h("dd", { text: fmtDate(m.closes_at) })),
           m.winner_announced_at ? h("div", null, h("dt", { text: "winner announced" }), h("dd", { text: fmtDay(m.winner_announced_at) })) : null,
-          sponsor ? h("div", null, h("dt", { text: "prize sponsor" }), h("dd", null, h("a", { href: "#/p/" + sponsor.id, text: sponsor.display_name }))) : null,
+          sponsor ? h("div", null, h("dt", { text: "prize sponsor" }), h("dd", null, h("a", { href: lk("p-" + sponsor.id), text: sponsor.display_name }))) : null,
           h("div", null, h("dt", { text: "status" }), h("dd", null, cd)))),
       h("div", { class: "rowbtns" }, submit,
         m.slug === "tournament-1" ? h("a", { class: "btn ghost", href: "/missions/tournament-1/", text: "> OPEN THE ORIGINAL PAGE" }) : null),
@@ -274,7 +275,7 @@
     var ms = D.missions.filter(function (m) { return hit(m.title); });
     return [title("search: " + q, (people.length + ups.length + ms.length) + " results"),
       people.length ? [h("h2", { class: "sec", text: "//people" }), h("ul", { class: "ls" }, people.map(function (p) {
-        return h("li", null, h("a", { href: "#/p/" + p.id }, h("span", { class: "perm", "aria-hidden": "true", text: p.role }), h("span", { class: "nm", text: p.display_name }), h("span", { class: "meta", text: p.city || "" })));
+        return h("li", null, h("a", { href: lk("p-" + p.id) }, h("span", { class: "perm", "aria-hidden": "true", text: p.role }), h("span", { class: "nm", text: p.display_name }), h("span", { class: "meta", text: p.city || "" })));
       }))] : null,
       ms.length ? [h("h2", { class: "sec", text: "//missions" }), missionList(ms)] : null,
       ups.length ? [h("h2", { class: "sec", text: "//uploads" }), tracks(ups, "")] : null,
@@ -283,11 +284,14 @@
 
   // ---------- router ----------
   function parse() {
-    var parts = (location.hash || "#/news").replace(/^#\/?/, "").split("/").map(decodeURIComponent);
-    if (parts[0] === "p") return { folder: (profileById(parts[1]) ? Object.keys(C.roleFolders).filter(function (k) { return C.roleFolders[k] === profileById(parts[1]).role; })[0] : ""), view: "profile", id: parts[1] };
-    if (parts[0] === "m") return { folder: "missions", view: "mission", id: parts[1] };
-    if (parts[0] === "search") return { folder: "", view: "search", id: parts.slice(1).join("/") };
-    return { folder: parts[0] || "news", view: "folder" };
+    // plain hashes: #news, #p-<id>, #m-<slug>, #search-<q> (old #/x/y links still work)
+    var raw = decodeURIComponent((location.hash || "#news").replace(/^#\/?/, ""));
+    var old = raw.split("/");
+    if (old.length > 1) raw = old[0] === "p" ? "p-" + old[1] : old[0] === "m" ? "m-" + old[1] : old[0] === "search" ? "search-" + old.slice(1).join("/") : old[0];
+    if (/^p-/.test(raw)) { var id = raw.slice(2), pr = profileById(id); return { folder: pr ? Object.keys(C.roleFolders).filter(function (k) { return C.roleFolders[k] === pr.role; })[0] : "", view: "profile", id: id }; }
+    if (/^m-/.test(raw)) return { folder: "missions", view: "mission", id: raw.slice(2) };
+    if (/^search-/.test(raw)) return { folder: "", view: "search", id: raw.slice(7) };
+    return { folder: raw || "news", view: "folder" };
   }
   var lastKey = "";
   function render(force) {
@@ -322,7 +326,7 @@
   $("q").addEventListener("input", function () {
     clearTimeout(qt);
     var q = this.value.trim();
-    qt = setTimeout(function () { location.hash = q ? "#/search/" + encodeURIComponent(q) : "#/news"; }, 250);
+    qt = setTimeout(function () { location.hash = q ? "#search-" + encodeURIComponent(q) : "#news"; }, 250);
   });
   $("menu").addEventListener("click", function () {
     var open = $("side").classList.toggle("open");
