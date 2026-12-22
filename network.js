@@ -658,7 +658,7 @@
 
   // ---------- start ----------
   render(true);
-  load().then(function () { render(true); });
+  load().then(function () { render(true); window.dispatchEvent(new Event("vampnet:ready")); });
   function refresh() { if (document.visibilityState === "visible" && !dlg.open) load().then(function (changed) { if (changed) render(true); }); }
   setInterval(refresh, C.refreshMs || 30000);
   document.addEventListener("visibilitychange", refresh);

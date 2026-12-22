@@ -1,0 +1,39 @@
+/* VAMPY: loading screen + tour guide. Sprite is 176x96, --vz is how many screen pixels one of his pixels takes. */
+:root{--vz:2;--vtop:61px}
+.vampy canvas,.vl-pic{image-rendering:pixelated;display:block}
+
+/* asleep: hangs at the top right of the page, text flows around him, scrolls away with the page */
+main.has-vampy{position:relative;overflow-x:clip}
+main.has-vampy::before{content:"";float:right;width:calc(62px*var(--vz));height:calc(68px*var(--vz) + 1.5rem);margin:-1.25rem 0 .5rem .5rem}
+.vampy{position:absolute;z-index:19;top:0;right:clamp(1rem,3vw,2.5rem);width:calc(62px*var(--vz));height:calc(66px*var(--vz));padding:0;border:0;background:none;color:var(--ash);cursor:pointer;touch-action:manipulation}
+.vampy canvas{position:absolute;top:calc(-2px*var(--vz));left:calc(-70px*var(--vz));width:calc(176px*var(--vz));height:calc(96px*var(--vz));pointer-events:none}
+.vampy-hint{position:absolute;top:100%;right:0;font:.75rem/1.4 "JB",ui-monospace,monospace;white-space:nowrap}
+.vampy:hover .vampy-hint{color:#fff}
+
+/* awake: stays under the top bar while he talks */
+.vampy.up{position:fixed;top:var(--vtop);right:calc(12px*var(--vz));z-index:30;cursor:default}
+.vampy.up.show{right:calc(46px*var(--vz))}
+.vsay{position:fixed;z-index:31;top:calc(var(--vtop) + 1.25rem);right:calc(136px*var(--vz));width:22rem;padding:1rem;background:var(--ink);color:var(--bg);box-shadow:0 -4px 0 var(--blood),0 4px 0 var(--blood),-4px 0 0 var(--blood),4px 0 0 var(--blood)}
+.vsay p{margin:0 0 .75rem;min-height:4.8em;font-weight:700}
+.vsay>div{display:flex;gap:.5rem;flex-wrap:wrap}
+.vsay .btn:hover{background:var(--bg);color:#fff;border-color:var(--bg)}
+.vsay .btn.ghost{color:var(--bg);border-color:var(--bg)}
+.vsay .btn.ghost:hover{color:#fff}
+.vsay .btn:focus-visible{outline-color:var(--bg)}
+.vhit{outline:3px solid var(--flare)!important;outline-offset:3px}
+h1.vhit{width:fit-content;padding-right:.25rem}
+.side .vhit{outline-offset:-3px}
+
+/* loading */
+.vl{position:fixed;inset:0;z-index:45;background:var(--bg);display:grid;place-content:center;justify-items:center}
+.vl-pic{width:min(528px,100vw);height:auto}
+.vl p{margin:0;font-weight:700}
+
+@media (max-width:68rem){
+  .vsay{top:auto;bottom:1.25rem;right:1rem;left:1rem;width:auto;max-width:30rem;margin:auto}
+  .vsay p{min-height:3.2em}
+}
+@media (max-width:48rem){
+  :root{--vz:1.5}
+  .vampy.up.show{right:calc(50vw - 75px*var(--vz)/2 - 12px)}
+}

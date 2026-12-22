@@ -16,6 +16,10 @@ THE VAMP NETWORK, served by GitHub Pages at https://vampmusic.net
 - **Upload types (Beat, Song, add more):** `upload_types`.
 - **Terms:** `terms_versions`. Uploads and posts stay closed until one row has `is_current` = true.
 
+## Vampy (loading screen + tour guide)
+- **What he says:** the `TOUR` list at the top of `vampy.js`. `go` is the channel he opens while he says it.
+- His art is `vampy.png` (one sheet, every pose). Sizes and position are in `vampy.css`.
+
 ## Behind the scenes
 - `network-config.js`: public Supabase URL, publishable key and Turnstile site key. Never put a secret here.
 - Supabase Edge Functions: `submit` (checks the Cloudflare spam test, saves as pending, gives a one-time upload link), `file` (serves a file only after it's approved), `turnstile-check` (health check).
