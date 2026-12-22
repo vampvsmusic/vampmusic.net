@@ -4,7 +4,7 @@ THE VAMP NETWORK, served by GitHub Pages at https://vampmusic.net
 
 ## How it works
 - `index.html` + `network.js` + `network.css`: the hub (channels, people, missions, feed, uploads, posts).
-- Everything you see comes live from Supabase project **vamp-network**. Edit a row there and the site updates within about 30 seconds. No commit needed.
+- Everything you see comes live from Supabase project **vamp-network**. Edit a row there and the site updates within about 2 minutes, or right away on reload. No commit needed.
 - `missions/tournament-1/`: the original Don Foolio $250 page, kept as-is (it still reads `config.js`, `app.js`, `beat.mp3`, `preview.mp3`).
 
 ## Everyday edits (Supabase > Table Editor)
@@ -14,6 +14,7 @@ THE VAMP NETWORK, served by GitHub Pages at https://vampmusic.net
 - **News / instructions:** `announcements` > Insert row, `folder_slug` = `news` or `instructions-and-updates`, `published` = true.
 - **New sidebar channel:** `folders` > Insert row.
 - **Upload types (Beat, Song, add more):** `upload_types`.
+- **Quests:** `quests` table (goal, reward text). Rules live in `quests.js`. Studio rewards show as "coming soon" until `reward_live` is on: flip it in /admin > rewards only after a studio agrees in writing.
 - **Terms:** `terms_versions`. Uploads and posts stay closed until one row has `is_current` = true.
 
 ## Behind the scenes

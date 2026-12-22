@@ -70,7 +70,7 @@
   // ---------- views ----------
   var tab = "queue";
   function nav() {
-    return h("div", { class: "ftabs", role: "group", "aria-label": "Admin sections" }, [["queue", "review queue"], ["news", "post news"], ["people", "add person"], ["missions", "missions"]].map(function (t) {
+    return h("div", { class: "ftabs", role: "group", "aria-label": "Admin sections" }, [["queue", "review queue"], ["news", "post news"], ["people", "add person"], ["missions", "missions"], ["rewards", "rewards"]].map(function (t) {
       return h("button", { type: "button", "aria-pressed": tab === t[0] ? "true" : "false", on: { click: function () { tab = t[0]; route(); } }, text: t[1] });
     }), h("span", { class: "sp" }), h("button", { type: "button", on: { click: signOut }, text: "sign out" }));
   }
@@ -154,7 +154,7 @@
       if (!t.value.trim() || !b.value.trim()) { msg.textContent = "Add a title and some text."; return; }
       go.disabled = true;
       rest("POST", "announcements", { folder_slug: folder.value, title: t.value.trim(), body_md: b.value.trim(), pinned: pin.checked, published: true })
-        .then(function () { msg.textContent = "Posted. It shows on the site within 30 seconds."; t.value = ""; b.value = ""; go.disabled = false; })
+        .then(function () { msg.textContent = "Posted. It shows on the site within 2 minutes, or right away on reload."; t.value = ""; b.value = ""; go.disabled = false; })
         .catch(function (e) { msg.textContent = e.message; go.disabled = false; });
     });
     show([nav(), h("h1", { text: "post news" }),
@@ -202,8 +202,53 @@
         }))]);
     }).catch(fail);
   }
+  function newCode() { // no 0/O/1/I so it's easy to read out at a front desk
+    var abc = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", b = crypto.getRandomValues(new Uint8Array(6));
+    return "VAMP-" + Array.from(b, function (x) { return abc[x % abc.length]; }).join("");
+  }
+  function rewardsView() {
+    show([nav(), h("p", { class: "dim", text: "loading…" })]);
+    Promise.all([
+      rest("GET", "quests?select=*&enabled=eq.true&reward_kind=eq.studio&order=sort_order"),
+      rest("GET", "profiles?select=id,role,display_name,ig_handle,verified&status=eq.approved&role=in.(artist,producer)"),
+      rest("GET", "uploads?select=type_slug,creator_name,ig_handle,profile_id,extra,created_at&status=eq.approved&order=created_at.desc&limit=1000"),
+      rest("GET", "reward_codes?select=*&order=issued_at.desc")
+    ]).then(function (r) {
+      var qs = r[0], ps = r[1], codes = r[3], byId = {}, qBy = {}, earned = [];
+      ps.forEach(function (p) { byId[p.id] = p; }); qs.forEach(function (q) { qBy[q.slug] = q; });
+      ps.forEach(function (p) {
+        var s = VAMPQ.stats(p, r[2], []);
+        qs.forEach(function (q) { if (q.reward_live && q.role === p.role && VAMPQ.done(q, s) && !codes.some(function (c) { return c.quest_slug === q.slug && c.profile_id === p.id; })) earned.push([p, q]); });
+      });
+      var used = codes.filter(function (c) { return c.used_at; }).length;
+      show([nav(), h("h1", { text: "rewards" }),
+        h("p", { class: "lead", text: codes.length + " codes sent, " + used + " used. Send a code only after they DM you from their verified Instagram." }),
+        h("h2", { class: "sec", text: "//01 earned, no code yet" }),
+        earned.length ? h("div", { class: "adm-q" }, earned.map(function (e) {
+          var card = h("article", { class: "adm-item" }), b = h("button", { class: "btn ok", type: "button", disabled: !e[0].verified, text: e[0].verified ? "MAKE CODE" : "NOT VERIFIED YET" });
+          b.addEventListener("click", function () { b.disabled = true; rest("POST", "reward_codes", { quest_slug: e[1].slug, profile_id: e[0].id, code: newCode() }).then(rewardsView).catch(function (x) { b.disabled = false; alertIn(card, x.message); }); });
+          add(card, [h("b", { text: e[0].display_name + " · @" + (e[0].ig_handle || "?") }), h("div", { class: "meta", text: e[1].title + " · " + e[1].reward }), h("div", { class: "acts2" }, b)]);
+          return card;
+        })) : h("p", { class: "empty", text: "Nobody waiting." }),
+        h("h2", { class: "sec", text: "//02 codes" }),
+        codes.length ? h("div", { class: "adm-q" }, codes.map(function (c) {
+          var p = byId[c.profile_id] || {}, q = qBy[c.quest_slug] || {}, late = !c.used_at && Date.parse(c.expires_at) < Date.now(), card = h("article", { class: "adm-item" });
+          var b = c.used_at || late ? null : h("button", { class: "btn ghost", type: "button", text: "MARK USED" });
+          if (b) b.addEventListener("click", function () { b.disabled = true; rest("PATCH", "reward_codes?id=eq." + c.id, { used_at: new Date().toISOString() }).then(rewardsView).catch(function (x) { b.disabled = false; alertIn(card, x.message); }); });
+          add(card, [h("b", { text: c.code }), h("div", { class: "meta", text: [p.display_name, q.reward || c.quest_slug, c.used_at ? "used " + when(c.used_at) : late ? "expired" : "good until " + when(c.expires_at)].filter(Boolean).join(" · ") }), b ? h("div", { class: "acts2" }, b) : null]);
+          return card;
+        })) : h("p", { class: "empty", text: "No codes yet." }),
+        h("h2", { class: "sec", text: "//03 studio rewards" }),
+        h("div", { class: "adm-q" }, qs.map(function (q) {
+          var card = h("article", { class: "adm-item" }), b = h("button", { class: "btn ghost", type: "button", text: q.reward_live ? "TURN OFF" : "TURN ON" });
+          b.addEventListener("click", function () { b.disabled = true; rest("PATCH", "quests?slug=eq." + q.slug, { reward_live: !q.reward_live }).then(rewardsView).catch(function (x) { b.disabled = false; alertIn(card, x.message); }); });
+          add(card, [h("b", { text: q.title + " · " + q.reward }), h("div", { class: "meta", text: q.reward_live ? "live: artists can ask for it" : "off: shows as coming soon. Turn on once a studio agrees in writing." }), h("div", { class: "acts2" }, b)]);
+          return card;
+        }))]);
+    }).catch(fail);
+  }
   function fail(e) { show([nav(), h("p", { class: "fld err", role: "alert", text: e.message })]); }
-  function route() { ({ queue: queue, news: newsView, people: peopleView, missions: missionsView })[tab](); }
+  function route() { ({ queue: queue, news: newsView, people: peopleView, missions: missionsView, rewards: rewardsView })[tab](); }
 
   // ---------- start ----------
   if (!S) return signInView();

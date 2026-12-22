@@ -62,26 +62,43 @@
     posts: "id,body,image_path,author_name,ig_handle,profile_id,created_at",
     announcements: "id,folder_slug,title,body_md,pinned,published_at",
     terms_versions: "version,body_md,is_current",
-    upload_types: "slug,label,accepted_mime,max_mb,fields,sort_order"
+    upload_types: "slug,label,accepted_mime,max_mb,fields,sort_order",
+    quests: "slug,role,title,how,metric,goal,reward,reward_kind,reward_live,sort_order"
   };
   function get(table, query) {
     return fetch(API + table + "?select=" + COLS[table] + (query ? "&" + query : ""), {
       headers: { apikey: C.publishableKey, Accept: "application/json" }
     }).then(function (r) { if (!r.ok) throw new Error(table + " " + r.status); return r.json(); });
   }
+  function profiles() { // the ✓ column is newer than the first database version: load without it if it's missing
+    var q = "order=featured.desc,sort_order,display_name";
+    return get("profiles", q).catch(function (e) {
+      if (!/ 400$/.test(e.message) || !/,verified$/.test(COLS.profiles)) throw e;
+      COLS.profiles = COLS.profiles.replace(/,verified$/, "");
+      return get("profiles", q);
+    });
+  }
+  var noQuests = false;
+  function quests() {
+    if (noQuests) return Promise.resolve(null);
+    return get("quests", "enabled=eq.true&order=sort_order").catch(function () { noQuests = true; return null; });
+  }
   function load() {
     return Promise.all([
       get("folders", "order=sort_order"),
-      get("profiles", "order=featured.desc,sort_order,display_name"),
+      profiles(),
       get("missions", "order=closes_at.desc"),
       get("uploads", "order=created_at.desc&limit=500"),
       get("posts", "order=created_at.desc&limit=200"),
       get("announcements", "order=pinned.desc,published_at.desc&limit=100"),
       get("terms_versions", "is_current=eq.true&limit=1"),
-      get("upload_types", "order=sort_order")
+      get("upload_types", "order=sort_order"),
+      quests()
     ]).then(function (r) {
       D.folders = r[0]; D.profiles = r[1]; D.missions = r[2]; D.uploads = r[3]; D.posts = r[4];
-      D.news = r[5]; D.terms = r[6][0] || null; D.types = r[7]; D.loaded = true; D.error = null;
+      D.news = r[5]; D.terms = r[6][0] || null; D.types = r[7]; D.quests = r[8] && r[8].length ? r[8] : VAMPQ.DEFAULTS;
+      if (!D.folders.some(function (f) { return f.slug === "quests"; })) D.folders = D.folders.concat([{ slug: "quests", name: "quests", section: "MISSIONS", sort_order: 95 }]).sort(function (a, b) { return a.sort_order - b.sort_order; });
+      D.loaded = true; D.error = null;
       var sig = JSON.stringify(r), changed = sig !== D.sig; D.sig = sig; return changed;
     }).catch(function (e) { D.error = e; return !D.loaded; });
   }
@@ -248,6 +265,7 @@
         h("div", { class: "role", text: p.role.toUpperCase() + (p.city ? " · " + p.city : "") }),
         h("h1", null, p.display_name, badge(p)),
         p.bio ? h("p", { class: "lead", text: p.bio }) : null,
+        p.role === "artist" || p.role === "producer" ? h("div", { class: "plv" }, xpBar(VAMPQ.stats(p, D.uploads, D.posts)), h("a", { href: lk("quests"), on: { click: function () { setMe(p.id); } }, text: "see quests" })) : null,
         h("div", { class: "rowbtns" },
           ig ? h("a", { class: "btn", href: ig, target: "_blank", rel: "noopener" }, "OPEN INSTAGRAM ", ariaHide("↗"), h("span", { class: "sr", text: "(opens in a new tab)" })) : null,
           storyButton({ kicker: p.role.toUpperCase() + (p.city ? " · " + p.city.toUpperCase() : ""), title: p.display_name, sub: p.ig_handle ? "@" + handle(p.ig_handle) : "on THE VAMP NETWORK", seed: p.id }),
@@ -365,6 +383,76 @@
       !(people.length + ups.length + ms.length) ? h("p", { class: "empty", text: "Nothing matches. Try an artist name, a city or a song." }) : null];
   }
 
+  // ---------- quests: making music as a game ----------
+  var questRole = "artist", me = null;
+  try { me = localStorage.getItem("vamp-me"); } catch (e) {}
+  function setMe(id) { me = id || null; try { if (me) localStorage.setItem("vamp-me", me); else localStorage.removeItem("vamp-me"); } catch (e) {} }
+  function xpBar(s) {
+    var pct = s.next ? Math.round((s.xp - s.from) / (s.next - s.from) * 100) : 100;
+    return h("div", { class: "xp" },
+      h("div", { class: "xp-t" }, h("b", { text: "LVL " + s.level + " " + s.levelName }), h("span", { text: s.next ? s.xp + " / " + s.next + " XP" : s.xp + " XP · max level" })),
+      h("div", { class: "xp-b", role: "progressbar", "aria-label": "XP to next level", "aria-valuemin": "0", "aria-valuemax": "100", "aria-valuenow": String(pct) }, h("i", { style: "width:" + pct + "%" })));
+  }
+  function questCard(q, s, p, n) {
+    var have = s ? Math.min(s[q.metric] || 0, q.goal) : 0, ok = !!s && VAMPQ.done(q, s);
+    var pips = h("span", { class: "pips", "aria-hidden": "true" }); for (var i = 0; i < q.goal; i++) pips.appendChild(h("i", { class: i < have ? "on" : "" }));
+    var studio = q.reward_kind === "studio", act = null;
+    if (ok && studio && q.reward_live) act = h("button", { class: "btn", type: "button", on: { click: function () { openReward(q, p); } }, text: "> GET MY REWARD" });
+    return h("li", { class: "q" + (ok ? " ok" : "") },
+      h("div", { class: "q-n", "aria-hidden": "true", text: ok ? "✓" : String(n) }),
+      h("div", { class: "q-m" }, h("h3", null, q.title, ok ? h("span", { class: "sr", text: " (complete)" }) : null), h("p", { text: q.how }),
+        h("div", { class: "q-p" }, pips, h("span", { text: have + " of " + q.goal }))),
+      h("div", { class: "q-r" + (studio ? " studio" : "") }, h("span", { text: studio ? (q.reward_live ? "studio reward" : "studio reward · coming soon") : "reward" }), h("b", { text: q.reward }), act));
+  }
+  function openReward(q, p) {
+    if (!p.verified) { openClaim(p); return; }
+    var acct = C.igAccount || "vampmusicnetwork", word = "REWARD " + q.slug.toUpperCase();
+    shell("quest complete", [
+      h("p", { text: q.title + ": " + q.reward + "." }),
+      h("p", { text: "DM this to @" + acct + " from @" + handle(p.ig_handle) + ":" }), h("p", { class: "code", text: word }),
+      h("p", { class: "dim", text: "We check your quest and send back a one-time studio code. Studio rules, open hours and the expiry date come with it." }),
+      h("a", { class: "btn", href: "https://ig.me/m/" + encodeURIComponent(acct), target: "_blank", rel: "noopener" }, "OPEN INSTAGRAM DMs ", ariaHide("↗"), h("span", { class: "sr", text: "(opens in a new tab)" }))]);
+  }
+  function viewQuests() {
+    var players = D.profiles.filter(function (p) { return p.role === "artist" || p.role === "producer"; });
+    var p = players.filter(function (x) { return x.id === me; })[0] || null;
+    var role = p ? p.role : questRole, s = p ? VAMPQ.stats(p, D.uploads, D.posts) : null, prod = role === "producer";
+    var pick = h("select", { id: "q-me" }, h("option", { value: "", text: "pick your page" }), players.map(function (x) { return h("option", { value: x.id, selected: !!p && x.id === p.id, text: x.display_name + " · " + x.role }); }));
+    pick.addEventListener("change", function () { setMe(pick.value); render(true); var n = $("q-me"); if (n) n.focus(); });
+    var hud = h("section", { class: "hud", "aria-label": "Your progress" },
+      h("div", { class: "hud-w" }, h("div", { class: "fld" }, h("label", { for: "q-me", text: "PLAYING AS" }), pick),
+        p ? null : h("button", { class: "btn ghost", type: "button", on: { click: function () { openClaim(null, questRole); } }, text: "+ NEW PLAYER" })),
+      s ? xpBar(s) : h("p", { class: "dim", text: "No account needed. Claim your page, post your work, and it counts by itself once it's approved." }));
+    var names = ["M", "T", "W", "T", "F", "S", "S"], full = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+    var daily = h("section", { class: "daily" + (s && s.doneToday ? " ok" : "") },
+      h("div", null, h("h2", { text: prod ? "Today: cook one beat" : "Today: show your work" }),
+        h("p", { text: s && s.doneToday ? "Done for today. Go outside." : prod ? "One beat a day counts. Rough ones too. 5 days in a week clears Night Shift, so you get 2 days off." : "Post a song, a snippet or a studio pic. One a day counts." })),
+      s ? h("ul", { class: "wk", "aria-label": "This week" }, s.week.map(function (d, i) {
+        return h("li", { class: (d.on ? "on" : "") + (d.d === s.today ? " now" : "") }, h("span", { "aria-hidden": "true", text: d.on ? "✓" : names[i] }), h("span", { class: "sr", text: full[i] + (d.on ? ": done" : d.future ? ": not yet" : ": nothing posted") }));
+      })) : null,
+      h("button", { class: "btn" + (s && s.doneToday ? " ghost" : ""), type: "button", on: { click: function () { openUpload(null, null, prod ? "beat" : "song", p); } }, text: prod ? "> UPLOAD A BEAT" : "> UPLOAD A SONG" }));
+    var tabs = p ? null : h("div", { class: "ftabs", role: "group", "aria-label": "Quest line" }, ["artist", "producer"].map(function (r) {
+      return h("button", { type: "button", "aria-pressed": questRole === r ? "true" : "false", on: { click: function () { questRole = r; render(true); } }, text: r + "s" });
+    }));
+    var qs = D.quests.filter(function (q) { return q.role === role; });
+    var board = players.map(function (x) { return { p: x, s: VAMPQ.stats(x, D.uploads, D.posts) }; }).filter(function (x) { return x.s.weekXp > 0; })
+      .sort(function (a, b) { return b.s.weekXp - a.s.weekXp; }).slice(0, 10);
+    return [title("quests", "Make music, level up, get studio time for less."), hud, daily, tabs,
+      h("h2", { class: "sec", text: prod ? "//01 producer quests" : "//01 artist quests" }),
+      h("ol", { class: "qs" }, qs.map(function (q, i) { return questCard(q, s, p, i + 1); })),
+      h("h2", { class: "sec", text: "//02 this week's board" }),
+      board.length ? h("ol", { class: "ls board" }, board.map(function (x, i) {
+        return h("li", null, h("a", { href: lk("p-" + x.p.id) }, h("span", { class: "perm", text: "#" + (i + 1) }), h("span", { class: "nm" }, x.p.display_name, badge(x.p), h("small", { text: "lvl " + x.s.level })), h("span", { class: "meta", text: x.s.weekXp + " XP" })));
+      })) : h("p", { class: "empty", text: "Nobody's on the board yet this week. First post takes it." }),
+      h("details", { class: "how" }, h("summary", { text: "How it counts" }), h("ul", null, [
+        "Song " + VAMPQ.XP.song + " XP, collab +" + VAMPQ.XP.collab + ", beat " + VAMPQ.XP.beat + ", a post " + VAMPQ.XP.post + ". An artist using your beat: " + VAMPQ.XP.placed + ".",
+        "One song and one beat count per day. Everything else still shows on your page.",
+        "It has to be yours and it has to be approved. It counts for the day you sent it, not the day we got to it.",
+        "Free to play. No random prizes: finish the quest and you earn what it says.",
+        "Studio rewards need a verified page, work once, and depend on the studio's open hours."
+      ].map(function (t) { return h("li", { text: t }); })))];
+  }
+
   // ---------- story share card: 1080x1920 picture artists post to their IG story ----------
   function storyButton(o, cls) {
     var b = h("button", { class: cls || "btn ghost", type: "button", text: cls ? "story card" : "SHARE TO STORY" });
@@ -473,6 +561,7 @@
       if (!f) out = [title("not found"), h("p", { class: "empty", text: "That channel doesn't exist." })];
       else if (r.folder === "missions") out = viewMissions();
       else if (r.folder === "feed") out = viewFeed();
+      else if (r.folder === "quests") out = viewQuests();
       else if (C.roleFolders[r.folder]) out = viewDirectory(r.folder, f.name);
       else out = viewAnnouncements(r.folder, f.name);
     }
@@ -551,7 +640,7 @@
   }
   function done(msg) { shell("got it", [h("p", { text: msg }), h("button", { class: "btn", type: "button", on: { click: closeDlg }, text: "> BACK TO THE NETWORK" })]); }
 
-  function openUpload(file, mission) {
+  function openUpload(file, mission, kind, who) {
     if (!D.loaded) return;
     var types = D.types.length ? D.types : [{ slug: "beat", label: "Beat", accepted_mime: [], max_mb: 50, fields: [] }, { slug: "song", label: "Song", accepted_mime: [], max_mb: 50, fields: [] }];
     var openMissions = D.missions.filter(function (m) { return missionState(m) === "open"; });
@@ -606,7 +695,9 @@
     });
     if (!D.terms) { shell("upload to ~/vamp", [h("p", { text: "Uploads open as soon as the terms are published. Check #news." })]); return; }
     shell("upload to ~/vamp", [h("p", { class: "dim", text: "Everything is reviewed before it goes up. Pick what it is:" }), choice, step2]);
-    if (mission) { var r = choice.querySelector('input[value="song"]'); if (r) { r.checked = true; state.type = types.filter(function (x) { return x.slug === "song"; })[0]; build(); } }
+    if (mission && !kind) kind = mission.kind === "beat_off" ? "beat" : "song";
+    if (kind) { var r = choice.querySelector('input[value="' + kind + '"]'); if (r) { r.checked = true; state.type = types.filter(function (x) { return x.slug === kind; })[0]; build(); } }
+    if (kind && who && $("u-name")) { $("u-name").value = who.display_name; $("u-ig").value = who.ig_handle ? "@" + handle(who.ig_handle) : ""; $("u-city").value = who.city || ""; }
   }
 
   function openPost() {
@@ -660,6 +751,6 @@
   render(true);
   load().then(function () { render(true); });
   function refresh() { if (document.visibilityState === "visible" && !dlg.open) load().then(function (changed) { if (changed) render(true); }); }
-  setInterval(refresh, C.refreshMs || 30000);
+  setInterval(refresh, C.refreshMs || 120000);
   document.addEventListener("visibilitychange", refresh);
 })();
