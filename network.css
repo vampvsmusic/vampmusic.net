@@ -194,3 +194,19 @@ h2.sec{font-size:.75rem;letter-spacing:.14em;color:var(--ash);margin:2rem 0 .5re
 .gt .cv-title{font-size:.8125rem}
 .gt .cv-type{font-size:.75rem}
 .gt.txt p{margin:0;padding:.5rem;font-size:.75rem;text-align:left;overflow:hidden;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical}
+
+/* badge, claim code, story preview */
+.vbadge{display:inline-grid;place-items:center;width:1.15em;height:1.15em;margin-left:.35em;border-radius:50%;background:var(--blood);color:#fff;font-size:.7em;vertical-align:.15em;font-weight:700}
+.code{font:700 2rem/1 "JB",ui-monospace,monospace;letter-spacing:.12em;color:#fff;border:1px dashed var(--blood);padding:1rem;text-align:center;margin:0;user-select:all}
+.storyimg{display:block;max-height:55svh;max-width:100%;margin:0 auto;border:1px solid var(--line)}
+
+/* admin */
+.adm-q{display:flex;flex-direction:column;gap:.75rem}
+.adm-item{border:1px solid var(--line);background:var(--panel);padding:.9rem 1rem;display:flex;flex-direction:column;gap:.5rem}
+.adm-item .meta{color:var(--ash);font-size:.75rem}
+.adm-item .acts2{display:flex;gap:.5rem;flex-wrap:wrap}
+.adm-item audio{width:100%}
+.adm-item img{max-width:100%;max-height:20rem;object-fit:contain;border:1px solid var(--line)}
+.btn.ok{background:#1f7a3a;border-color:#1f7a3a}
+.btn.no{background:none;border-color:var(--red-text);color:#fff}
+.count{color:var(--ember);font-size:.75rem;margin-left:.35rem}

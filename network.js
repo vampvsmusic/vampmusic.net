@@ -26,6 +26,7 @@
     if (Array.isArray(c)) { c.forEach(function (x) { add(el, x); }); return; }
     el.appendChild(typeof c === "string" || typeof c === "number" ? document.createTextNode(String(c)) : c);
   }
+  function badge(p) { return p && p.verified ? h("span", { class: "vbadge", title: "Verified on VAMP" }, ariaHide("✓"), h("span", { class: "sr", text: " (verified)" })) : null; }
   function ariaHide(t) { return h("span", { "aria-hidden": "true", text: t }); }
   function lk(x) { return location.pathname + location.search + "#" + x; } // full in-page link
   function handle(s) { return (s || "").replace(/^@+/, "").replace(/[^A-Za-z0-9._]/g, ""); }
@@ -55,7 +56,7 @@
   var D = { folders: [], profiles: [], missions: [], uploads: [], posts: [], news: [], terms: null, types: [], loaded: false, error: null };
   var COLS = {
     folders: "id,slug,name,section,sort_order",
-    profiles: "id,role,display_name,ig_handle,city,bio,avatar_path,featured,sort_order",
+    profiles: "id,role,display_name,ig_handle,city,bio,avatar_path,featured,sort_order,verified",
     missions: "id,slug,title,kind,prize_text,payout_cents,opens_at,closes_at,winner_announced_at,beat_path,beat_preview_path,sponsor_profile_id,rules_md",
     uploads: "id,type_slug,title,creator_name,ig_handle,city,profile_id,mission_id,extra,file_path,preview_path,mime,size_bytes,duration_seconds,created_at",
     posts: "id,body,image_path,author_name,ig_handle,profile_id,created_at",
@@ -168,7 +169,7 @@
     var x = it.p || it.u, name = it.p ? x.author_name : x.creator_name, prof = profileById(x.profile_id);
     var ig = igUrl(x.ig_handle), who = prof ? h("a", { href: lk("p-" + prof.id), text: name }) : h("span", { text: name });
     var head = h("header", { class: "fh" }, avatarFor(name, prof),
-      h("div", { class: "fw" }, h("b", null, who), h("span", { text: [x.ig_handle ? "@" + handle(x.ig_handle) : null, x.city].filter(Boolean).join(" · ") })),
+      h("div", { class: "fw" }, h("b", null, who, badge(prof)), h("span", { text: [x.ig_handle ? "@" + handle(x.ig_handle) : null, x.city].filter(Boolean).join(" · ") })),
       h("time", { datetime: it.t, text: fmtDay(it.t) }));
     var body, actions = h("div", { class: "fx" });
     if (it.p) {
@@ -177,6 +178,7 @@
     } else {
       body = h("div", { class: "fm" }, cover(x), playButton(x, "fp"));
       add(actions, h("a", { class: "fb", href: dlSrc(x), download: "", "aria-label": "Download " + x.title }, "download ", ariaHide("↓")));
+      add(actions, storyButton({ kicker: (x.type_slug === "beat" ? "NEW BEAT" : "NEW SONG") + " ON VAMP", title: x.title, sub: x.creator_name + (x.ig_handle ? " · @" + handle(x.ig_handle) : ""), seed: x.id + x.title }, "fb"));
       var ms = x.mission_id && D.missions.filter(function (m) { return m.id === x.mission_id; })[0];
       if (ms) add(actions, h("a", { class: "fb", href: lk("m-" + ms.slug), text: "entry · " + ms.title }));
     }
@@ -223,10 +225,11 @@
     var role = (C.roleFolders || {})[slug];
     var people = D.profiles.filter(function (p) { return p.role === role; });
     return [title(label, people.length + " in ~/vamp/" + slug),
+      h("div", { class: "rowbtns" }, h("button", { class: "btn ghost", type: "button", on: { click: function () { openClaim(null, role); } }, text: "+ CLAIM YOUR PAGE" })),
       people.length ? h("ul", { class: "ls" }, people.map(function (p) {
         return h("li", null, h("a", { href: lk("p-" + p.id) },
           h("span", { class: "perm", "aria-hidden": "true", text: "drwxr-x" }),
-          h("span", { class: "nm" }, p.display_name, p.city ? h("small", { text: p.city }) : null, p.featured ? h("span", { class: "tagx feat", text: "featured" }) : null),
+          h("span", { class: "nm" }, p.display_name, badge(p), p.city ? h("small", { text: p.city }) : null, p.featured ? h("span", { class: "tagx feat", text: "featured" }) : null),
           h("span", { class: "meta", text: p.ig_handle ? "@" + handle(p.ig_handle) : "" })));
       })) : h("p", { class: "empty", text: "Nobody here yet." })];
   }
@@ -243,9 +246,12 @@
     return [
       h("div", { class: "prof" }, avatar, h("div", { class: "info" },
         h("div", { class: "role", text: p.role.toUpperCase() + (p.city ? " · " + p.city : "") }),
-        h("h1", { text: p.display_name }),
+        h("h1", null, p.display_name, badge(p)),
         p.bio ? h("p", { class: "lead", text: p.bio }) : null,
-        ig ? h("a", { class: "btn", href: ig, target: "_blank", rel: "noopener" }, "OPEN INSTAGRAM ", ariaHide("↗"), h("span", { class: "sr", text: "(opens in a new tab)" })) : h("p", { class: "dim", text: "No Instagram listed yet." }))),
+        h("div", { class: "rowbtns" },
+          ig ? h("a", { class: "btn", href: ig, target: "_blank", rel: "noopener" }, "OPEN INSTAGRAM ", ariaHide("↗"), h("span", { class: "sr", text: "(opens in a new tab)" })) : null,
+          storyButton({ kicker: p.role.toUpperCase() + (p.city ? " · " + p.city.toUpperCase() : ""), title: p.display_name, sub: p.ig_handle ? "@" + handle(p.ig_handle) : "on THE VAMP NETWORK", seed: p.id }),
+          !p.verified ? h("button", { class: "btn ghost", type: "button", on: { click: function () { openClaim(p); } }, text: "IS THIS YOU? CLAIM IT" }) : null))),
       h("h2", { class: "sec", text: "//01 uploads" }), tracks(mine, "No uploads yet."),
       missions.length ? [h("h2", { class: "sec", text: "//02 missions" }), missionList(missions)] : null
     ];
@@ -301,6 +307,7 @@
           sponsor ? h("div", null, h("dt", { text: "prize sponsor" }), h("dd", null, h("a", { href: lk("p-" + sponsor.id), text: sponsor.display_name }))) : null,
           h("div", null, h("dt", { text: "status" }), h("dd", null, cd)))),
       h("div", { class: "rowbtns" }, submit,
+        storyButton({ kicker: (m.kind === "beat_off" ? "BEAT-OFF" : "OPEN VERSE") + " · " + money(m.payout_cents) + " PRIZE", title: m.title, sub: st === "open" ? "free to enter · closes " + fmtDay(m.closes_at) : st === "soon" ? "opens " + fmtDay(m.opens_at) : "entries closed", seed: m.id }),
         m.slug === "tournament-1" ? h("a", { class: "btn ghost", href: "/missions/tournament-1/", text: "> OPEN THE ORIGINAL PAGE" }) : null),
       beat ? [h("h2", { class: "sec", text: "//01 the beat" }), tracks([{ id: "beat-" + m.id, title: "Official beat", creator_name: m.title, file_path: m.beat_path || beat, preview_path: beat, type_slug: "beat", direct: true }], "")] : null,
       h("h2", { class: "sec", text: "//02 entries" }), tracks(entries, st === "closed" ? "No approved entries posted here." : "No approved entries yet."),
@@ -356,6 +363,83 @@
       ms.length ? [h("h2", { class: "sec", text: "//missions" }), missionList(ms)] : null,
       ups.length ? [h("h2", { class: "sec", text: "//uploads" }), tracks(ups, "")] : null,
       !(people.length + ups.length + ms.length) ? h("p", { class: "empty", text: "Nothing matches. Try an artist name, a city or a song." }) : null];
+  }
+
+  // ---------- story share card: 1080x1920 picture artists post to their IG story ----------
+  function storyButton(o, cls) {
+    var b = h("button", { class: cls || "btn ghost", type: "button", text: cls ? "story card" : "SHARE TO STORY" });
+    b.addEventListener("click", function () { makeStory(o).then(function (blob) { shareStory(blob, o); }); });
+    return b;
+  }
+  function makeStory(o) {
+    var c = document.createElement("canvas"); c.width = 1080; c.height = 1920;
+    var x = c.getContext("2d"), n = hue(o.seed || o.title), tones = ["#D4142A", "#FF3D8B", "#FF8A3D", "#7A0F1E"];
+    return (document.fonts && document.fonts.load ? Promise.all([document.fonts.load('700 96px "JB"'), document.fonts.load('400 40px "JB"')]).catch(function () {}) : Promise.resolve()).then(function () {
+      x.fillStyle = "#0A0A0C"; x.fillRect(0, 0, 1080, 1920);
+      var g = x.createRadialGradient(200 + n % 680, 380, 40, 540, 700, 1300);
+      g.addColorStop(0, tones[n % 4]); g.addColorStop(.45, tones[(n >> 3) % 4] + "88"); g.addColorStop(1, "#0A0A0C00");
+      x.fillStyle = g; x.fillRect(0, 0, 1080, 1920);
+      x.fillStyle = "rgba(255,255,255,.04)"; for (var y = 0; y < 1920; y += 6) x.fillRect(0, y, 1080, 2);
+      x.fillStyle = "rgba(255,255,255,.85)";
+      for (var i = 0; i < 40; i++) { var bh = 60 + ((n >> (i % 16)) * (i + 7)) % 300; x.fillRect(90 + i * 23, 1040 - bh / 2, 14, bh); }
+      x.fillStyle = "#FF5468"; x.font = '700 44px "JB", monospace'; x.fillText("> VAMP_NETWORK", 90, 170);
+      x.fillStyle = "#FFFFFF"; x.font = '400 38px "JB", monospace'; x.fillText(o.kicker || "", 90, 1330);
+      x.font = '700 104px "JB", monospace';
+      var words = String(o.title || "").toUpperCase().split(/\s+/), line = "", yy = 1460, lines = 0;
+      words.forEach(function (w) { var t = line ? line + " " + w : w; if (x.measureText(t).width > 900 && line) { if (lines < 3) x.fillText(line, 90, yy); yy += 116; lines++; line = w; } else line = t; });
+      if (lines < 3) x.fillText(line, 90, yy);
+      x.fillStyle = "#A8999E"; x.font = '400 40px "JB", monospace'; x.fillText(o.sub || "", 90, 1780);
+      x.fillStyle = "#FFFFFF"; x.font = '700 40px "JB", monospace'; x.fillText("vampmusic.net", 90, 1850);
+      return new Promise(function (res) { c.toBlob(res, "image/png"); });
+    });
+  }
+  function shareStory(blob, o) {
+    if (!blob) return;
+    var file = new File([blob], "vamp-" + String(o.title || "story").toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 40) + ".png", { type: "image/png" });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { navigator.share({ files: [file], title: o.title, text: "vampmusic.net" }).catch(function () {}); return; }
+    var url = URL.createObjectURL(blob);
+    shell("story card", [h("p", { class: "dim", text: "Save this picture and post it to your Instagram story. Add a link sticker to vampmusic.net." }),
+      h("img", { class: "storyimg", src: url, alt: "Story card for " + o.title }),
+      h("a", { class: "btn", href: url, download: file.name, text: "> SAVE PICTURE" })]);
+  }
+
+  // ---------- claim your page: DM a code from your IG, Javi verifies ----------
+  function openClaim(prof, role) {
+    if (!D.loaded) return;
+    var err = h("p", { class: "fld err", role: "alert" });
+    var roleSel = h("select", null, [["artist", "Artist"], ["producer", "Producer"], ["studio", "Studio"], ["influencer", "Influencer"], ["member", "Member"]].map(function (r) {
+      return h("option", { value: r[0], selected: (prof ? prof.role : role) === r[0], text: r[1] });
+    }));
+    var priv = h("input", { type: "checkbox", id: "c-priv" }), ts = h("div");
+    var send = h("button", { class: "btn", type: "button", disabled: true, text: "> GET MY CODE" });
+    function ready() { send.disabled = !(priv.checked && tsToken); }
+    priv.addEventListener("change", ready);
+    send.addEventListener("click", function () {
+      err.textContent = "";
+      var ig = handle($("c-ig").value), name = $("c-name").value.trim();
+      if (!ig || !name) { err.textContent = "Add your Instagram handle and name."; return; }
+      send.disabled = true;
+      call({ kind: "claim", token: tsToken, ig_handle: ig, display_name: name, role: roleSel.value, city: $("c-city").value.trim(), note: prof ? "claims profile " + prof.id : "" })
+        .then(function (r) {
+          var acct = C.igAccount || "vampmusicnetwork";
+          shell("one more step", [
+            h("p", { text: "DM this code to @" + acct + " on Instagram from @" + ig + ":" }),
+            h("p", { class: "code", text: r.code }),
+            h("p", { class: "dim", text: "That proves the account is yours. Once we see it, your page gets the ✓ and your uploads link to it. Usually within a day." }),
+            h("a", { class: "btn", href: "https://ig.me/m/" + encodeURIComponent(acct), target: "_blank", rel: "noopener" }, "OPEN INSTAGRAM DMs ", ariaHide("↗"), h("span", { class: "sr", text: "(opens in a new tab)" })),
+            h("button", { class: "btn ghost", type: "button", on: { click: closeDlg }, text: "DONE" })]);
+        })
+        .catch(function (e) { err.textContent = e.message; if (tsWidget != null && window.turnstile) window.turnstile.reset(tsWidget); tsToken = ""; ready(); });
+    });
+    shell(prof ? "claim " + prof.display_name : "claim your page", [
+      h("p", { class: "dim", text: "Get your own page on the network with a ✓. You'll DM us a code from your Instagram to prove it's you." }),
+      field("c-ig", "Your Instagram handle", h("input", { type: "text", maxlength: "31", placeholder: "@yourhandle", autocapitalize: "off", spellcheck: "false", value: prof && prof.ig_handle ? "@" + handle(prof.ig_handle) : null })),
+      field("c-name", "Name on your page", h("input", { type: "text", maxlength: "80", value: prof ? prof.display_name : null })),
+      field("c-role", "You are a", roleSel),
+      field("c-city", "City", h("input", { type: "text", maxlength: "60", value: prof && prof.city ? prof.city : null })),
+      h("label", { class: "chk", for: "c-priv" }, priv, "I agree to the Privacy Policy"),
+      h("div", { class: "fld" }, h("span", { class: "hint", text: "SPAM CHECK" }), ts), err, send]);
+    turnstileInto(ts, "claim", ready);
   }
 
   // ---------- router ----------

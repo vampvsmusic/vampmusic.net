@@ -13,5 +13,7 @@ window.VAMPNET = {
     influencers: "influencer", sponsors: "sponsor", studios: "studio"
   },
   // Re-check the database this often (ms) so edits show up without a refresh
-  refreshMs: 30000
+  refreshMs: 30000,
+  // The Instagram account artists DM their claim code to
+  igAccount: "vampmusicnetwork"
 };
