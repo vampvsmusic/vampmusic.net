@@ -67,7 +67,7 @@
     pad.appendChild(cv); box.appendChild(pad); box.appendChild(tug); [nl, say, nv].forEach(function (e) { bar.appendChild(e); }); box.appendChild(bar); box.appendChild(sr);
 
     var c = cv.getContext("2d"), w = 0, H = 0, hov = zeros(), heat = zeros(), hl = zeros(), hv = zeros(), balls = [], bits = [], flood = [0, 0], ring = [];
-    var sec = -1, side = 0, py = 0, pick = 0, down = false, timer = 0, hold = 0, jumped = -1, combo = 0, comboT = 0, me = { cv: cv, on: true, seen: false };
+    var back = {}, sec = -1, side = 0, py = 0, pick = 0, down = false, timer = 0, hold = 0, jumped = -1, combo = 0, comboT = 0, me = { cv: cv, on: true, seen: false };
     function size() {
       var r = pad.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1); if (!r.width) return;
       w = r.width; H = r.height; cv.width = Math.round(w * dpr); cv.height = Math.round(H * dpr); c.setTransform(dpr, 0, 0, dpr, 0, 0); me.seen = true; draw();
@@ -84,11 +84,20 @@
       if (i < 0) return;
       (up ? v.L : v.V)[i]++; (up ? v.pl : v.pv)[i]++; v.dirty = true; later();
       var now = performance.now(); combo = now - comboT < 700 ? combo + 1 : 1; comboT = now;
+      tellCrew(i, up);
       if (REDUCE) (up ? hl : hv)[i] = 1;
       else if (balls.length < 12) balls.push({ i: i, up: up, x: (i + .5) * w / N, y: y == null ? (up ? H * .2 : H * .8) : y, y0: y == null ? (up ? H * .2 : H * .8) : y, t: 0 });
       else burst(i, up);
       if (navigator.vibrate) try { navigator.vibrate(6); } catch (e) {}
       text(); kick();
+    }
+    var lastTold = 0;
+    function tellCrew(i, up) { // never one per vote: only when a streak or a favourite spot is really happening
+      var d = null, mine = (up ? v.L : v.V)[i];
+      if (combo === 14) d = { type: up ? "light" : "vamp", spot: where(i) };
+      back[i] = (back[i] || 0) + (combo === 1 ? 1 : 0); if (back[i] === 3) { back[i] = 0; d = { type: "replay", spot: where(i) }; }
+      if (!d && performance.now() - lastTold > 1500) { lastTold = performance.now(); d = { type: "vote" }; }
+      if (d) window.dispatchEvent(new CustomEvent("vamp:moment", { detail: d }));
     }
     function burst(i, up) { // the ball hits the middle line and scatters into its side
       var x = (i + .5) * w / N, d = up ? -1 : 1, n = 9 + Math.min(9, combo);

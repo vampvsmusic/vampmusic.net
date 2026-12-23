@@ -58,7 +58,7 @@ def scene(u=1,flap=0,eyes='half',mouth='smile',hy=0,L=None,sh=(0,0),flash=0,shin
             y=int(84+((drip+s)%1)*70) if x not in(112,176) else int(70+((drip+s)%1)*80); a[y:y+5,x:x+2]=RED+(255,); a[y+2:y+5,x-1:x+3]=RED+(255,)
     if crew:
         im=Image.fromarray(a)
-        for n,i,y in crew: im.alpha_composite(cast.CAST[n](**cast.FR[i]),([4,78,152,226][list(cast.CAST).index(n)],y)) if y<H else None
+        for n,i,y in crew: im.alpha_composite(cast.CAST[n](**cast.FR[i]).im,([4,78,152,226][list(cast.CAST).index(n)],y)) if y<H else None
         a=np.array(im)
     if flash: a[a[...,3]>0]=WHT+(255,)
     if sh!=(0,0): a=np.roll(a,sh,(1,0))
@@ -81,7 +81,7 @@ def blood():
     for i in range(1,13): F.append((scene(1,.03*(i%2),['left','mid','right','mid'][i//3%4],'fang' if i>6 else 'flat',L=ALL(part=i/12.01,fill=RED),drip=i/7),90))
     F+=[(scene(1,.1,'wide','laugh',L=ALL(fill=RED),drip=.8),160),(scene(1,0,'wide','laugh',L=ALL(),flash=1),70)]; out(F); return F
 def squad():
-    F=[];ns=list(cast.CAST);R=104;done=[]
+    F=[];ns=list(cast.CAST)[:4];R=104;done=[]
     for n in ns:
         for y in(H-20,R-8,R): F.append((scene(0,eyes='shut' if n=='girl' else 'half',mouth='none',crew=done+[(n,6 if y<R else 0,y)]),60))
         done.append((n,0,R))

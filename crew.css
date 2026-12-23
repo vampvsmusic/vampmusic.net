@@ -1,0 +1,26 @@
+/* THE CREW: everyone has one spot. They never cover the top bar, and only they and their bubble take clicks. */
+.crew{position:fixed;inset:0;z-index:35;pointer-events:none;overflow:hidden}
+.cw{--z:3;--s:calc(72px*var(--z));position:absolute;width:var(--s);height:var(--s)}
+.cw-pic{position:absolute;inset:0;padding:0;border:0;background:none;cursor:pointer;pointer-events:auto;touch-action:manipulation}
+.cw-pic canvas{display:block;width:100%;height:100%;image-rendering:pixelated;filter:drop-shadow(0 0 10px color-mix(in srgb,var(--vamp) 70%,transparent))}
+.cw-pic:hover canvas{filter:drop-shadow(0 0 18px var(--vamp))}
+.at-b{bottom:0;animation:cw-up .28s cubic-bezier(.2,.9,.3,1.15)}
+.at-b.at-r{right:2vw}.at-b.at-l{left:max(calc(var(--side) + 2rem),16vw)}.at-b.at-m{left:40vw}.at-b.at-n{left:58vw}
+.at-l:not(.at-b){left:-10px;bottom:14vh;animation:cw-l .28s cubic-bezier(.2,.9,.3,1.15)}
+.at-r:not(.at-b){right:-34px;top:34vh;transform:rotate(-14deg);animation:cw-r .28s cubic-bezier(.2,.9,.3,1.15)}
+.at-t{top:var(--bar,58px);left:34vw;animation:cw-t .32s cubic-bezier(.2,.9,.3,1.1)}.at-t .cw-pic{transform:scaleY(-1)}
+.at-f{right:20vw;top:17vh;animation:cw-f .6s steps(5)}
+@keyframes cw-up{from{transform:translateY(100%)}}@keyframes cw-l{from{transform:translateX(-110%)}}@keyframes cw-r{from{transform:translateX(120%) rotate(0)}}@keyframes cw-t{from{transform:translateY(-120%)}}@keyframes cw-f{from{opacity:0;transform:translateY(10px)}}
+.cw.out{transition:transform .2s ease-in,opacity .2s ease-in;opacity:0}.at-b.out,.at-f.out{transform:translateY(60%)}.at-l.out:not(.at-b){transform:translateX(-80%)}.at-r.out:not(.at-b){transform:translateX(90%)}.at-t.out{transform:translateY(-80%)}
+.cw-say{position:absolute;z-index:2;width:max-content;max-width:17rem;padding:.6rem 2.4rem .7rem .85rem;background:var(--ink);color:#0A0A0C;pointer-events:auto;box-shadow:0 -3px 0 #0A0A0C,0 3px 0 #0A0A0C,-3px 0 0 #0A0A0C,3px 0 0 #0A0A0C,0 0 30px -4px var(--vamp);bottom:calc(100% - 10px);left:12%}
+.cw-say b{display:block;font-size:.75rem;color:#8c0f1f}.cw-say p{margin:.1rem 0 0;font-weight:700;line-height:1.4;overflow-wrap:anywhere}
+.cw-x{position:absolute;top:0;right:0;width:32px;height:32px;border:0;background:none;color:#4a4048;font:700 .8rem/1 "JB",monospace;cursor:pointer}.cw-x:hover{color:#0A0A0C}.cw-x:focus-visible,.cw-pic:focus-visible{outline:2px solid var(--flare);outline-offset:-3px}.cw-say .cw-x:focus-visible{outline-color:#0A0A0C}
+.at-b.at-r .cw-say{left:auto;right:8%}.at-l:not(.at-b) .cw-say{left:78%;bottom:58%}.at-r:not(.at-b) .cw-say{left:auto;right:82%;bottom:46%;transform:rotate(14deg)}.at-t .cw-say{bottom:auto;top:calc(100% - 14px)}.at-f .cw-say{left:auto;right:88%;bottom:40%}
+.crew.two .cw:not(.on) .cw-pic{opacity:.92}
+.crewsw{display:flex;align-items:center;gap:.25rem;margin-top:.9rem;padding-top:.9rem;border-top:1px solid var(--line);color:var(--ash)}.crewsw span{flex:1}
+.crewsw button{min-height:44px;padding:0 .7rem;background:none;border:1px solid var(--line);color:var(--ash);font:inherit;font-size:.75rem;cursor:pointer}.crewsw button[aria-pressed=true]{border-color:#fff;color:#fff}
+@media (max-width:1100px){.cw{--z:2}}
+@media (max-width:699px){.at-b.at-l{left:2vw}.at-b.at-m{left:14vw}.at-b.at-n{left:34vw}.at-t{left:20vw}.at-r:not(.at-b){top:46vh}.at-f{right:6vw;top:max(44vh,calc(var(--bar) + 120px))}.cw-say{max-width:min(15rem,60vw)}.at-b.at-n .cw-say,.at-b.at-m .cw-say{left:0}
+ .crew.two .at-r:not(.at-b){top:43vh}.at-l:not(.at-b){bottom:20vh}
+ .at-b.duo-l{left:2vw;right:auto}.at-b.duo-r{left:auto;right:2vw}.at-b.duo-l .cw-say{left:0;right:auto}.at-b.duo-r .cw-say{left:auto;right:0}}
+@media (prefers-reduced-motion:reduce){.cw.out{transition:none}}

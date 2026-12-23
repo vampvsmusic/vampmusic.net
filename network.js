@@ -142,7 +142,7 @@
   function viewAnnouncements(slug, label) {
     var items = D.news.filter(function (n) { return (MERGED[n.folder_slug] || n.folder_slug) === slug; });
     var leads = { news: "What's happening, how it works, and what changed." };
-    var hero = slug === "news" && window.VAMPY ? h("button", { class: "hero", type: "button", "aria-label": "Play the VAMP MUSIC intro", on: { click: function () { VAMPY.sting(); } } }, h("img", { src: "art/logo.png?v=20261225", alt: "VAMP MUSIC", width: 251, height: 114 })) : null;
+    var hero = slug === "news" && window.VAMPY ? h("button", { class: "hero", type: "button", "aria-label": "Play the VAMP MUSIC intro", on: { click: function () { VAMPY.sting(); } } }, h("img", { src: "art/logo.png?v=20261226", alt: "VAMP MUSIC", width: 251, height: 114 })) : null;
     return [hero, title(label, leads[slug]),
       items.length ? items.map(function (n) {
         return h("article", { class: "card" },
@@ -340,7 +340,14 @@
 
   // ---------- audio: one shared player ----------
   var au = new Audio(); au.preload = "none"; au.setAttribute("playsinline", "");
-  var curBtn = null, curId = null;
+  var curBtn = null, curId = null, curU = null, toldId = null;
+  function moment(d) { window.dispatchEvent(new CustomEvent("vamp:moment", { detail: d })); } // the crew listens for these
+  window.VAMPBEAT = function () { // where we are in the beat, only when the song's tempo is known
+    var b = curU && curU.extra && Number(curU.extra.bpm); if (!b || au.paused) return null;
+    return { phase: au.currentTime * (b > 115 ? b / 2 : b) / 60, on: true };
+  };
+  au.addEventListener("ended", function () { moment({ type: "end" }); });
+  au.addEventListener("pause", function () { if (!au.ended) moment({ type: "stop" }); });
   function waveFor(u) {
     return VAMPW.make({ id: u.id, title: u.title, extra: u.extra, len: u.duration_seconds,
       now: function () { var me = curId === u.id && !!au.src; return { on: me && !au.paused, t: me ? au.currentTime : 0, d: me && isFinite(au.duration) ? au.duration : 0 }; },
@@ -353,7 +360,7 @@
     au.addEventListener("loadedmetadata", go, { once: true }); if (curId !== u.id || au.paused) b.click();
   }
   function setBtn(b, txt, label, busy) { if (!b) return; b.textContent = txt; b.setAttribute("aria-label", label); if (busy) b.setAttribute("aria-busy", "true"); else b.removeAttribute("aria-busy"); }
-  au.addEventListener("playing", function () { VAMPW.kick(); if (curBtn && curBtn.dataset.src) VAMPW.learn(curId, curBtn.dataset.src); setBtn(curBtn, "❚❚ STOP", "Pause " + (curBtn && curBtn.dataset.t), false); });
+  au.addEventListener("playing", function () { if (curU && toldId !== curId) { toldId = curId; moment({ type: "play", song: { title: curU.title, name: curU.creator_name, type: curU.type_slug === "beat" ? "beat" : "song", bpm: curU.extra && Number(curU.extra.bpm) || 0, key: curU.extra && curU.extra.key || "" } }); } VAMPW.kick(); if (curBtn && curBtn.dataset.src) VAMPW.learn(curId, curBtn.dataset.src); setBtn(curBtn, "❚❚ STOP", "Pause " + (curBtn && curBtn.dataset.t), false); });
   au.addEventListener("waiting", function () { if (!au.paused) setBtn(curBtn, "… LOADING", "Loading", true); });
   au.addEventListener("pause", function () { setBtn(curBtn, "▶ PLAY", "Play " + (curBtn && curBtn.dataset.t), false); });
   au.addEventListener("error", function () { setBtn(curBtn, "▶ RETRY", "Retry " + (curBtn && curBtn.dataset.t), false); });
@@ -367,7 +374,7 @@
     b.addEventListener("click", function () {
       if (curBtn === b && !au.paused) { au.pause(); return; }
       if (curBtn && curBtn !== b) setBtn(curBtn, "▶ PLAY", "Play " + curBtn.dataset.t, false);
-      if (curId !== u.id) { au.src = src; } curBtn = b; curId = u.id;
+      if (curId !== u.id) { au.src = src; } curBtn = b; curId = u.id; curU = u;
       setBtn(b, "… LOADING", "Loading " + label, true);
       var p = au.play(); if (p && p.catch) p.catch(function (e) { if (e && e.name !== "AbortError") setBtn(b, "▶ RETRY", "Retry " + label, false); });
     });
@@ -659,11 +666,12 @@
     var own = function () { VAMPT.set({ id: "custom", name: "Yours", light: a.value, vamp: b.value }); mark(); };
     a.addEventListener("input", own); b.addEventListener("input", own);
     add(pal, [h("p", { text: "pick your colors" }), h("div", { class: "sws" }, VAMPT.LIST.map(function (t) {
-      return h("button", { type: "button", "data-t": t.id, on: { click: function () { VAMPT.set(t); a.value = t.light; b.value = t.vamp; mark(); } } }, swatch(t), h("span", { text: t.name }));
-    })), h("div", { class: "own" }, h("span", { text: "make your own" }), a, b)]);
+      return h("button", { type: "button", "data-t": t.id, on: { click: function () { VAMPT.set(t); moment({ type: "color", color: t.name }); a.value = t.light; b.value = t.vamp; mark(); } } }, swatch(t), h("span", { text: t.name }));
+    })), h("div", { class: "own" }, h("span", { text: "make your own" }), a, b),
+      window.VAMPCREW ? h("div", { class: "crewsw", role: "group", "aria-label": "How much the crew shows up" }, h("span", { text: "the crew" }), ["on", "chill", "off"].map(function (m) { return h("button", { type: "button", "aria-pressed": VAMPCREW.mode() === m ? "true" : "false", on: { click: function () { VAMPCREW.mode(m); this.parentNode.querySelectorAll("button").forEach(function (q) { q.setAttribute("aria-pressed", q.textContent === m ? "true" : "false"); }); } }, text: m }); })) : null]);
     mark();
   }
-  function mark() { var id = VAMPT.get().id; pal.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", x.dataset.t === id ? "true" : "false"); }); }
+  function mark() { var id = VAMPT.get().id; pal.querySelectorAll("[data-t]").forEach(function (x) { x.setAttribute("aria-pressed", x.dataset.t === id ? "true" : "false"); }); }
   function showPal(on) { pal.hidden = !on; palBtn.setAttribute("aria-expanded", on ? "true" : "false"); if (on) { if (!small()) pal.style.top = document.querySelector(".top").getBoundingClientRect().bottom + 6 + "px"; else pal.style.top = ""; drawPal(); var f = pal.querySelector('[aria-pressed="true"]') || pal.querySelector("button"); f.focus({ preventScroll: true }); } }
   palBtn.addEventListener("click", function () { showPal(pal.hidden); });
   document.addEventListener("pointerdown", function (e) { if (!pal.hidden && !pal.contains(e.target) && !palBtn.contains(e.target)) showPal(false); });
@@ -732,7 +740,7 @@
     });
   }
   function emote(m) { return window.VAMPY ? VAMPY.emote(m) : null; }
-  function done(msg) { shell("got it", [emote(Math.random() < .5 ? "hype" : "money"), h("p", { text: msg }), h("button", { class: "btn", type: "button", on: { click: closeDlg }, text: "> BACK TO THE NETWORK" })]); }
+  function done(msg) { moment({ type: "sent" }); shell("got it", [emote(Math.random() < .5 ? "hype" : "money"), h("p", { text: msg }), h("button", { class: "btn", type: "button", on: { click: closeDlg }, text: "> BACK TO THE NETWORK" })]); }
 
   function openUpload(file, mission, kind, who) {
     if (!D.loaded) return;

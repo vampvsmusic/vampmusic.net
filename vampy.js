@@ -28,7 +28,7 @@
   var NEW = {"side_jab":[[0,90],[1,110],[2,90],[3,110],[4,150],[5,150],[6,150],[7,150]],"side_tap":[[8,90],[9,90],[10,90],[9,90],[11,200],[12,220],[13,160],[14,120]],"side_sweep":[[15,110],[16,110],[17,110],[18,110],[19,110],[20,110],[21,110],[22,110]],"up_jab":[[23,90],[24,110],[25,90],[26,110],[27,150],[28,150],[29,150],[30,150]],"up_tap":[[31,90],[32,90],[33,90],[32,90],[34,200],[35,220],[36,160],[37,120]],"up_sweep":[[38,110],[39,110],[40,110],[41,110],[42,110],[43,110],[44,110],[45,110]],"down_jab":[[46,90],[47,110],[48,90],[49,110],[50,150],[51,150],[52,150],[53,150]],"down_tap":[[54,90],[55,90],[56,90],[55,90],[57,200],[58,220],[59,160],[60,120]],"down_sweep":[[61,110],[62,110],[63,110],[64,110],[65,110],[66,110],[67,110],[68,110]],"hover_a":[[69,100],[70,100],[71,100],[70,100],[69,100],[70,100],[71,100],[70,100],[69,100],[72,100],[71,100],[70,100]],"hover_b":[[73,110],[74,110],[75,110],[74,110],[69,110],[70,110],[76,110],[77,110],[78,110],[77,110],[79,110],[80,110]],"hover_c":[[81,110],[82,110],[83,110],[82,110],[81,110],[84,110],[85,110],[84,110],[86,110],[87,110],[88,110],[87,110]],"talk_a":[[89,100],[70,100],[90,100],[91,100],[92,100],[91,100],[93,100],[94,100]],"talk_b":[[95,110],[96,110],[97,110],[98,110],[99,110],[100,110],[101,110],[102,110]],"talk_c":[[103,110],[104,110],[105,110],[106,110],[107,110],[108,110],[109,110],[110,110]],"hype":[[111,80],[112,80],[113,80],[114,80],[115,80],[116,80],[117,80],[118,80],[119,80],[120,80],[121,80],[122,80]],"money":[[123,90],[124,90],[125,90],[126,90],[127,90],[128,90],[129,90],[130,90],[131,90],[132,90],[133,90],[134,90]],"shock":[[135,70],[136,70],[137,70],[138,70],[139,70],[140,70],[141,110],[142,110],[143,110],[142,110]],"wave":[[144,100],[145,100],[146,100],[145,100],[147,100],[148,100],[149,100],[148,100]]};
   var TIPS = {"side_jab":[27,48],"side_tap":[29,48],"side_sweep":[28,46],"up_jab":[45,18],"up_tap":[46,18],"up_sweep":[47,16],"down_jab":[38,86],"down_tap":[39,85],"down_sweep":[37,85]}; // where his fingertip is in each pointing pose
   var STING = {"slam":[[0,200],[1,70],[2,70],[1,70],[2,70],[3,70],[4,110],[5,90],[6,90],[7,45],[8,65],[9,45],[10,65],[11,45],[12,65],[13,45],[14,65],[15,45],[16,65],[17,45],[18,65],[19,45],[20,65],[21,45],[22,65],[23,45],[24,65],[25,70],[26,140],[27,70],[28,70],[29,70],[30,70],[31,70],[32,70],[33,70],[27,70],[27,70],[27,1100]],"blood":[[0,200],[1,70],[2,70],[1,70],[2,70],[3,70],[4,110],[5,90],[6,90],[34,200],[35,90],[36,90],[37,90],[38,90],[39,90],[40,90],[41,90],[42,90],[43,90],[44,90],[45,90],[46,90],[47,160],[25,70],[26,140],[27,70],[28,70],[29,70],[30,70],[31,70],[32,70],[33,70],[27,70],[27,70],[27,1100]],"squad":[[48,60],[49,60],[50,60],[51,60],[52,60],[53,60],[54,60],[55,60],[56,60],[57,60],[58,60],[59,60],[60,110],[61,110],[60,110],[3,70],[62,110],[63,110],[64,110],[65,110],[66,110],[67,140],[68,70],[69,70],[70,70],[71,70],[72,70],[73,70],[74,70],[68,70],[68,70],[68,1100]]};
-  var CASTROW = { girl: 0, humpy: 1, rex: 2, fang: 3 };
+  var CASTROW = { girl: 0, humpy: 1, rex: 2, fang: 3, silver: 4, spirit: 5, dino: 6, dreads: 7 }, CASTCOLS = 19;
   var CASTANIM = { // 0 rest, 1 bob, 2 blink, 3 talk, 4 talk low, 5 shine, 6 hop
     c_idle: [[[0, 420], [1, 420], [0, 420], [1, 300], [2, 120]], [[0, 500], [5, 160], [0, 300], [1, 420], [2, 110], [0, 300]], [[1, 340], [0, 340], [1, 340], [5, 140], [0, 120], [5, 140], [0, 400]]],
     c_talk: [[[3, 110], [0, 90], [4, 110], [1, 90]], [[3, 90], [4, 90], [0, 80], [6, 130], [0, 90]], [[4, 120], [1, 80], [3, 100], [0, 70], [3, 100], [2, 90]]]
@@ -51,10 +51,10 @@
     if (sheets[name]) return sheets[name];
     var s = sheets[name] = { img: new Image(), ok: false, w: w, h: h, cols: cols, wait: [] };
     s.img.onload = function () { s.ok = true; s.wait.forEach(function (f) { f(); }); s.wait = []; };
-    s.img.src = "art/" + name + ".png?v=20261225"; return s;
+    s.img.src = "art/" + name + ".png?v=20261226"; return s;
   }
   var S1 = sheet("vampy", 176, 96, 12), S2 = sheet("vampy2", 176, 96, 12);
-  function castSheet() { return sheet("cast", 72, 72, 7); }
+  function castSheet() { return sheet("cast", 72, 72, CASTCOLS); }
   function stingSheet() { return sheet("sting", 300, 176, 8); }
   function Sprite(cls, w, h) {
     var c = el("canvas", cls), x = c.getContext("2d"), t = 0, run = 0;
@@ -76,7 +76,7 @@
         if (NEW[name]) frames(S2, NEW[name], false, done); else frames(S1, OLD[name], !!ONCE[name], done);
       },
       sting: function (name, done) { frames(stingSheet(), STING[name], true, done); },
-      cast: function (who, mood) { var row = CASTROW[who] * 7, map = function () { return vary("c_" + mood).map(function (f) { return [f[0] + row, f[1]]; }); }; frames(castSheet(), map(), false, null, map); }
+      cast: function (who, mood) { var row = CASTROW[who] * CASTCOLS, map = function () { return vary("c_" + mood).map(function (f) { return [f[0] + row, f[1]]; }); }; frames(castSheet(), map(), false, null, map); }
     };
   }
 
@@ -220,5 +220,5 @@
   window.addEventListener("resize", again); window.addEventListener("scroll", again, { passive: true });
   main.classList.add("has-vampy"); main.insertBefore(nest, main.firstChild); document.body.appendChild(bat); document.body.appendChild(box);
   nsp.play("sleep");
-  window.VAMPY = { cutscene: cutscene, sting: sting, emote: function (mood) { var s = Sprite("emote", 176, 96); s.play(mood); return s.el; } };
+  window.VAMPY = { busy: function () { return step >= 0 || waking || !!loader; }, sheet: castSheet, rows: CASTROW, cols: CASTCOLS, rest: function (on) { if (step < 0 && !waking) { if (on) nsp.stop(); else nsp.play("sleep"); } }, cutscene: cutscene, sting: sting, emote: function (mood) { var s = Sprite("emote", 176, 96); s.play(mood); return s.el; } };
 })();
