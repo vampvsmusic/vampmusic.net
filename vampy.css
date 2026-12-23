@@ -92,3 +92,5 @@ main.has-vampy::before{content:"";float:right;width:calc(62px*var(--vz));height:
 @keyframes sstar{0%,34%{opacity:0;transform:scale(1.7) rotate(-24deg)}46%{opacity:1;transform:none;filter:brightness(3)}60%{filter:none}80%{filter:brightness(1.7)}100%{filter:none}}
 .sting-crew{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:center;align-items:flex-end;gap:1vw;pointer-events:none}.sting-man{width:min(180px,26vw)!important;height:auto!important;image-rendering:pixelated;margin:0 -1.2vw;animation:sman .5s cubic-bezier(.2,1.5,.4,1) both}@keyframes sman{from{transform:translateY(105%)}}
 @media (prefers-reduced-motion:reduce){.sting-star,.sting-man{animation:none}}
+.vsay .vcue.quiet{color:#6a5560;animation:none}
+.vbat.thru .vbat-hit{pointer-events:none}

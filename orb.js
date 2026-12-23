@@ -18,7 +18,7 @@
   ];
   // what it points at on its own, once each, when you've been still for a bit
   var TIPS = {
-    feed: [{ id: "play", hit: ".sv .fp", say: "Press play. I'll keep the time." }, { id: "wave", hit: ".wv-pad", say: "Go over the wave. It lights up where you are. Tap the part you love." }, { id: "sides", hit: ".wv-go", say: "Hands full? These two vote on whatever's playing right now." }],
+    feed: [{ id: "play", hit: ".sv .fp", say: "Press play. I'll keep the time." }, { id: "wave", hit: ".wv-pad", say: "Every square's a vote. Top for LIGHT, bottom for VAMP. You get 24 a song." }, { id: "sides", hit: ".wv-seek", say: "This line skips through the song. The squares are for voting." }],
     news: [{ id: "next", hit: ".side .next", say: "There's money on this one." }, { id: "shift", hit: ".team .tm-f", say: "That's who's here right now. Tap a face and they'll come over." }],
     missions: [{ id: "mission", hit: ".mbox", say: "Read the rules, grab the beat, come back with something." }],
     artists: [{ id: "row", hit: ".ls a", say: "Open somebody's page. Their songs are in there." }], producers: [{ id: "row", hit: ".ls a", say: "Need a beat? Start with a person." }],

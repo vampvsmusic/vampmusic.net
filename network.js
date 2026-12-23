@@ -158,7 +158,7 @@
       O ? setRow(O.name, "The planet in the corner. Tap it to let it out, tap again to put it back.", seg(O.name, [["on", "on"], ["off", "off"]], O.on() ? "on" : "off", function (m) { O.on(m === "on"); })) : null,
       window.VAMPSKY ? setRow("Shooting stars", "Catch one and there's something in it. Turn them off and the day's prize waits in the shop.", tog("Shooting stars", VAMPSKY.on(), function (v) { VAMPSKY.on(v); })) : null,
       setRow("Colors", "Pick a set or make your own.", h("button", { class: "btn ghost", type: "button", on: { click: function () { closeDlg(); showPal(true); } }, text: "OPEN COLORS" })),
-      window.VAMPY ? setRow("Tour", "Five stops. You can ask for the long one at the end.", h("button", { class: "btn ghost", type: "button", on: { click: function () { closeDlg(); var b = document.querySelector(".vampy"); if (b) b.click(); } }, text: "START TOUR" })) : null)]);
+      window.VAMPY ? setRow("Tour", "About a minute, and you get to vote in it.", h("button", { class: "btn ghost", type: "button", on: { click: function () { closeDlg(); var b = document.querySelector(".vampy"); if (b) b.click(); } }, text: "START TOUR" })) : null)]);
   }
   function closeMenu() { if (!window.matchMedia("(max-width:48rem)").matches) return; $("side").classList.remove("open"); $("menu").setAttribute("aria-expanded", "false"); }
 
@@ -173,8 +173,10 @@
   function viewAnnouncements(slug, label) {
     var items = D.news.filter(function (n) { return (MERGED[n.folder_slug] || n.folder_slug) === slug; });
     var leads = { news: "Put your songs up, vote on the good parts, and win cash. Free to join." };
-    var hero = slug === "news" && window.VAMPY ? h("button", { class: "hero", type: "button", "aria-label": "Play the VAMP MUSIC intro", on: { click: function () { VAMPY.sting(); } } }, VAMPY.mark(), h("b", { class: "h-w", text: "VAMP MUSIC" })) : null;
-    return [hero, title(label, leads[slug]),
+    var hero = slug === "news" && window.VAMPY ? h("header", { class: "front" }, window.VAMPBAN ? VAMPBAN.make() : null, h("div", { class: "front-r" },
+      h("button", { class: "front-p", type: "button", "aria-label": "Play the VAMP MUSIC intro", on: { click: function () { VAMPY.sting(); } } }, h("img", { src: "art/mark.png?v=20261234", alt: "", width: 128, height: 128 })),
+      h("div", null, h("b", { class: "h-w", text: "VAMP MUSIC" }), h("p", { text: leads.news })))) : null;
+    return [hero, title(label, hero ? null : leads[slug]),
       items.length ? items.map(function (n) {
         return h("article", { class: "card" },
           h("h2", { class: "sr", text: n.title }),
@@ -297,7 +299,7 @@
     var entered = D.missions.filter(function (m) { return mine.some(function (u) { return u.mission_id === m.id; }); });
     var missions = sponsored.concat(entered.filter(function (m) { return sponsored.indexOf(m) < 0; }));
     var avatar = h("div", { class: "av", "aria-hidden": "true" }, p.avatar_path ? h("img", { src: media(p.avatar_path), alt: "" }) : (p.display_name || "?").charAt(0));
-    return [
+    return [window.VAMPBAN ? VAMPBAN.make() : null,
       h("div", { class: "prof" }, avatar, h("div", { class: "info" },
         h("div", { class: "role", text: p.role.toUpperCase() + (p.city ? " · " + p.city : "") }),
         h("h1", null, p.display_name, badge(p)),
@@ -890,6 +892,7 @@
     h: h, add: add, lk: lk, D: D, badge: badge, avatarFor: avatarFor, cover: cover, feedCard: feedCard, missionList: missionList, shell: shell, seg: seg, setRow: setRow, closeDlg: closeDlg, closeMenu: closeMenu, render: render, money: money, profileById: profileById, picOf: picOf,
     items: function () { return feedItems(true); }, openSettings: openSettings, tog: tog, openPost: openPost, openUpload: openUpload,
     now: function (id) { return curId === id && au.src ? { on: !au.paused, t: au.currentTime, d: isFinite(au.duration) ? au.duration : 0 } : { on: false, t: 0, d: 0 }; },
+    hush: function () { au.pause(); },
     playing: function () { return curU && !au.paused && !au.ended ? { u: curU, t: au.currentTime, d: au.duration } : null; },
     playAt: function (u, sec) { var n = this.now(u.id), len = n.d || Number(u.duration_seconds) || 0; if (len) startAt(u, sec / len); else { au.addEventListener("loadedmetadata", function () { au.currentTime = Math.min(sec, au.duration - 1); }, { once: true }); var b = document.querySelector('[data-u="' + String(u.id).replace(/[^\w-]/g, "") + '"]'); if (b) b.click(); } }
   };

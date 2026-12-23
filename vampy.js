@@ -8,10 +8,13 @@
   // say = his line. go = channel he opens. hit = what he flies to and points at (first one on screen). mood = how he acts
   // only = this stop shows up only when that part of the site is on
   // say = Vampy's version (night). day = HALO's version
-  // The short tour is the first six. "more" marks the rest, which only plays if you ask for everything.
+  // The short tour comes first. "more" marks the rest, which only plays if you ask for everything. "sub" steps share a dot with the one before.
   var TOUR = [
-    { say: "Yo. You woke me up. I'm Vampy, shift lead. That means I'm in charge of being awake. Want the quick tour? It's five things.", day: "Welcome, welcome. I'm HALO, shift lead, days. I have a clipboard and I'm not afraid of it. Five quick things. Shall we?", mood: "wave" },
-    { go: "feed", hit: [".wv"], say: "Tap the wave to hear a part. Then hit LIGHT on top or VAMP on the bottom. One vote for every part of the song. That part lights up, and that part only.", day: "This is the wave. Tap a part to hear it, then vote. LIGHT on top, VAMP underneath. One vote per part. I'm not allowed to tell you which. Look at me, though." },
+    { say: "Yo. You woke me up. I'm Vampy, shift lead. That means I'm in charge of being awake. Want the quick tour? It's quick, and you get to press stuff.", day: "Welcome, welcome. I'm HALO, shift lead, days. I have a clipboard and I'm not afraid of it. It's quick, and one part's hands on. Shall we?", mood: "wave" },
+    // you do the voting. "act" waits for a real vote on that side, with a song playing, then moves on by itself
+    { go: "feed", hit: [".wv .wv-h.l"], act: "light", say: "I put a song on. See the squares? Each one's a vote. If this part sounds LIGHT to you, tap a square up here.", day: "Music's on. Every square here is one vote. If this part feels LIGHT, tap any square in the top half. Top half. I'm not saying it's the good half." },
+    { go: "feed", hit: [".wv .wv-h.v"], act: "vamp", sub: 1, say: "There you go. Now wait for a part that's VAMP and tap a square down here.", day: "Beautiful. Filed. Now the bottom half. If a part's VAMP, tap a square down here. I'll allow it." },
+    { go: "feed", hit: [".wv"], sub: 1, say: "That's it. You get 24 on every song and beat. Tap a square again to take it back, or use the line under it to skip around.", day: "And that's voting. 24 squares, 24 votes, every song and every beat. Changed your mind? Tap it again. The line underneath skips around.", mood: "hype" },
     { go: "missions", hit: [".sideq", ".mq", ".side .next", "#menu"], say: "Missions is where the money's at. Side quests too. Somebody asks a favor, you do it, then you go find them to get paid. That's freelance.", day: "Missions. Real cash up top. Side quests under it. Somebody asks a favor, you do it, then you go find them to collect. We call that follow-up." },
     { go: "me", hit: [".mep", ".rowbtns"], only: "social", say: "This is your page. Your rank, your badges, your stuff. People click your name and this is what they get. So, you know. Dress it.", day: "Your page. Rank, badges, everything you've earned. This is what people see when they tap your name. First impressions. I have a slide about it." },
     { hit: [".setb", "#menu"], sidebar: 1, say: "Settings. If you're taking work, turn it on in here and it puts a tag on your name. You can also turn us off. I won't take it personal. Rex will.", day: "Settings are here. Taking work? Flip that on and it goes next to your name. You can turn the staff off too. We'll just stand in the dark. It's fine." },
@@ -177,7 +180,7 @@
   spot.setAttribute("aria-hidden", "true"); bat.hidden = true; bat.appendChild(sp.el); bat.appendChild(hit);
   var box = el("div", "vsay"), line = el("p"), live = el("span", "sr"), row = el("div"), nm = el("b", "vname"), cue = btn("vcue", "", function () { tapped(); }), dots = el("span", "vdots"), bye = btn("vbye", "skip", function () { if (step >= 0 && TOUR[step].end) { all = true; pips(); tapped(); } else sleep(); });
   box.hidden = true; box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "Vampy's tour"); line.setAttribute("aria-hidden", "true"); live.setAttribute("aria-live", "polite"); dots.setAttribute("aria-hidden", "true");
-  var CORE = TOUR.filter(function (t) { return !t.more; }).length, all = false; function pips() { dots.textContent = ""; for (var q = 0; q < (all ? TOUR.length - CORE : CORE); q++) dots.appendChild(el("i")); } pips();
+  var CORE = TOUR.filter(function (t) { return !t.more; }).length, DOTS = TOUR.filter(function (t) { return !t.more && !t.sub; }).length, all = false; function dotOf(i) { return TOUR.slice(0, i + 1).filter(function (t) { return !t.sub; }).length - 1; } function pips() { dots.textContent = ""; for (var q = 0; q < (all ? TOUR.length - CORE : DOTS); q++) dots.appendChild(el("i")); } pips();
   row.className = "vrow"; row.appendChild(bye); row.appendChild(dots); row.appendChild(cue); function tag() { nm.textContent = who().name + " "; nm.appendChild(el("i", "", who().role)); box.setAttribute("aria-label", who().name + "\u2019s tour"); } tag(); box.appendChild(nm); box.appendChild(line); box.appendChild(live); box.appendChild(row);
   var step = -1, typing = 0, waking = 0, later = 0, raf = 0, from = "", target = null, act = "", flip = false, px = 0, py = 0, waiting = false, trailAt = 0;
   function zoom() { return innerWidth < 700 ? 1.5 : innerWidth >= 1500 && innerHeight >= 850 ? 3 : 2; }
@@ -255,23 +258,29 @@
     })(t0);
   }
   function say(s) { return LEAD === "halo" && s.day || s.say; }
-  function nextStep() { var n = step + 1; while (n < TOUR.length && TOUR[n].hit && !TOUR[n].go && !TOUR[n].tempo && !find(TOUR[n])) n++; return n; }
+  function nextStep() { var n = step + 1; if (TOUR[step] && TOUR[step].act && !document.querySelector(".wv")) while (n < TOUR.length && (TOUR[n].act || TOUR[n].sub)) n++; while (n < TOUR.length && TOUR[n].hit && !TOUR[n].go && !TOUR[n].tempo && !find(TOUR[n])) n++; return n; }
+  // the voting step: put a song on, then wait for a real vote
+  var putOn = null; function song(on) {
+    var w = document.querySelector(".wv"), N = window.VAMPN; if (!N) return; if (on) { if (!w || !w.wave) return; if (!N.playing()) { var b = w.parentNode && w.parentNode.querySelector("[data-u]"); if (b) { putOn = w.wave.id; b.click(); } } }
+    else if (putOn) { var p = N.playing(); if (p && p.u.id === putOn) N.hush(); putOn = null; }
+  }
+  window.addEventListener("vamp:cast", function (e) { var s = TOUR[step]; if (!s || !s.act) return; if ((s.act === "light") === e.detail.up) setTimeout(function () { if (TOUR[step] === s) tapped(); }, 900); else { clearInterval(typing); typing = 0; sp.play(act ? act + "_hold" : "hover"); line.textContent = live.textContent = e.detail.up ? "That's the LIGHT side. Go lower." : "That's the VAMP side. Go higher."; } });
   function settle(k) { if (k) sp.play(k); else sp.play("talk"); }
   function talk(i) {
     var s = TOUR[i], n = 0; step = i; clearInterval(typing); clearTimeout(later); box.hidden = true; target = null;
-    Array.prototype.forEach.call(dots.children, function (d, j) { d.className = j <= (all ? i - CORE : i) ? "on" : ""; }); all && 0;
+    Array.prototype.forEach.call(dots.children, function (d, j) { d.className = j <= (all ? i - CORE : dotOf(i)) ? "on" : ""; }); all && 0;
     if (window.VAMPORB && VAMPORB.cameo) VAMPORB.cameo(!!s.tempo); if (s.go && location.hash !== "#" + s.go) location.hash = "#" + s.go;
     if (s.hit || s.go) window.scrollTo(0, 0);
     later = setTimeout(function () { // the page has switched by now, so he already knows where he's going when he takes off
-      target = find(s); if (target && target.closest(".side")) target.scrollIntoView({ block: "nearest" }); if (target) { var q = target.getBoundingClientRect(); if (q.top > innerHeight * .5 || q.bottom < 0) window.scrollBy(0, q.top - innerHeight * .3); }
+      target = find(s); if (s.act && !target) { step = i; tapped(); return; } if (s.act) song(true); else if (!s.sub) song(false); if (target && target.closest(".side")) target.scrollIntoView({ block: "nearest" }); if (target) { var q = target.getBoundingClientRect(); if (s.act || s.sub) { q = target.closest(".wv").getBoundingClientRect(); window.scrollBy(0, q.top - Math.max(150, (innerHeight - q.height) * (innerWidth < 700 ? .55 : .5))); } else if (q.top > innerHeight * .5 || q.bottom < 0) window.scrollBy(0, q.top - innerHeight * .3); }
       light(true); var p = plan(); act = p.act;
       fly(p, function () {
         if (act && !calm) sp.play(act + "_in", function () { if (step === i) settle(typing ? act : act + "_hold"); }); else settle(act || s.mood || "talk");
         box.hidden = false; var sy = say(s); live.textContent = sy; line.textContent = calm ? sy : "";
-        var fin = s.end || i === TOUR.length - 1; cue.textContent = fin ? "DONE" : i === 0 ? "LET'S GO" : "NEXT"; bye.textContent = s.end ? "show me everything" : "skip"; bye.classList.toggle("more", !!s.end);
+        var fin = s.end || i === TOUR.length - 1; cue.textContent = fin ? "DONE" : i === 0 ? "LET'S GO" : s.act ? "SKIP THIS PART" : "NEXT"; cue.classList.toggle("quiet", !!s.act); bat.classList.toggle("thru", !!s.act); bye.textContent = s.end ? "show me everything" : "skip"; bye.classList.toggle("more", !!s.end);
         hit.setAttribute("aria-label", fin ? "Finish the tour" : who().name + ": next stop"); bye.hidden = i === TOUR.length - 1;
         line.style.minHeight = ""; line.textContent = sy; line.style.minHeight = line.offsetHeight + "px"; if (!calm) line.textContent = ""; // box is full size before he starts talking
-        seat(p); hit.focus({ preventScroll: true });
+        seat(p); if (s.act) { var wp = target.closest(".wv-pad"); wp.focus({ preventScroll: true }); } else hit.focus({ preventScroll: true });
         if (!calm) typing = setInterval(function () { line.textContent = sy.slice(0, ++n); if (n >= sy.length) { clearInterval(typing); typing = 0; sp.play(act ? act + "_hold" : s.mood === "cape" ? "cape" : "hover"); } }, 22);
       });
     }, 70);
@@ -302,7 +311,7 @@
   }
   function sleep() {
     if (step < 0 && !waiting) return;
-    var home = !waiting && step > 0 && location.hash !== from && from; if (waiting) store("vampy-toured", "1");
+    song(false); var home = !waiting && step > 0 && location.hash !== from && from; if (waiting) store("vampy-toured", "1");
     waiting = false; waking = 1; step = -1; if (window.VAMPORB && VAMPORB.cameo) VAMPORB.cameo(false); target = null; act = ""; dots.hidden = false; bat.classList.remove("wait"); clearInterval(typing); typing = 0; clearTimeout(later); light(false); box.hidden = true;
     if (home) location.hash = from; window.scrollTo(0, 0);
     later = setTimeout(function () {
@@ -367,5 +376,5 @@
   nsp.play("sleep");
   function first() { if (!store("vampy-toured")) setTimeout(function go() { if (loader || window.VAMPS && VAMPS.pending || document.querySelector("dialog[open]")) setTimeout(go, 300); else wait(); }, 300); }
   window.addEventListener("vampnet:ready", function () { if (!(window.VAMPNET || {}).social) { first(); return; } setTimeout(first, 1400); }); // the front desk goes first
-  window.VAMPY = { lead: function (w) { if (w) { TEST = w; swap(w); } return LEAD; }, leadName: function () { return who().name; }, loud: tooLoud, talks: talks, speak: function (text, then) { if (!idleNow()) return false; dozing = true; var b = bubble(LEAD, text); nsp.play("wake", function () { nsp.play("idle"); }); setTimeout(function () { hang(b, nest); live2.textContent = text; }, calm ? 0 : 900); setTimeout(function () { b.remove(); dozing = false; nsp.play("nod", function () { nsp.play("sleep"); }); if (then) then(); }, 2600 + text.length * 48); return true; }, mark: mark, loading: function () { return !!loader; }, TOUR: TOUR, QUESTS: QUESTS, busy: function () { return !!duo || step >= 0 || !!waking || waiting || !!loader; }, sheet: castSheet, rows: CASTROW, cols: CASTCOLS, rest: function (on) { if (step < 0 && !waking && !waiting) { if (on) nsp.stop(); else nsp.play("sleep"); } }, cutscene: cutscene, sting: sting, scoop: scoop, emote: function (mood, w) { var s = Sprite("emote", 176, 96, w); s.play(mood); return s.el; } };
+  window.VAMPY = { FR: FR, lead: function (w) { if (w) { TEST = w; swap(w); } return LEAD; }, leadName: function () { return who().name; }, loud: tooLoud, talks: talks, speak: function (text, then) { if (!idleNow()) return false; dozing = true; var b = bubble(LEAD, text); nsp.play("wake", function () { nsp.play("idle"); }); setTimeout(function () { hang(b, nest); live2.textContent = text; }, calm ? 0 : 900); setTimeout(function () { b.remove(); dozing = false; nsp.play("nod", function () { nsp.play("sleep"); }); if (then) then(); }, 2600 + text.length * 48); return true; }, mark: mark, loading: function () { return !!loader; }, TOUR: TOUR, QUESTS: QUESTS, busy: function () { return !!duo || step >= 0 || !!waking || waiting || !!loader; }, sheet: castSheet, rows: CASTROW, cols: CASTCOLS, rest: function (on) { if (step < 0 && !waking && !waiting) { if (on) nsp.stop(); else nsp.play("sleep"); } }, cutscene: cutscene, sting: sting, scoop: scoop, emote: function (mood, w) { var s = Sprite("emote", 176, 96, w); s.play(mood); return s.el; } };
 })();

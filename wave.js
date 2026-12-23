@@ -1,6 +1,6 @@
 // THE VAMP NETWORK waveform voting.
-// A song is cut into 24 parts of 4 bars. Tap a part to hear it. The LIGHT button on top and the VAMP button underneath vote on it, once per part.
-// Grey is what you haven't heard yet. Color is only ever on parts YOU voted on. How tall a bar is shows what everybody voted.
+// A song is cut into 24 squares, top and bottom. Tap a top square for LIGHT, a bottom square for VAMP. That's one vote, and you get 24 a song.
+// Tap it again to take it back. A filled square is always YOUR vote. How tall a bar is shows what everybody voted. The line underneath skips through the song.
 // This is a vibe meter, not how competition winners are picked.
 (function () {
   "use strict";
@@ -61,46 +61,51 @@
   function keepMine() { try { localStorage.setItem(MK, JSON.stringify(mine)); } catch (e) {} }
 
   // o: { id, title, extra, now():{on,t,d}, play(frac) }
+  // Two zones. Top squares are LIGHT, bottom squares are VAMP. Tapping a square IS the vote.
   function make(o) {
-    var v = votes(o.id), my = myVotes(o.id), real = peaksFor(o.id, o.extra), pk = real || placeholder(o.id + o.title);
+    var v = votes(o.id), my = myVotes(o.id), real = peaksFor(o.id, o.extra), pk = real || placeholder(o.id + o.title), FREE = !!(window.VAMPNET || {}).social; // with accounts on you can always change your mind
     function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x) e.textContent = x; return e; }
-    var cv = el("canvas"), box = el("div", "wv"), pad = el("div", "wv-pad"), bar = el("div", "wv-bar"), say = el("span", "wv-say"), tug = el("i", "wv-tug"), nl = el("b", "wv-l"), nv = el("b", "wv-v"), sr = el("span", "sr");
-    sr.setAttribute("aria-live", "polite"); cv.setAttribute("aria-hidden", "true");
-    pad.tabIndex = 0; pad.setAttribute("role", "slider"); pad.setAttribute("aria-label", "Parts of " + o.title + ". Left and right pick a part, Enter plays it, L votes LIGHT, V votes VAMP."); pad.setAttribute("aria-valuemin", 1); pad.setAttribute("aria-valuemax", PARTS);
-    var c = cv.getContext("2d"), w = 0, H = 0, hov = [], lit = [], flash = [], balls = [], bits = [], ring = [], s;
+    var cv = el("canvas"), box = el("div", "wv"), pad = el("div", "wv-pad"), bar = el("div", "wv-bar"), say = el("span", "wv-say"), t0 = el("span", "wv-t"), t1 = el("span", "wv-t"), seek = el("input", "wv-seek"), tip = el("i", "wv-tip"), sr = el("span", "sr");
+    sr.setAttribute("aria-live", "polite"); cv.setAttribute("aria-hidden", "true"); tip.setAttribute("aria-hidden", "true"); tip.hidden = true;
+    pad.tabIndex = 0; pad.setAttribute("role", "slider"); pad.setAttribute("aria-label", "Squares of " + o.title + ". Left and right pick a square, L votes LIGHT, V votes VAMP, Enter plays it."); pad.setAttribute("aria-valuemin", 1); pad.setAttribute("aria-valuemax", PARTS);
+    seek.type = "range"; seek.min = 0; seek.max = 1000; seek.step = 1; seek.value = 0; seek.setAttribute("aria-label", "Skip through " + o.title);
+    var c = cv.getContext("2d"), w = 0, H = 0, hov = [], lit = [], flash = [], balls = [], bits = [], s;
     for (s = 0; s < PARTS; s++) { hov.push(0); lit.push(my[s] ? 1 : 0); flash.push(0); }
-    var over = -1, pick = -1, back = {}, row = 0, rowUp = null, lastPart = -1, me = { cv: cv, on: true, seen: false };
+    var over = -1, overUp = true, pick = 0, back = {}, row = 0, rowUp = null, lastPart = -1, lastSec = -1, dragging = false, press = null, me = { cv: cv, on: true, seen: false };
     function clock(x) { x = Math.max(0, x); return Math.floor(x / 60) + ":" + ("0" + Math.floor(x % 60)).slice(-2); }
-    function where(p) { var len = o.now().d || Number(o.len) || 0; return len ? clock(p * len / PARTS) : "part " + (p + 1); }
-    function playing() { var n = o.now(); return n.on && n.d ? Math.min(PARTS - 1, Math.floor(n.t / n.d * PARTS)) : -1; }
-    function cur() { var p = playing(); return p >= 0 ? p : pick >= 0 ? pick : 0; } // the part the two buttons vote on
-    function tot(a, p) { var x = 0; for (var i = p * B; i < p * B + B; i++) x += a[i]; return x; }
-    // the two big buttons, LIGHT on top, VAMP underneath
-    function side(up) {
-      var b = el("button", "wv-go " + (up ? "l" : "v")), i = el("img"), t = el("b", "", up ? "LIGHT" : "VAMP"), at = el("span"), n = el("em"); b.type = "button"; i.alt = ""; i.width = i.height = 26; i.src = "art/" + (up ? "starmini" : "wingmini") + ".png?v=20261232";
-      [i, t, at, n].forEach(function (e) { b.appendChild(e); }); b.addEventListener("click", function () { cast(cur(), up); }); b.set = function (p) { var m = my[p]; at.textContent = m ? (m > 0) === up ? "you picked this at " + where(p) : "" : where(p); n.textContent = tot(up ? v.L : v.V, p).toLocaleString(); b.classList.toggle("on", !!m && (m > 0) === up); b.classList.toggle("off", !!m && (m > 0) !== up); b.setAttribute("aria-pressed", String(!!m && (m > 0) === up)); }; return b;
+    function len() { return o.now().d || Number(o.len) || 0; }
+    function where(p) { return len() ? clock(p * len() / PARTS) : "square " + (p + 1); }
+    function playing() { var n = o.now(); return n.d ? Math.min(PARTS - 1, Math.floor(n.t / n.d * PARTS)) : -1; }
+    function cur() { var p = playing(); return p >= 0 ? p : pick; }
+    // the header of each zone says what it's for. It's a button too: it votes on whatever part is playing
+    function zone(up) {
+      var b = el("button", "wv-go " + (up ? "l" : "v")), i = el("img"), n = up ? "LIGHT" : "VAMP", hint = el("span"), tot = el("em"); b.type = "button"; i.alt = ""; i.width = i.height = 24; i.src = "art/" + (up ? "starmini" : "wingmini") + ".png?v=20261232";
+      [i, el("b", "", n), hint, tot].forEach(function (e) { b.appendChild(e); }); b.addEventListener("click", function () { cast(cur(), up); });
+      b.set = function () { var k = my.filter(function (m) { return up ? m > 0 : m < 0; }).length; hint.textContent = "tap here if it's " + n; tot.textContent = sum(up ? v.L : v.V).toLocaleString(); b.setAttribute("aria-label", "Vote " + n + " on the part that's playing. " + tot.textContent + " " + n + " votes so far, " + k + " from you."); }; return b;
     }
-    var bl = side(true), bv = side(false);
-    [bl, pad, bv, tug].forEach(function (e) { box.appendChild(e); }); pad.appendChild(cv); [nl, say, nv].forEach(function (e) { bar.appendChild(e); }); box.appendChild(bar); box.appendChild(sr);
+    var bl = zone(true), bv = zone(false), hl = el("i", "wv-h l"), hv = el("i", "wv-h v");
+    [bl, pad, bv].forEach(function (e) { box.appendChild(e); }); [cv, hl, hv, tip].forEach(function (e) { pad.appendChild(e); }); [t0, seek, t1].forEach(function (e) { bar.appendChild(e); }); box.appendChild(bar); box.appendChild(say); box.appendChild(sr);
     function size() {
       var r = pad.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1); if (!r.width) return;
       w = r.width; H = r.height; cv.width = Math.round(w * dpr); cv.height = Math.round(H * dpr); c.setTransform(dpr, 0, 0, dpr, 0, 0); me.seen = true; draw();
     }
+    function value(p) { pad.setAttribute("aria-valuenow", p + 1); pad.setAttribute("aria-valuetext", where(p) + (my[p] ? my[p] > 0 ? ", you voted LIGHT" : ", you voted VAMP" : ", not voted yet")); }
     function text() {
-      var L = sum(v.L), V = sum(v.V), t = L + V, p = cur(), done = my.filter(Boolean).length;
-      nl.textContent = "LIGHT " + L.toLocaleString(); nv.textContent = V.toLocaleString() + " VAMP"; tug.style.setProperty("--p", (t ? L / t * 100 : 50) + "%"); bl.set(p); bv.set(p);
-      say.textContent = over >= 0 ? where(over) + (my[over] ? my[over] > 0 ? " · you said LIGHT" : " · you said VAMP" : " · tap to hear it") : done ? done + " of " + PARTS + " parts voted" : t ? t.toLocaleString() + " community votes" : "one vote for every part";
-      pad.setAttribute("aria-valuenow", p + 1); pad.setAttribute("aria-valuetext", where(p) + (my[p] ? my[p] > 0 ? ", you voted LIGHT" : ", you voted VAMP" : ", not voted yet"));
+      var t = sum(v.L) + sum(v.V), done = my.filter(Boolean).length; bl.set(); bv.set(); box.dataset.aim = over < 0 ? "" : overUp ? "l" : "v";
+      say.textContent = done === PARTS ? "Every square voted" : done ? done + " of your " + PARTS + " votes used" : t ? t.toLocaleString() + " votes so far. You get " + PARTS : "You get " + PARTS + " votes, one a square";
+      tip.hidden = over < 0; if (over >= 0) { tip.textContent = where(over) + (my[over] && my[over] > 0 === overUp ? " · take it back" : ""); tip.className = "wv-tip " + (overUp ? "l" : "v"); tip.style.left = Math.max(28, Math.min(w - 28, (over + .5) * w / PARTS)) + "px"; }
+      value(over >= 0 ? over : cur());
     }
-    // One vote on each part. You can change your mind until it's sent, a few seconds later.
-    function cast(p, up) {
-      var spot = p * B + 2, was = my[p], i; if (was) {
-        if ((was > 0) === up) { sr.textContent = "You already voted " + (up ? "LIGHT" : "VAMP") + " on this part."; nudge(up ? bl : bv); return; }
-        for (i = p * B; i < p * B + B && !(was > 0 ? v.pl : v.pv)[i]; i++); if (i === p * B + B) { sr.textContent = "That part's locked in."; nudge(was > 0 ? bl : bv); say.textContent = "that part's locked in, try another one"; return; }
-        (was > 0 ? v.pl : v.pv)[i]--; (was > 0 ? v.L : v.V)[i]--;
+    function times() { var n = o.now(), d = len(), f = n.d ? n.t / n.d : 0; t0.textContent = clock(n.t || 0); t1.textContent = d ? clock(d) : "-:--"; if (!dragging) { seek.value = Math.round(f * 1000); seek.style.setProperty("--p", f * 100 + "%"); } seek.setAttribute("aria-valuetext", clock(n.t || 0) + (d ? " of " + clock(d) : "")); }
+    function cast(p, up) { // tap: vote. Same square again: take it back. Other side: switch
+      var spot = p * B + 2, was = my[p], same = !!was && was > 0 === up, i; if (was) {
+        for (i = p * B; i < p * B + B && !(was > 0 ? v.pl : v.pv)[i]; i++); if (i === p * B + B) { if (!FREE) { say.textContent = same ? "That one's counted" : "That one's counted already. Try another square"; sr.textContent = say.textContent; nudge(was > 0 ? bl : bv); return; } i = spot; }
+        (was > 0 ? v.pl : v.pv)[i]--; if ((was > 0 ? v.L : v.V)[i] > 0) (was > 0 ? v.L : v.V)[i]--;
       }
+      if (!was && !o.now().d && !o.now().on) o.play((p + .01) / PARTS); // first tap on a song nobody's playing: hear what you voted on
+      if (same) { my[p] = 0; lit[p] = 0; flash[p] = 0; keepMine(); v.dirty = true; later(); sr.textContent = "Vote on " + where(p) + " taken back"; text(); kick(); return; }
       my[p] = up ? 1 : -1; keepMine(); (up ? v.L : v.V)[spot]++; (up ? v.pl : v.pv)[spot]++; v.dirty = true; later(); lit[p] = 0;
-      row = rowUp === up ? row + 1 : 1; rowUp = up; tellCrew(p, up); if (!/^beat-/.test(o.id) && !was) window.dispatchEvent(new CustomEvent("vamp:vote", { detail: { id: o.id, i: p, up: up, all: my.every(Boolean) } }));
+      row = rowUp === up ? row + 1 : 1; rowUp = up; tellCrew(p, up); if (!/^beat-/.test(o.id) && !was) window.dispatchEvent(new CustomEvent("vamp:vote", { detail: { id: o.id, i: p, up: up, all: my.every(Boolean) } })); window.dispatchEvent(new CustomEvent("vamp:cast", { detail: { up: up } }));
       if (REDUCE || !w) lit[p] = 1; else balls.push({ p: p, up: up, x: (p + .5) * w / PARTS, y: up ? 0 : H, y0: up ? 0 : H, t: 0 });
       if (navigator.vibrate) try { navigator.vibrate(8); } catch (e) {}
       sr.textContent = (up ? "LIGHT" : "VAMP") + " on " + where(p); text(); kick();
@@ -109,77 +114,78 @@
     var lastTold = 0;
     function tell(d) { window.dispatchEvent(new CustomEvent("vamp:moment", { detail: d })); }
     function tellCrew(p, up) { if (row === 6) { row = 0; tell({ type: up ? "light" : "vamp", spot: where(p) }); } else if (performance.now() - lastTold > 1500) { lastTold = performance.now(); tell({ type: "vote" }); } }
-    function burst(p, up) { // the ball lands in the middle and that part, only that part, lights up
-      var x = (p + .5) * w / PARTS, d = up ? -1 : 1, k; flash[p] = 1; ring.push({ x: x, t: 0, up: up }); if (ring.length > 6) ring.shift();
-      for (k = 0; k < 14; k++) { var an = (Math.random() - .5) * 1.3, sp = 110 + Math.random() * 200; bits.push({ x: x, y: H / 2, vx: Math.sin(an) * sp, vy: d * Math.cos(an) * sp, a: 1, up: up, s: 7 + Math.random() * 11 }); }
-    }
+    function burst(p, up) { var x = (p + .5) * w / PARTS, y = up ? H * .25 : H * .75, k; flash[p] = 1; for (k = 0; k < 8; k++) { var an = k / 8 * Math.PI * 2 + Math.random() * .5, sp = 60 + Math.random() * 90; bits.push({ x: x, y: y, vx: Math.cos(an) * sp, vy: Math.sin(an) * sp, a: 1, up: up, s: 2 + Math.random() * 2 }); } }
     function stamp(g, x, y, r, a) { c.globalAlpha = Math.max(0, Math.min(1, a)); c.drawImage(g, x - r, y - r, r * 2, r * 2); }
     function draw() {
       if (!w) return;
-      var th = window.VAMPT.get(), A = window.VAMPT.rgb(th.wl), V = window.VAMPT.rgb(th.wv), bg = window.VAMPT.rgb(th.bg), mid = H / 2, sw = w / N, pw = w / PARTS, now = o.now(), played = now.d ? now.t / now.d * N : -1, act = cur(), going = now.on || pick >= 0;
-      DAY = !!th.day; W3 = DAY ? [21, 12, 20] : [255, 255, 255];
-      var REST = DAY ? [150, 142, 148] : [104, 98, 108], HEARD = DAY ? [84, 74, 82] : [196, 190, 200], ga = glow(A), gv = glow(V), mx = Math.max(1, Math.max.apply(null, v.L), Math.max.apply(null, v.V)), p, i;
-      if (DAY) { A = lerp(A, [120, 50, 0], .35); }
-      c.globalAlpha = 1; c.globalCompositeOperation = "source-over"; c.clearRect(0, 0, w, H);
-      for (p = 0; p < PARTS; p++) { // a quiet tray for each part. Only parts you voted on get color
-        var m = my[p], x0 = p * pw; c.fillStyle = css(W3, .035 + (p === act && going ? .05 : 0)); c.fillRect(x0 + 1, 0, pw - 2, H);
-        if (m && lit[p]) { c.fillStyle = css(m > 0 ? A : V, (.16 + .3 * flash[p]) * lit[p]); c.fillRect(x0 + 1, m > 0 ? 0 : mid, pw - 2, mid); }
-        if (p === act && going) { c.fillStyle = css(W3, .75); c.fillRect(x0 + 2, 0, pw - 4, 2); c.fillRect(x0 + 2, H - 2, pw - 4, 2); }
+      var th = window.VAMPT.get(), A = window.VAMPT.rgb(th.wl), V = window.VAMPT.rgb(th.wv), bg = window.VAMPT.rgb(th.bg), mid = H / 2, sw = w / N, pw = w / PARTS, now = o.now(), played = now.d ? now.t / now.d * N : -1, p, i, k;
+      DAY = !!th.day; W3 = DAY ? [21, 12, 20] : [255, 255, 255]; if (DAY) A = lerp(A, [120, 50, 0], .35);
+      var REST = DAY ? [150, 142, 148] : [108, 102, 112], HEARD = DAY ? [84, 74, 82] : [196, 190, 200], mx = Math.max(1, Math.max.apply(null, v.L), Math.max.apply(null, v.V)), INK = DAY ? [255, 250, 246] : bg;
+      c.globalAlpha = 1; c.clearRect(0, 0, w, H);
+      for (p = 0; p < PARTS; p++) for (k = 0; k < 2; k++) { // the squares
+        var up = !k, m = my[p] && my[p] > 0 === up, C = up ? A : V, x0 = p * pw + 1, y0 = up ? 0 : mid + 1, hh = mid - 1, aim = over === p && overUp === up;
+        c.fillStyle = m ? css(lerp(C, W3, .35 * flash[p]), .12 + .88 * lit[p]) : css(aim ? C : W3, aim ? .26 : (p % 2 ? .05 : .075)); c.fillRect(x0, y0, pw - 2, hh);
+        if (aim) { c.strokeStyle = css(m ? W3 : C); c.lineWidth = 2; c.strokeRect(x0 + 1, y0 + 1, pw - 4, hh - 2); }
       }
-      for (p = 0; p < PARTS; p++) { // bars of the part under you swell and go white, the ones beside it lean in a little
-        var hp = hov[p], big = 1 + .42 * hp, cx = (p + .5) * pw, wide = 1 + (hp > .5 ? .34 : .16) * hp; m = my[p];
+      for (p = 0; p < PARTS; p++) { // the song itself. The part under you swells, the ones beside it lean in a little
+        var hp = hov[p], big = 1 + .42 * hp, cx = (p + .5) * pw, wide = 1 + (hp > .5 ? .2 : .1) * hp;
         for (i = p * B; i < p * B + B; i++) {
-          var q = pk[i], base = played >= i ? HEARD : REST, up = q * (.46 + .34 * Math.sqrt(v.L[i] / mx)), dn = q * (.46 + .34 * Math.sqrt(v.V[i] / mx));
-          var hu = Math.min(mid - 3, (mid - 4) * up * big + 5 * hp), hd = Math.min(mid - 3, (mid - 4) * dn * big + 5 * hp), bw = Math.max(1.5, sw - 1.4) * wide, x = cx + ((i - p * B - 1.5) * sw) * wide - bw / 2;
-          var cu = m > 0 ? lerp(base, lerp(A, W3, DAY ? 0 : .12), lit[p]) : base, cd = m < 0 ? lerp(base, lerp(V, W3, DAY ? 0 : .16), lit[p]) : base; if (m) { if (m > 0) cd = lerp(cd, bg, .35 * lit[p]); else cu = lerp(cu, bg, .35 * lit[p]); }
-          c.fillStyle = css(lerp(cu, W3, Math.min(1, hp * (m ? .55 : 1) + flash[p] * .6 * (m > 0)))); c.fillRect(x, mid - 1 - hu, bw, hu);
-          c.fillStyle = css(lerp(cd, W3, Math.min(1, hp * (m ? .55 : 1) + flash[p] * .6 * (m < 0)))); c.fillRect(x, mid + 1, bw, hd);
+          var q = pk[i], base = lerp(played >= i ? HEARD : REST, W3, hp), hu = Math.min(mid - 4, (mid - 6) * q * (.46 + .34 * Math.sqrt(v.L[i] / mx)) * big), hd = Math.min(mid - 4, (mid - 6) * q * (.46 + .34 * Math.sqrt(v.V[i] / mx)) * big);
+          var bw = Math.max(1.5, sw - 1.6) * wide, x = cx + ((i - p * B - 1.5) * (sw - .6)) * wide - bw / 2, l = lit[p], mu = my[p] > 0, mv = my[p] < 0;
+          c.fillStyle = css(mu ? lerp(base, INK, l) : mv ? lerp(base, bg, .5 * l) : base); c.fillRect(x, mid - 1 - hu, bw, hu);
+          c.fillStyle = css(mv ? lerp(base, INK, l) : mu ? lerp(base, bg, .5 * l) : base); c.fillRect(x, mid + 1, bw, hd);
         }
       }
-      c.globalCompositeOperation = DAY ? "source-over" : "lighter";
-      for (p = 0; p < PARTS; p++) if (my[p] && lit[p] > .05) stamp(my[p] > 0 ? ga : gv, (p + .5) * pw, my[p] > 0 ? mid * .55 : mid * 1.45, pw * (.9 + .8 * flash[p]), (.16 + .5 * flash[p]) * lit[p]);
-      ring.forEach(function (r) { var f = 1 - r.t; stamp(r.up ? ga : gv, r.x, mid, 20 + 70 * r.t, f); });
-      bits.forEach(function (b) { stamp(b.up ? ga : gv, b.x, b.y, b.s, b.a); });
-      balls.forEach(function (b) { var g = b.up ? ga : gv; stamp(g, b.x, b.y, 34, .55); stamp(g, b.x, b.y, 16, 1); });
-      c.globalAlpha = 1; c.globalCompositeOperation = "source-over";
-      if (now.d && (now.t || now.on)) { c.fillStyle = css(W3); c.fillRect(now.t / now.d * w - 1, 0, 2, H); }
+      bits.forEach(function (b) { c.globalAlpha = Math.max(0, b.a); c.fillStyle = css(lerp(b.up ? A : V, W3, .4)); c.fillRect(b.x - b.s / 2, b.y - b.s / 2, b.s, b.s); });
+      balls.forEach(function (b) { var g = glow(b.up ? A : V); stamp(g, b.x, b.y, 22, .6); stamp(g, b.x, b.y, 10, 1); });
+      c.globalAlpha = 1; if (now.d && (now.t || now.on)) { c.fillStyle = css(W3); c.fillRect(Math.round(now.t / now.d * w) - 1, 0, 2, H); }
     }
     me.step = function (dt) {
       var busy = false, p; for (p = 0; p < PARTS; p++) {
-        var to = over < 0 ? 0 : p === over ? 1 : Math.abs(p - over) === 1 ? .3 : 0, d = to - hov[p]; hov[p] = REDUCE ? to : hov[p] + d * (1 - Math.exp(-dt * (d > 0 ? 26 : 9))); if (Math.abs(d) > .004) busy = true;
-        if (my[p] && lit[p] < 1 && !balls.some(function (b) { return b.p === p; })) { lit[p] = Math.min(1, lit[p] + dt * 5); busy = true; } flash[p] *= Math.exp(-dt * 2.8); if (flash[p] > .01) busy = true;
+        var to = over < 0 ? 0 : p === over ? 1 : Math.abs(p - over) === 1 ? .3 : 0, d = to - hov[p]; hov[p] = REDUCE ? to : hov[p] + d * (1 - Math.exp(-dt * (d > 0 ? 26 : 12))); if (Math.abs(d) > .004) busy = true;
+        if (my[p] && lit[p] < 1 && !balls.some(function (b) { return b.p === p; })) { lit[p] = Math.min(1, lit[p] + dt * 6); busy = true; } flash[p] *= Math.exp(-dt * 4); if (flash[p] > .01) busy = true;
       }
-      balls = balls.filter(function (b) { b.t += dt / .2; if (b.t >= 1) { burst(b.p, b.up); return false; } b.y = b.y0 + (H / 2 - b.y0) * b.t * b.t; return true; });
-      ring = ring.filter(function (r) { r.t += dt / .4; return r.t < 1; });
-      bits = bits.filter(function (b) { b.x += b.vx * dt; b.y += b.vy * dt; b.vx *= Math.exp(-dt * 2.8); b.vy *= Math.exp(-dt * 2.8); b.a -= dt * 1.5; return b.a > 0; });
-      p = cur(); if (p !== lastPart) { lastPart = p; text(); } draw(); return busy || balls.length + bits.length + ring.length > 0 || o.now().on;
+      balls = balls.filter(function (b) { b.t += dt / .16; if (b.t >= 1) { burst(b.p, b.up); return false; } b.y = b.y0 + ((b.up ? H * .25 : H * .75) - b.y0) * b.t * b.t; return true; });
+      bits = bits.filter(function (b) { b.x += b.vx * dt; b.y += b.vy * dt; b.vx *= Math.exp(-dt * 4); b.vy *= Math.exp(-dt * 4); b.a -= dt * 2.4; return b.a > 0; });
+      p = cur(); if (p !== lastPart) { lastPart = p; text(); } var sec = Math.floor(o.now().t); if (sec !== lastSec) { lastSec = sec; times(); } draw(); return busy || balls.length + bits.length > 0 || o.now().on;
     };
-    function at(e) { var r = pad.getBoundingClientRect(); return Math.max(0, Math.min(PARTS - 1, Math.floor((e.clientX - r.left) / r.width * PARTS))); }
-    function go(p, frac) { pick = p; o.play(frac == null ? (p + .01) / PARTS : frac); back[p] = (back[p] || 0) + 1; if (back[p] === 3) { back[p] = 0; tell({ type: "replay", spot: where(p) }); } text(); kick(); }
-    pad.addEventListener("pointermove", function (e) { var p = at(e); if (p !== over) { over = p; text(); kick(); } });
-    pad.addEventListener("click", function (e) { go(at(e)); }); // a tap only ever plays. Voting is the two buttons
-    function leave() { over = -1; text(); kick(); } pad.addEventListener("pointerleave", leave); pad.addEventListener("pointercancel", leave); pad.addEventListener("pointerup", function (e) { if (e.pointerType !== "mouse") setTimeout(leave, 350); }); pad.addEventListener("blur", leave);
+    function at(e) { var r = pad.getBoundingClientRect(); return { p: Math.max(0, Math.min(PARTS - 1, Math.floor((e.clientX - r.left) / r.width * PARTS))), up: e.clientY - r.top < r.height / 2 }; }
+    function aim(e) { var a = at(e); if (a.p !== over || a.up !== overUp) { over = a.p; overUp = a.up; text(); kick(); } return a; }
+    function go(p, frac) { pick = p; o.play(frac == null ? (p + .01) / PARTS : frac); back[p] = (back[p] || 0) + 1; if (back[p] === 3) { back[p] = 0; tell({ type: "replay", spot: where(p) }); } times(); text(); kick(); }
+    function leave() { over = -1; press = null; text(); kick(); }
+    // press, slide to line it up, let go to vote. Scrolling the page cancels it
+    pad.addEventListener("pointerdown", function (e) { if (e.button) return; press = e.pointerId; aim(e); });
+    pad.addEventListener("pointermove", function (e) { if (e.pointerType === "mouse" || press === e.pointerId) aim(e); });
+    pad.addEventListener("pointerup", function (e) {
+      if (press !== e.pointerId) return; press = null; var r = pad.getBoundingClientRect(); if (e.clientX < r.left - 8 || e.clientX > r.right + 8 || e.clientY < r.top - 8 || e.clientY > r.bottom + 8) { leave(); return; }
+      var a = aim(e); pick = a.p; cast(a.p, a.up); if (e.pointerType !== "mouse") setTimeout(function () { if (press == null) leave(); }, 450);
+    });
+    pad.addEventListener("pointerleave", function (e) { if (e.pointerType === "mouse" || press === e.pointerId) leave(); }); pad.addEventListener("pointercancel", leave); pad.addEventListener("blur", leave);
     pad.addEventListener("keydown", function (e) {
       var k = e.key, p = over >= 0 ? over : cur(); if (e.metaKey || e.ctrlKey || e.altKey) return;
-      if (k === "ArrowLeft" || k === "ArrowRight") { p = Math.max(0, Math.min(PARTS - 1, p + (k === "ArrowLeft" ? -1 : 1))); over = p; if (!o.now().on) pick = p; } else if (k === "Home" || k === "End") { over = p = k === "Home" ? 0 : PARTS - 1; if (!o.now().on) pick = p; } else if (k === "Enter" || k === " ") go(p); else if (k === "l" || k === "L") cast(p, true); else if (k === "v" || k === "V") cast(p, false); else return;
-      e.preventDefault(); e.stopPropagation(); text(); pad.setAttribute("aria-valuenow", p + 1); pad.setAttribute("aria-valuetext", where(p) + (my[p] ? my[p] > 0 ? ", you voted LIGHT" : ", you voted VAMP" : ", not voted yet")); kick();
+      if (k === "ArrowLeft" || k === "ArrowRight") over = pick = Math.max(0, Math.min(PARTS - 1, p + (k === "ArrowLeft" ? -1 : 1))); else if (k === "ArrowUp" || k === "ArrowDown") { over = pick = p; overUp = k === "ArrowUp"; } else if (k === "Home" || k === "End") over = pick = k === "Home" ? 0 : PARTS - 1;
+      else if (k === " ") cast(p, overUp); else if (k === "Enter") go(p); else if (k === "l" || k === "L") cast(p, true); else if (k === "v" || k === "V") cast(p, false); else return;
+      e.preventDefault(); e.stopPropagation(); text(); kick();
     });
+    seek.addEventListener("input", function () { dragging = true; seek.style.setProperty("--p", seek.value / 10 + "%"); if (len()) t0.textContent = clock(seek.value / 1000 * len()); });
+    seek.addEventListener("change", function () { dragging = false; var f = Math.min(.995, seek.value / 1000); go(Math.floor(f * PARTS), f); });
     if (window.ResizeObserver) new ResizeObserver(size).observe(pad); else setTimeout(size, 50);
     if (window.IntersectionObserver) new IntersectionObserver(function (x) { me.on = x[0].isIntersecting; if (me.on) kick(); }).observe(pad);
-    me.redraw = function () { text(); draw(); }; me.id = o.id; me.vote = cast; me.mine = my;
+    me.redraw = function () { text(); times(); draw(); }; me.id = o.id; me.vote = cast; me.mine = my;
     me.setPeaks = function (s) { var p = fromString(s); if (p) { pk = p; real = p; draw(); } };
     me.hasReal = function () { return !!real; };
-    live.push(me); text(); box.wave = me; return box;
+    live.push(me); text(); times(); box.wave = me; return box;
   }
 
   // ---------- saving: votes are sent in small bundles ----------
   var cfg = null, tm = 0;
   function later() { if (!tm) tm = setTimeout(flush, 5000); }
+  function floor0(x) { return Math.max(0, x); }
   function flush() {
     clearTimeout(tm); tm = 0; if (!cfg) return;
     Object.keys(store).forEach(function (id) {
       var s = store[id]; if (!s.dirty) return;
-      var body = { p_upload: id, p_light: s.pl, p_vamp: s.pv }; s.pl = zeros(); s.pv = zeros(); s.dirty = false;
+      var body = { p_upload: id, p_light: s.pl.map(floor0), p_vamp: s.pv.map(floor0) }; s.pl = zeros(); s.pv = zeros(); s.dirty = false;
       fetch(cfg.api + "rpc/wave_tap", { method: "POST", keepalive: true, headers: { apikey: cfg.key, "Content-Type": "application/json" }, body: JSON.stringify(body) }).then(function (r) { if (!r.ok && r.status !== 404) throw r.status; }).catch(function () { // keep them and try again later
         for (var i = 0; i < N; i++) { s.pl[i] += body.p_light[i]; s.pv[i] += body.p_vamp[i]; } s.dirty = true; clearTimeout(tm); tm = setTimeout(flush, 20000); });
     });

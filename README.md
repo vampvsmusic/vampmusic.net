@@ -21,7 +21,10 @@ THE VAMP NETWORK, served by GitHub Pages at https://vampmusic.net
 ## Look and voting
 - `vampy.js` / `vampy.css`: Vampy, the tour, the quest cutscene and the logo intro. Edit `TOUR` and `QUESTS` to change lines. Art is in `art/`, drawn by the scripts in `tools/`.
 - `theme.js`: colourways (two colours each). Add one to `LIST`.
-- `wave.js`: waveform voting. The song is cut into 24 parts (`PARTS`). Tapping the wave jumps the song there, LIGHT is the button on top and VAMP the one below, and each person gets one vote per part. Until people sign in that's only enforced on their own device, so never use it to pick a winner.
+- `wave.js`: waveform voting. A song is 24 squares wide (`PARTS`). Tap a top square for LIGHT, a bottom square for VAMP, tap it again to take it back. One vote a square, 24 a song. The line underneath skips through the song. Until people sign in that's only enforced on their own device, so never use it to pick a winner.
+- `banner.js`: the staff in the studio, on the front page and on profiles. The room is `tools/studio.py`. Who stands where is `STAFF` at the top.
+- Gift and comment bubbles are in `social.js` (`bubble`). Each one belongs to a second in one song, pops once a play and leaves after about 5 seconds.
+- The voting lesson is in `TOUR` in `vampy.js`: steps with `act` wait for a real vote.
 - `aura.js`: the glow on lines near the mouse. `COOL` lower = slower fade.
 
 ## Behind the scenes

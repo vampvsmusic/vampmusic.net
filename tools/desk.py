@@ -4,14 +4,20 @@ import numpy as np
 from PIL import Image,ImageDraw,ImageFont,ImageFilter
 W,H=368,160; rnd=random.Random(7)
 def rgb(c): return tuple(int(c[i:i+2],16) for i in(0,2,4))
-def scene(day):
-    im=Image.new('RGB',(W,H),rgb('241430')); d=ImageDraw.Draw(im); R=lambda c,x0,y0,x1,y1:d.rectangle((x0,y0,x1,y1),fill=rgb(c)); P=lambda c,*p:d.polygon(p,fill=rgb(c)); L=lambda c,w,*p:d.line(p,fill=rgb(c),width=w)
+class Shift:                                                 # draws everything 'by' pixels to the right, so the same wall can be wider
+    def __init__(s,d,by): s.d,s.by=d,by
+    def __getattr__(s,k):
+        f=getattr(s.d,k); by=s.by
+        def g(xy,*a,**q): xy=[(x+by,y) for x,y in xy] if isinstance(xy[0],tuple) else [v+(0 if i%2 else by) for i,v in enumerate(xy)]; return f(xy,*a,**q)
+        return g
+def scene(day,pad=0,lit=True):
+    im=Image.new('RGB',(W+pad*2,H),rgb('241430')); d=Shift(ImageDraw.Draw(im),pad); R=lambda c,x0,y0,x1,y1:d.rectangle((x0,y0,x1,y1),fill=rgb(c)); P=lambda c,*p:d.polygon(p,fill=rgb(c)); L=lambda c,w,*p:d.line(p,fill=rgb(c),width=w)
     # brick, two rows of tone
     base,mort,hi=('3b2046','2c1636','472a54') if day else ('2b1638','1f0f2a','341d44')
-    R(base,0,0,W,H)
+    R(base,-pad,0,W+pad,H)
     for y in range(0,H,7):
-        R(mort,0,y,W,y)
-        for x in range(-8+(y//7%2)*8,W,16): R(mort,x,y,x,y+6); (rnd.random()<.16) and R(hi,x+1,y+1,x+15,y+6); (rnd.random()<.1) and R(mort,x+1,y+1,x+15,y+6)
+        R(mort,-pad,y,W+pad,y)
+        for x in range(-8-(pad+15)//16*16+(y//7%2)*8,W+pad,16): R(mort,x,y,x,y+6); (rnd.random()<.16) and R(hi,x+1,y+1,x+15,y+6); (rnd.random()<.1) and R(mort,x+1,y+1,x+15,y+6)
     # graffiti: fat purple letters, dark outline, one light edge
     def blob(pts,c,o='1b0d2c',h=None):
         for dx,dy in((-2,0),(2,0),(0,-2),(0,2),(-1,-1),(1,1),(1,-1),(-1,1),(3,3)): d.polygon([(x+dx,y+dy) for x,y in pts],fill=rgb(o))
@@ -50,6 +56,7 @@ def scene(day):
     d.ellipse((74,26,90,42),fill=rgb('0d0714')); d.ellipse((76,28,88,40),fill=rgb('f3ecff')); L('0d0714',1,(82,34),(82,30)); L('0d0714',1,(82,34),(86,36) if day else (79,37))
     # shelf: records and a monitor speaker
     R('57306a',290,108,366,110); [R(c,294+i*3,95+i%2,295+i*3,107) for i,c in enumerate(('ff4fa0','8a55d6','37d6ff','d9d2e8','ff3b4d','5a2a80','8a55d6','ff9a3d','d9d2e8','ff4fa0'))]; R('0d0714',332,92,346,107); d.ellipse((335,97,343,105),fill=rgb('3a2a4c')); R('8c2a4a',352,98,360,107); [L('2f8a66',1,(356,98),(356+a,98-b)) for a,b in((-5,5),(0,9),(5,5),(-2,8),(3,8))]
+    if not lit: return im
     # floor dark
     for y in range(116,H): R('170c20' if (y//2)%2 else '1b0f26',0,y,W,y)
     # red light from the neon, in dithered steps so it stays pixel
