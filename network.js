@@ -410,8 +410,31 @@
     shell("quest complete", [
       h("p", { text: q.title + ": " + q.reward + "." }),
       h("p", { text: "DM this to @" + acct + " from @" + handle(p.ig_handle) + ":" }), h("p", { class: "code", text: word }),
-      h("p", { class: "dim", text: "We check your quest and send back a one-time studio code. Studio rules, open hours and the expiry date come with it." }),
+      h("p", { class: "dim", text: "Say which studio you want. We check your quest and send back your reward card with a one-time code. Screenshot it and send it to the studio when you book." }),
+      cardSample(q, p),
       h("a", { class: "btn", href: "https://ig.me/m/" + encodeURIComponent(acct), target: "_blank", rel: "noopener" }, "OPEN INSTAGRAM DMs ", ariaHide("↗"), h("span", { class: "sr", text: "(opens in a new tab)" }))]);
+  }
+  // preview only: shows what the card looks like. Real cards are made in /admin > rewards.
+  function cardSample(q, p) {
+    if (!C.previewCards) return null;
+    var st = (C.rewardStudios || [])[0] || {}, img = h("img", { class: "storyimg", alt: "Sample reward card" });
+    VAMPCARD.draw({ artist: p.display_name.replace(" (sample)", ""), ig: handle(p.ig_handle), reward: q.reward.replace(" (sample)", ""), studio: st.name, city: st.city, code: "VAMP-SAMPLE", expires: Date.now() + 60 * 86400000, sample: true })
+      .then(function (c) { img.src = c.toDataURL("image/png"); });
+    return img;
+  }
+  function useIt() {
+    var list = (C.rewardStudios || []).filter(function (s) { return s.agreed || C.previewCards; });
+    return [h("h2", { class: "sec", text: "//02 where to use it" }),
+      h("ol", { class: "steps" }, [
+        ["Finish the quest", "Get your reward card with a one-time code."],
+        ["Screenshot the card", "Your name, the deal and the date it runs out are on it."],
+        ["Send it to the studio", "Send the screenshot when you book, and they knock the price down."]
+      ].map(function (x) { return h("li", null, h("b", { text: x[0] }), h("span", { text: x[1] })); })),
+      list.length ? h("ul", { class: "studios" }, list.map(function (s) {
+        return h("li", null, h("b", { text: s.name }), h("span", { text: s.city }),
+          h("small", { text: s.agreed ? "taking VAMP cards" : "preview only · hidden until they agree" }));
+      })) : h("p", { class: "empty", text: "Studio discounts are coming soon." }),
+      h("p", { class: "win" }, h("b", { text: "Win a mission, get more." }), " Quests get you a discount. Mission winners get free studio time on top of the cash. ", h("span", { class: "dim", text: "Coming soon." }))];
   }
   function viewQuests() {
     var players = D.profiles.filter(function (p) { return p.role === "artist" || p.role === "producer"; });
@@ -434,13 +457,14 @@
     var tabs = p ? null : h("div", { class: "ftabs", role: "group", "aria-label": "Quest line" }, ["artist", "producer"].map(function (r) {
       return h("button", { type: "button", "aria-pressed": questRole === r ? "true" : "false", on: { click: function () { questRole = r; render(true); } }, text: r + "s" });
     }));
-    var qs = D.quests.filter(function (q) { return q.role === role; });
+    var qs = D.quests.filter(function (q) { return q.role === role && q.metric !== "win"; });
     var board = players.map(function (x) { return { p: x, s: VAMPQ.stats(x, D.uploads, D.posts) }; }).filter(function (x) { return x.s.weekXp > 0; })
       .sort(function (a, b) { return b.s.weekXp - a.s.weekXp; }).slice(0, 10);
     return [title("quests", "Make music, level up, get studio time for less."), hud, daily, tabs,
       h("h2", { class: "sec", text: prod ? "//01 producer quests" : "//01 artist quests" }),
       h("ol", { class: "qs" }, qs.map(function (q, i) { return questCard(q, s, p, i + 1); })),
-      h("h2", { class: "sec", text: "//02 this week's board" }),
+      useIt(),
+      h("h2", { class: "sec", text: "//03 this week's board" }),
       board.length ? h("ol", { class: "ls board" }, board.map(function (x, i) {
         return h("li", null, h("a", { href: lk("p-" + x.p.id) }, h("span", { class: "perm", text: "#" + (i + 1) }), h("span", { class: "nm" }, x.p.display_name, badge(x.p), h("small", { text: "lvl " + x.s.level })), h("span", { class: "meta", text: x.s.weekXp + " XP" })));
       })) : h("p", { class: "empty", text: "Nobody's on the board yet this week. First post takes it." }),

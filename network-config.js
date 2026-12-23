@@ -15,5 +15,11 @@ window.VAMPNET = {
   // Re-check the database this often (ms) so edits show up without a refresh
   refreshMs: 120000,
   // The Instagram account artists DM their claim code to
-  igAccount: "vampmusicnetwork"
+  igAccount: "vampmusicnetwork",
+  // Studios where quest rewards work. A studio stays OFF the public quest page
+  // until agreed is true. Flip it only after they say yes in writing.
+  rewardStudios: [
+    { name: "Hit Different Studios", city: "Gainesville", agreed: false },
+    { name: "Bay Eight Recording Studios", city: "North Miami Beach", agreed: false }
+  ]
 };

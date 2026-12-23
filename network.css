@@ -241,3 +241,13 @@ h2.sec{font-size:.75rem;letter-spacing:.14em;color:var(--ash);margin:2rem 0 .5re
 .how{margin-top:1.5rem;border-top:1px solid var(--line)}.how summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:#fff}.how summary::before{content:"> ";white-space:pre;color:var(--red-text)}
 .how ul{margin:0;padding:0 0 0 1.25rem}
 @media (max-width:48rem){.hud{grid-template-columns:minmax(0,1fr)}.q{grid-template-columns:3rem minmax(0,1fr)}.q-r{grid-column:2;margin-top:.6rem}.board .perm{display:inline}.board a{grid-template-columns:2rem 1fr auto}}
+
+/* ---------- where to use a studio reward ---------- */
+.steps{list-style:none;counter-reset:s;margin:0 0 1rem;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.steps li{counter-increment:s;border-top:2px solid var(--blood);padding-top:.6rem;display:flex;flex-direction:column;gap:.2rem}
+.steps b{color:#fff}.steps b::before{content:counter(s) ". ";color:var(--red-text)}.steps span{color:var(--ash)}
+.studios{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}
+.studios li{border:1px dashed var(--line);background:var(--panel);padding:1rem;display:flex;flex-direction:column;gap:.15rem}
+.studios b{color:#fff}.studios span{color:var(--ash)}.studios small{color:var(--ember);font-size:.75rem;margin-top:.35rem}
+.win{border:1px solid var(--blood);padding:1rem;margin:1rem 0 0}.win b{color:#fff}
+@media (max-width:48rem){.steps,.studios{grid-template-columns:minmax(0,1fr)}}

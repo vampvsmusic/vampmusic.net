@@ -15,6 +15,7 @@ THE VAMP NETWORK, served by GitHub Pages at https://vampmusic.net
 - **New sidebar channel:** `folders` > Insert row.
 - **Upload types (Beat, Song, add more):** `upload_types`.
 - **Quests:** `quests` table (goal, reward text). Rules live in `quests.js`. Studio rewards show as "coming soon" until `reward_live` is on: flip it in /admin > rewards only after a studio agrees in writing.
+- **Reward studios:** `rewardStudios` in `network-config.js`. `agreed: true` puts a studio on the public quest page and lets admin make cards for it. In /admin > rewards: MAKE CODE, SAVE CARD, DM the picture to the artist, MARK USED when the studio checks the code.
 - **Terms:** `terms_versions`. Uploads and posts stay closed until one row has `is_current` = true.
 
 ## Behind the scenes

@@ -206,6 +206,13 @@
     var abc = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", b = crypto.getRandomValues(new Uint8Array(6));
     return "VAMP-" + Array.from(b, function (x) { return abc[x % abc.length]; }).join("");
   }
+  var AGREED = (C.rewardStudios || []).filter(function (s) { return s.agreed; });
+  function studioPick() { return h("select", { "aria-label": "Studio" }, AGREED.map(function (s) { return h("option", { value: s.name, text: s.name }); })); }
+  function saveCard(c, p, q) {
+    var st = (C.rewardStudios || []).filter(function (s) { return s.name === c.studio; })[0] || {};
+    return VAMPCARD.draw({ artist: p.display_name, ig: handle(p.ig_handle), reward: q.reward, studio: c.studio, city: st.city, code: c.code, expires: c.expires_at, winner: c.quest_slug === "mission-win" })
+      .then(function (cv) { var a = h("a", { href: cv.toDataURL("image/png"), download: c.code + ".png" }); document.body.appendChild(a); a.click(); a.remove(); });
+  }
   function rewardsView() {
     show([nav(), h("p", { class: "dim", text: "loading…" })]);
     Promise.all([
@@ -222,12 +229,12 @@
       });
       var used = codes.filter(function (c) { return c.used_at; }).length;
       show([nav(), h("h1", { text: "rewards" }),
-        h("p", { class: "lead", text: codes.length + " codes sent, " + used + " used. Send a code only after they DM you from their verified Instagram." }),
+        h("p", { class: "lead", text: codes.length + " codes sent, " + used + " used. Send a card only after they DM you from their verified Instagram." }),
         h("h2", { class: "sec", text: "//01 earned, no code yet" }),
         earned.length ? h("div", { class: "adm-q" }, earned.map(function (e) {
-          var card = h("article", { class: "adm-item" }), b = h("button", { class: "btn ok", type: "button", disabled: !e[0].verified, text: e[0].verified ? "MAKE CODE" : "NOT VERIFIED YET" });
-          b.addEventListener("click", function () { b.disabled = true; rest("POST", "reward_codes", { quest_slug: e[1].slug, profile_id: e[0].id, code: newCode() }).then(rewardsView).catch(function (x) { b.disabled = false; alertIn(card, x.message); }); });
-          add(card, [h("b", { text: e[0].display_name + " · @" + (e[0].ig_handle || "?") }), h("div", { class: "meta", text: e[1].title + " · " + e[1].reward }), h("div", { class: "acts2" }, b)]);
+          var card = h("article", { class: "adm-item" }), st = studioPick(), b = h("button", { class: "btn ok", type: "button", disabled: !e[0].verified || !AGREED.length, text: !e[0].verified ? "NOT VERIFIED YET" : AGREED.length ? "MAKE CODE" : "NO STUDIO HAS AGREED YET" });
+          b.addEventListener("click", function () { b.disabled = true; rest("POST", "reward_codes", { quest_slug: e[1].slug, profile_id: e[0].id, code: newCode(), studio: st.value }).then(rewardsView).catch(function (x) { b.disabled = false; alertIn(card, x.message); }); });
+          add(card, [h("b", { text: e[0].display_name + " · @" + (e[0].ig_handle || "?") }), h("div", { class: "meta", text: e[1].title + " · " + e[1].reward }), h("div", { class: "acts2" }, AGREED.length ? st : null, b)]);
           return card;
         })) : h("p", { class: "empty", text: "Nobody waiting." }),
         h("h2", { class: "sec", text: "//02 codes" }),
@@ -235,9 +242,11 @@
           var p = byId[c.profile_id] || {}, q = qBy[c.quest_slug] || {}, late = !c.used_at && Date.parse(c.expires_at) < Date.now(), card = h("article", { class: "adm-item" });
           var b = c.used_at || late ? null : h("button", { class: "btn ghost", type: "button", text: "MARK USED" });
           if (b) b.addEventListener("click", function () { b.disabled = true; rest("PATCH", "reward_codes?id=eq." + c.id, { used_at: new Date().toISOString() }).then(rewardsView).catch(function (x) { b.disabled = false; alertIn(card, x.message); }); });
-          add(card, [h("b", { text: c.code }), h("div", { class: "meta", text: [p.display_name, q.reward || c.quest_slug, c.used_at ? "used " + when(c.used_at) : late ? "expired" : "good until " + when(c.expires_at)].filter(Boolean).join(" · ") }), b ? h("div", { class: "acts2" }, b) : null]);
+          var sv = c.used_at || late ? null : h("button", { class: "btn", type: "button", on: { click: function () { saveCard(c, p, q).catch(function (x) { alertIn(card, x.message); }); } }, text: "SAVE CARD" });
+          add(card, [h("b", { text: c.code }), h("div", { class: "meta", text: [p.display_name, q.reward || c.quest_slug, c.studio, c.used_at ? "used " + when(c.used_at) : late ? "expired" : "good until " + when(c.expires_at)].filter(Boolean).join(" · ") }), b ? h("div", { class: "acts2" }, sv, b) : null]);
           return card;
         })) : h("p", { class: "empty", text: "No codes yet." }),
+        winnerBox(ps, qBy["mission-win"]),
         h("h2", { class: "sec", text: "//03 studio rewards" }),
         h("div", { class: "adm-q" }, qs.map(function (q) {
           var card = h("article", { class: "adm-item" }), b = h("button", { class: "btn ghost", type: "button", text: q.reward_live ? "TURN OFF" : "TURN ON" });
@@ -246,6 +255,14 @@
           return card;
         }))]);
     }).catch(fail);
+  }
+  function winnerBox(ps, q) {
+    if (!q || !q.reward_live || !AGREED.length) return null;
+    var who = h("select", { "aria-label": "Winner" }, ps.filter(function (p) { return p.verified; }).map(function (p) { return h("option", { value: p.id, text: p.display_name }); })), st = studioPick(), box = h("div", { class: "adm-item" });
+    var b = h("button", { class: "btn ok", type: "button", disabled: !who.options.length, text: "MAKE WINNER CODE" });
+    b.addEventListener("click", function () { b.disabled = true; rest("POST", "reward_codes", { quest_slug: "mission-win", profile_id: who.value, code: newCode(), studio: st.value }).then(rewardsView).catch(function (x) { b.disabled = false; alertIn(box, x.message); }); });
+    add(box, [h("b", { text: "Mission winner · " + q.reward }), h("div", { class: "acts2" }, who, st, b)]);
+    return box;
   }
   function fail(e) { show([nav(), h("p", { class: "fld err", role: "alert", text: e.message })]); }
   function route() { ({ queue: queue, news: newsView, people: peopleView, missions: missionsView, rewards: rewardsView })[tab](); }

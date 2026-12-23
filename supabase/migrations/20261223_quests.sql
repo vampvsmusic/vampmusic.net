@@ -5,7 +5,7 @@ create table quests (
   role profile_role not null,
   title text not null,
   how text not null,
-  metric text not null check (metric in ('songs','collabs','beats','beat_week','placed')),
+  metric text not null check (metric in ('songs','collabs','beats','beat_week','placed','win')),
   goal int not null check (goal between 1 and 30),
   reward text not null,
   reward_kind text not null default 'vamp' check (reward_kind in ('vamp','studio')),
@@ -21,7 +21,9 @@ insert into quests (slug, role, title, how, metric, goal, reward, reward_kind, r
  ('first-cook','producer','First Cook','Post your first beat.','beats',1,'Your beat on the front of the feed','vamp',true,10),
  ('night-shift','producer','Night Shift','Post a beat on 5 different days in one week.','beat_week',5,'Beat of the week spot','vamp',true,20),
  ('ten-pack','producer','Ten Pack','Post on 10 different days.','beats',10,'In the running for the next mission''s beat','vamp',true,30),
- ('placement','producer','Placement','Get a VAMP artist to post a song on your beat and credit you.','placed',1,'Book 2 hours, pay for 1','studio',false,40);
+ ('placement','producer','Placement','Get a VAMP artist to post a song on your beat and credit you.','placed',1,'Book 2 hours, pay for 1','studio',false,40),
+ -- not on the quest list: used in admin to make a winner's card by hand
+ ('mission-win','artist','Mission winner','Win a mission.','win',1,'Free studio time','studio',false,90);
 
 -- one code per person per quest: this list is also the proof you show studios
 create table reward_codes (
@@ -29,11 +31,13 @@ create table reward_codes (
   quest_slug text not null references quests(slug),
   profile_id uuid not null references profiles(id) on delete cascade,
   code text not null unique,
+  studio text,  -- which studio the card is for
   issued_at timestamptz not null default now(),
   expires_at timestamptz not null default now() + interval '60 days',
-  used_at timestamptz,
-  unique (quest_slug, profile_id)
+  used_at timestamptz
 );
+-- one card per person per quest. Winners can win again.
+create unique index one_code_per_quest on reward_codes (quest_slug, profile_id) where quest_slug <> 'mission-win';
 
 alter table quests enable row level security;
 alter table reward_codes enable row level security;
