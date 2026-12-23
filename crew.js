@@ -2808,6 +2808,7 @@
       // everybody shuts up and looks
       chat = null;
       cast.forEach(function (a) {
+        a.th = [];
         a.told = false;
         if (a.say) hush(a);
         if (!a.leaving && !a.air) feel(a, "q", 2200);
@@ -2821,14 +2822,19 @@
     on.forEach(function (a) {
       feel(a, "ex", 2400);
     });
-    setTimeout(function () {
-      var a = on.filter(function (q) {
-        return !q.dead && !q.leaving && !q.say;
-      })[0];
-      if (!a || locked()) return;
-      var l = lineFor("boom", null, a.who);
-      if (l) speak(a, l[2], null, { mood: "sweat", solo: true });
-    }, 5200);
+    (function react(n) {
+      setTimeout(function () {
+        if (struck()) {
+          if (n < 8) react(n + 1);
+          return;
+        }
+        var a = cast.filter(function (q) {
+            return !q.dead && !q.leaving && !q.say && !q.peek && !q.air;
+          })[0],
+          l = lineFor("boom", null, a && a.who);
+        if (l && !locked()) K.near(l[0], l[2], "sweat");
+      }, 1000);
+    })(0);
   });
   K.near = function (who, text, mood) {
     var a = cast.filter(function (q) {

@@ -104,16 +104,33 @@
       put("the two leads", l[0], t.when + " #" + (i + 1) + ", line " + (j + 1), l, 1);
     });
   });
+  function kind(q) {
+    return q.arc ? "the training" : q.ch ? "main story" : "side quests";
+  }
+  function replies(w, where, set) {
+    // what you can say back, and what they say to that
+    set.forEach(function (o) {
+      var n = o[1] > 2 ? "right" : o[1] < 0 ? "wrong" : "normal";
+      put("what you say back", "you", where + ", " + n + " answer", o, 0);
+      put("what you say back", w, where + ", after the " + n + " answer", o, 2);
+    });
+  }
+  Object.keys(K.BACK || {}).forEach(function (w) {
+    K.BACK[w].forEach(function (set, i) {
+      replies(w, "after any line, set " + (i + 1), set);
+    });
+  });
   K.SIDE.forEach(function (q) {
     ["title", "how", "hint"].forEach(function (k) {
-      put(q.ch ? "main story" : "side quests", "notes", q.title + " / " + k, q, k);
+      put(kind(q), "notes", q.title + " / " + k, q, k);
     });
     ["offer", "pay", "yes", "no"].forEach(function (k) {
-      put(q.ch ? "main story" : "side quests", q.from, q.title + " / " + k, q, k);
+      put(kind(q), q.from, q.title + " / " + k, q, k);
     });
-    put(q.ch ? "main story" : "side quests", q.to, q.title + " / claim", q, "claim");
+    put(kind(q), q.to, q.title + " / claim", q, "claim");
   });
   (K.TALKS || []).forEach(function (t, i) {
+    if (t.re) replies(t.who, "after longer talk #" + (i + 1), t.re);
     t.say.forEach(function (s, j) {
       put("longer talks", t.who, "#" + (i + 1) + (t.min ? ", at " + t.min + "%" : "") + ", line " + (j + 1), t.say, j);
     });
