@@ -123,6 +123,8 @@ Deno.serve(async (req: Request) => {
       if (fld.type === "number") { const n = Number(v); if (Number.isFinite(n) && n > 0 && n < 1000) extra[fld.key] = Math.round(n); }
       else { const s = str(v, 60); if (s) extra[fld.key] = s; }
     }
+    // shape of the song (96 characters, worked out in the browser) so the waveform is right from the start
+    if (typeof b.extra?.peaks === "string" && /^[0-9a-z]{96}$/.test(b.extra.peaks)) extra.peaks = b.extra.peaks;
     const path = `upload/${id}/${safeName(f.name ?? "file")}`;
     const { error } = await db.from("uploads").insert({
       id, type_slug: type.slug, title, creator_name: creator, ig_handle: handle(b.ig_handle) || null, city: str(b.city, 60) || null,

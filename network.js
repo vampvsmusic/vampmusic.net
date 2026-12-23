@@ -97,7 +97,6 @@
     ]).then(function (r) {
       D.folders = r[0]; D.profiles = r[1]; D.missions = r[2]; D.uploads = r[3]; D.posts = r[4];
       D.news = r[5]; D.terms = r[6][0] || null; D.types = r[7]; D.quests = r[8] && r[8].length ? r[8] : VAMPQ.DEFAULTS;
-      if (!D.folders.some(function (f) { return f.slug === "quests"; })) D.folders = D.folders.concat([{ slug: "quests", name: "quests", section: "MISSIONS", sort_order: 95 }]).sort(function (a, b) { return a.sort_order - b.sort_order; });
       D.loaded = true; D.error = null;
       var sig = JSON.stringify(r), changed = sig !== D.sig; D.sig = sig; return changed;
     }).catch(function (e) { D.error = e; return !D.loaded; });
@@ -111,24 +110,26 @@
   function profileById(id) { return D.profiles.filter(function (p) { return p.id === id; })[0]; }
 
   // ---------- sidebar ----------
+  var MERGED = { quests: "missions", "instructions-and-updates": "news" }; // old channels and where they live now
   function renderSide(route) {
     var side = $("side"); side.textContent = "";
-    var groups = {};
-    D.folders.forEach(function (f) { (groups[f.section] = groups[f.section] || []).push(f); });
+    var groups = {}, open = D.missions.filter(function (m) { return missionState(m) === "open"; });
+    if (D.loaded) side.appendChild(h("a", { class: "next", href: lk("missions"), "aria-current": route.folder === "missions" ? "page" : null, on: { click: closeMenu } },
+      h("b", { text: "MISSIONS" }), open.length ? h("span", { class: "live", text: "● live" }) : null,
+      h("small", { text: open.length ? money(open.reduce(function (n, m) { return n + m.payout_cents; }, 0)) + " up for grabs" : "win cash, level up" })));
+    D.folders.forEach(function (f) { if (!MERGED[f.slug] && f.slug !== "missions") (groups[f.section] = groups[f.section] || []).push(f); });
     Object.keys(groups).forEach(function (sec) {
       side.appendChild(h("h2", { text: sec }));
       var ul = h("ul");
       groups[sec].forEach(function (f) {
         var cur = route.folder === f.slug;
-        var live = f.slug === "missions" && D.missions.some(function (m) { return missionState(m) === "open"; });
         ul.appendChild(h("li", null, h("a", { href: lk(f.slug), "aria-current": cur ? "page" : null, on: { click: closeMenu } },
-          h("span", { class: "h", "aria-hidden": "true", text: "#" }), f.name,
-          live ? h("span", { class: "live", text: "● live" }) : null)));
+          h("span", { class: "h", "aria-hidden": "true", text: "#" }), f.name)));
       });
       side.appendChild(ul);
     });
   }
-  function closeMenu() { $("side").classList.remove("open"); $("menu").setAttribute("aria-expanded", "false"); }
+  function closeMenu() { if (!window.matchMedia("(max-width:48rem)").matches) return; $("side").classList.remove("open"); $("menu").setAttribute("aria-expanded", "false"); }
 
   // ---------- views ----------
   function setPath(parts) {
@@ -139,13 +140,13 @@
   function title(text, lead) { return [h("h1", { text: text }), lead ? h("p", { class: "lead", text: lead }) : null]; }
 
   function viewAnnouncements(slug, label) {
-    var items = D.news.filter(function (n) { return n.folder_slug === slug; });
-    var leads = { news: "What's happening on the network.", "instructions-and-updates": "How VAMP works, how to enter, and what changed." };
+    var items = D.news.filter(function (n) { return (MERGED[n.folder_slug] || n.folder_slug) === slug; });
+    var leads = { news: "What's happening, how it works, and what changed." };
     return [title(label, leads[slug]),
       items.length ? items.map(function (n) {
         return h("article", { class: "card" },
           h("h2", { class: "sr", text: n.title }),
-          h("h3", { "aria-hidden": "true" }, n.title, n.pinned ? h("span", { class: "pin", text: "pinned" }) : null),
+          h("h3", { "aria-hidden": "true" }, n.title, n.pinned ? h("span", { class: "pin", text: "pinned" }) : null, n.folder_slug === "instructions-and-updates" ? h("span", { class: "pin", text: "how-to" }) : null),
           h("div", { class: "by", text: fmtDay(n.published_at) }), md(n.body_md));
       }) : h("p", { class: "empty", text: "Nothing posted here yet." })];
   }
@@ -153,13 +154,15 @@
   // ---------- feed: picture-first cards, tabs, list or grid ----------
   var feedTab = "all", feedGrid = false;
   function hue(str) { var x = 0; for (var i = 0; i < str.length; i++) x = (x * 31 + str.charCodeAt(i)) | 0; return Math.abs(x); }
-  function cover(u) { // generated cover art for a song or beat, in VAMP colours
-    var n = hue(u.id + u.title), ang = n % 360, tones = ["#D4142A", "#FF3D8B", "#FF8A3D", "#7A0F1E"];
+  function songMeta(u) { return [u.type_slug === "beat" ? "BEAT" : "SONG", u.extra && u.extra.bpm ? u.extra.bpm + " BPM" : null, u.extra && u.extra.key ? u.extra.key : null].filter(Boolean).join(" · "); }
+  function cover(u, wave) { // generated cover art for a song or beat, in VAMP colours
+    var n = hue(u.id + u.title), ang = n % 360, tones = ["var(--vamp)", "var(--light)", "color-mix(in srgb,var(--vamp) 60%,var(--light))", "color-mix(in srgb,var(--vamp) 55%,#000)"];
     var c1 = tones[n % 4], c2 = tones[(n >> 3) % 4];
+    if (wave) return h("div", { class: "sv", style: "background:radial-gradient(90% 120% at " + (n % 100) + "% 0%,color-mix(in srgb," + c1 + " 42%,transparent) 0%,transparent 65%)" }, h("div", { class: "sv-t" }, h("div", null, h("span", { class: "cv-type", text: songMeta(u) }), h("span", { class: "cv-title", text: u.title })), playButton(u, "fp")), waveFor(u));
     var bars = h("div", { class: "cv-bars", "aria-hidden": "true" });
     for (var i = 0; i < 28; i++) bars.appendChild(h("i", { style: "height:" + (18 + ((n >> (i % 16)) * (i + 7)) % 80) + "%" }));
-    var meta = [u.type_slug === "beat" ? "BEAT" : "SONG", u.extra && u.extra.bpm ? u.extra.bpm + " BPM" : null, u.extra && u.extra.key ? u.extra.key : null].filter(Boolean).join(" · ");
-    return h("div", { class: "cv", style: "background:radial-gradient(120% 90% at " + (n % 100) + "% 0%," + c1 + " 0%,transparent 60%),linear-gradient(" + ang + "deg," + c2 + "33,#0A0A0C 70%)" },
+    var meta = songMeta(u);
+    return h("div", { class: "cv", style: "background:radial-gradient(120% 90% at " + (n % 100) + "% 0%," + c1 + " 0%,transparent 60%),linear-gradient(" + ang + "deg,color-mix(in srgb," + c2 + " 20%,transparent),var(--bg) 70%)" },
       h("span", { class: "cv-type", text: meta }), bars, h("span", { class: "cv-title", text: u.title }));
   }
   function avatarFor(name, profile) {
@@ -193,7 +196,7 @@
       var img = x.image_url || (x.image_path ? FN + "file?t=p&id=" + encodeURIComponent(x.id) : null);
       body = img ? h("div", { class: "fm" }, h("img", { src: img, alt: "Picture posted by " + name, loading: "lazy" })) : h("div", { class: "fm txt" }, h("p", { text: x.body }));
     } else {
-      body = h("div", { class: "fm" }, cover(x), playButton(x, "fp"));
+      body = h("div", { class: "fm song" }, cover(x, true));
       add(actions, h("a", { class: "fb", href: dlSrc(x), download: "", "aria-label": "Download " + x.title }, "download ", ariaHide("↓")));
       add(actions, storyButton({ kicker: (x.type_slug === "beat" ? "NEW BEAT" : "NEW SONG") + " ON VAMP", title: x.title, sub: x.creator_name + (x.ig_handle ? " · @" + handle(x.ig_handle) : ""), seed: x.id + x.title }, "fb"));
       var ms = x.mission_id && D.missions.filter(function (m) { return m.id === x.mission_id; })[0];
@@ -265,7 +268,7 @@
         h("div", { class: "role", text: p.role.toUpperCase() + (p.city ? " · " + p.city : "") }),
         h("h1", null, p.display_name, badge(p)),
         p.bio ? h("p", { class: "lead", text: p.bio }) : null,
-        p.role === "artist" || p.role === "producer" ? h("div", { class: "plv" }, xpBar(VAMPQ.stats(p, D.uploads, D.posts)), h("a", { href: lk("quests"), on: { click: function () { setMe(p.id); } }, text: "see quests" })) : null,
+        p.role === "artist" || p.role === "producer" ? h("div", { class: "plv" }, xpBar(VAMPQ.stats(p, D.uploads, D.posts)), h("a", { href: lk("missions"), on: { click: function () { setMe(p.id); } }, text: "see quests" })) : null,
         h("div", { class: "rowbtns" },
           ig ? h("a", { class: "btn", href: ig, target: "_blank", rel: "noopener" }, "OPEN INSTAGRAM ", ariaHide("↗"), h("span", { class: "sr", text: "(opens in a new tab)" })) : null,
           storyButton({ kicker: p.role.toUpperCase() + (p.city ? " · " + p.city.toUpperCase() : ""), title: p.display_name, sub: p.ig_handle ? "@" + handle(p.ig_handle) : "on THE VAMP NETWORK", seed: p.id }),
@@ -288,10 +291,11 @@
   function viewMissions() {
     var open = D.missions.filter(function (m) { return missionState(m) !== "closed"; });
     var past = D.missions.filter(function (m) { return missionState(m) === "closed"; });
-    return [title("missions", "Open Verses for artists. Beat-Offs for producers. Free to enter, real cash on the line."),
-      h("h2", { class: "sec", text: "//01 open + coming up" }),
+    return [title("missions", "Win cash in an Open Verse or Beat-Off. Level up with quests in between. All free."),
+      h("h2", { class: "sec", text: "//01 win cash" }),
       open.length ? missionList(open) : h("p", { class: "empty", text: "No mission open right now. Next one drops soon, check #news." }),
-      past.length ? [h("h2", { class: "sec", text: "//02 past" }), missionList(past)] : null];
+      viewQuests(),
+      past.length ? [h("h2", { class: "sec", text: "//05 past missions" }), missionList(past)] : null];
   }
 
   var timers = [];
@@ -335,9 +339,20 @@
 
   // ---------- audio: one shared player ----------
   var au = new Audio(); au.preload = "none"; au.setAttribute("playsinline", "");
-  var curBtn = null;
+  var curBtn = null, curId = null;
+  function waveFor(u) {
+    return VAMPW.make({ id: u.id, title: u.title, extra: u.extra, len: u.duration_seconds,
+      now: function () { var me = curId === u.id && !!au.src; return { on: me && !au.paused, t: me ? au.currentTime : 0, d: me && isFinite(au.duration) ? au.duration : 0 }; },
+      play: function (frac) { startAt(u, frac); } });
+  }
+  function startAt(u, frac) {
+    var b = document.querySelector('[data-u="' + String(u.id).replace(/[^\w-]/g, "") + '"]'); if (!b) return;
+    var go = function () { au.currentTime = frac * au.duration; };
+    if (curId === u.id && isFinite(au.duration) && au.duration) { go(); if (au.paused) b.click(); return; }
+    au.addEventListener("loadedmetadata", go, { once: true }); if (curId !== u.id || au.paused) b.click();
+  }
   function setBtn(b, txt, label, busy) { if (!b) return; b.textContent = txt; b.setAttribute("aria-label", label); if (busy) b.setAttribute("aria-busy", "true"); else b.removeAttribute("aria-busy"); }
-  au.addEventListener("playing", function () { setBtn(curBtn, "❚❚ STOP", "Pause " + (curBtn && curBtn.dataset.t), false); });
+  au.addEventListener("playing", function () { VAMPW.kick(); if (curBtn && curBtn.dataset.src) VAMPW.learn(curId, curBtn.dataset.src); setBtn(curBtn, "❚❚ STOP", "Pause " + (curBtn && curBtn.dataset.t), false); });
   au.addEventListener("waiting", function () { if (!au.paused) setBtn(curBtn, "… LOADING", "Loading", true); });
   au.addEventListener("pause", function () { setBtn(curBtn, "▶ PLAY", "Play " + (curBtn && curBtn.dataset.t), false); });
   au.addEventListener("error", function () { setBtn(curBtn, "▶ RETRY", "Retry " + (curBtn && curBtn.dataset.t), false); });
@@ -346,11 +361,12 @@
   function playButton(u, cls) {
     var label = u.title + " by " + u.creator_name, src = audioSrc(u);
     var b = h("button", { class: cls || "pb", type: "button", "aria-label": "Play " + label, text: "▶ PLAY" });
-    b.dataset.t = label;
+    b.dataset.t = label; b.dataset.u = u.id; if (!/^beat-/.test(u.id)) b.dataset.src = src;
+    if (curId === u.id && !au.paused) { curBtn = b; setBtn(b, "❚❚ STOP", "Pause " + label, false); } // keep playing through a refresh
     b.addEventListener("click", function () {
       if (curBtn === b && !au.paused) { au.pause(); return; }
       if (curBtn && curBtn !== b) setBtn(curBtn, "▶ PLAY", "Play " + curBtn.dataset.t, false);
-      if (curBtn !== b) { curBtn = b; au.src = src; }
+      if (curId !== u.id) { au.src = src; } curBtn = b; curId = u.id;
       setBtn(b, "… LOADING", "Loading " + label, true);
       var p = au.play(); if (p && p.catch) p.catch(function (e) { if (e && e.name !== "AbortError") setBtn(b, "▶ RETRY", "Retry " + label, false); });
     });
@@ -364,6 +380,7 @@
       var bits = [u.type_slug ? u.type_slug.toUpperCase() : null, u.extra && u.extra.bpm ? u.extra.bpm + " BPM" : null, u.extra && u.extra.key ? u.extra.key : null, u.created_at ? fmtDay(u.created_at) : null].filter(Boolean).join(" · ");
       return h("div", { class: "trk" }, b,
         h("div", { class: "t" }, h("b", { text: u.title }), h("span", { text: u.creator_name + (bits ? " · " + bits : "") })),
+        b && !/^beat-/.test(u.id) ? waveFor(u) : null,
         dl ? h("a", { class: "dl", href: dl, download: "", "aria-label": "Download " + label }, "download ", ariaHide("↓")) : null);
     }));
   }
@@ -424,7 +441,7 @@
   }
   function useIt() {
     var list = (C.rewardStudios || []).filter(function (s) { return s.agreed || C.previewCards; });
-    return [h("h2", { class: "sec", text: "//02 where to use it" }),
+    return [h("h2", { class: "sec", text: "//03 where to use it" }),
       h("ol", { class: "steps" }, [
         ["Finish the quest", "Get your reward card with a one-time code."],
         ["Screenshot the card", "Your name, the deal and the date it runs out are on it."],
@@ -460,11 +477,11 @@
     var qs = D.quests.filter(function (q) { return q.role === role && q.metric !== "win"; });
     var board = players.map(function (x) { return { p: x, s: VAMPQ.stats(x, D.uploads, D.posts) }; }).filter(function (x) { return x.s.weekXp > 0; })
       .sort(function (a, b) { return b.s.weekXp - a.s.weekXp; }).slice(0, 10);
-    return [title("quests", "Make music, level up, get studio time for less."), hud, daily, tabs,
-      h("h2", { class: "sec", text: prod ? "//01 producer quests" : "//01 artist quests" }),
+    return [h("h2", { class: "sec", text: "//02 level up · " + (prod ? "producer" : "artist") + " quests" }),
+      h("p", { class: "lead", text: "Post music, clear quests, get studio time for less." }), hud, daily, tabs,
       h("ol", { class: "qs" }, qs.map(function (q, i) { return questCard(q, s, p, i + 1); })),
       useIt(),
-      h("h2", { class: "sec", text: "//03 this week's board" }),
+      h("h2", { class: "sec", text: "//04 this week's board" }),
       board.length ? h("ol", { class: "ls board" }, board.map(function (x, i) {
         return h("li", null, h("a", { href: lk("p-" + x.p.id) }, h("span", { class: "perm", text: "#" + (i + 1) }), h("span", { class: "nm" }, x.p.display_name, badge(x.p), h("small", { text: "lvl " + x.s.level })), h("span", { class: "meta", text: x.s.weekXp + " XP" })));
       })) : h("p", { class: "empty", text: "Nobody's on the board yet this week. First post takes it." }),
@@ -563,7 +580,7 @@
     if (/^p-/.test(raw)) { var id = raw.slice(2), pr = profileById(id); return { folder: pr ? Object.keys(C.roleFolders).filter(function (k) { return C.roleFolders[k] === pr.role; })[0] : "", view: "profile", id: id }; }
     if (/^m-/.test(raw)) return { folder: "missions", view: "mission", id: raw.slice(2) };
     if (/^search-/.test(raw)) return { folder: "", view: "search", id: raw.slice(7) };
-    return { folder: raw || "news", view: "folder" };
+    return { folder: MERGED[raw] || raw || "news", view: "folder" };
   }
   var lastKey = "";
   function render(force) {
@@ -585,7 +602,6 @@
       if (!f) out = [title("not found"), h("p", { class: "empty", text: "That channel doesn't exist." })];
       else if (r.folder === "missions") out = viewMissions();
       else if (r.folder === "feed") out = viewFeed();
-      else if (r.folder === "quests") out = viewQuests();
       else if (C.roleFolders[r.folder]) out = viewDirectory(r.folder, f.name);
       else out = viewAnnouncements(r.folder, f.name);
     }
@@ -601,7 +617,58 @@
     var q = this.value.trim();
     qt = setTimeout(function () { location.hash = q ? "#search-" + encodeURIComponent(q) : "#news"; }, 250);
   });
+  // desktop sidebar: drag the edge to size it, drag it shut or tap the edge to tuck it away
+  var root = document.documentElement, grip = $("grip"), wide = 240, folded = false, SK = "vamp-side";
+  try { var sv = (localStorage.getItem(SK) || "").split(","); if (sv[0]) { wide = Math.max(170, Math.min(420, Number(sv[0]) || 240)); folded = sv[1] === "1"; } } catch (e) {}
+  function setSide(save) {
+    root.style.setProperty("--side", (folded ? 0 : wide) + "px"); root.classList.toggle("folded", folded);
+    grip.setAttribute("aria-valuenow", folded ? 0 : wide); grip.setAttribute("aria-valuetext", folded ? "hidden" : wide + " pixels");
+    if (!small()) $("menu").setAttribute("aria-expanded", folded ? "false" : "true");
+    if (save) try { localStorage.setItem(SK, wide + "," + (folded ? 1 : 0)); } catch (e) {}
+  }
+  function small() { return window.matchMedia("(max-width:48rem)").matches; }
+  setSide();
+  grip.addEventListener("pointerdown", function (e) {
+    if (e.button) return; e.preventDefault(); grip.focus({ preventScroll: true });
+    var x0 = e.clientX, w0 = folded ? 0 : wide, moved = false;
+    grip.setPointerCapture(e.pointerId);
+    function mv(ev) {
+      var w = w0 + ev.clientX - x0; if (Math.abs(ev.clientX - x0) > 4) moved = true; if (!moved) return;
+      root.classList.add("sizing"); folded = w < 110; wide = folded ? w0 || wide : Math.round(Math.max(170, Math.min(420, w))); setSide();
+    }
+    function up() { grip.removeEventListener("pointermove", mv); grip.removeEventListener("pointerup", up); grip.removeEventListener("pointercancel", up); root.classList.remove("sizing"); if (!moved) folded = !folded; setSide(true); }
+    grip.addEventListener("pointermove", mv); grip.addEventListener("pointerup", up); grip.addEventListener("pointercancel", up);
+  });
+  grip.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" || e.key === " ") folded = !folded;
+    else if (e.key === "ArrowLeft") { if (wide <= 170) folded = true; else wide = Math.max(170, wide - 20); }
+    else if (e.key === "ArrowRight") { if (folded) folded = false; else wide = Math.min(420, wide + 20); }
+    else return;
+    e.preventDefault(); setSide(true);
+  });
+  window.addEventListener("resize", function () { if (small()) $("menu").setAttribute("aria-expanded", $("side").classList.contains("open") ? "true" : "false"); });
+
+  // colourway picker
+  var pal = $("colors"), palBtn = $("color");
+  function swatch(t) { return h("i", { class: "sw", "aria-hidden": "true", style: "background:linear-gradient(180deg," + t.light + " 50%," + t.vamp + " 50%)" }); }
+  function drawPal() {
+    var now = VAMPT.get(); pal.textContent = "";
+    var a = h("input", { type: "color", value: now.light, "aria-label": "Your LIGHT color" }), b = h("input", { type: "color", value: now.vamp, "aria-label": "Your VAMP color" });
+    var own = function () { VAMPT.set({ id: "custom", name: "Yours", light: a.value, vamp: b.value }); mark(); };
+    a.addEventListener("input", own); b.addEventListener("input", own);
+    add(pal, [h("p", { text: "pick your colors" }), h("div", { class: "sws" }, VAMPT.LIST.map(function (t) {
+      return h("button", { type: "button", "data-t": t.id, on: { click: function () { VAMPT.set(t); a.value = t.light; b.value = t.vamp; mark(); } } }, swatch(t), h("span", { text: t.name }));
+    })), h("div", { class: "own" }, h("span", { text: "make your own" }), a, b)]);
+    mark();
+  }
+  function mark() { var id = VAMPT.get().id; pal.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", x.dataset.t === id ? "true" : "false"); }); }
+  function showPal(on) { pal.hidden = !on; palBtn.setAttribute("aria-expanded", on ? "true" : "false"); if (on) { if (!small()) pal.style.top = document.querySelector(".top").getBoundingClientRect().bottom + 6 + "px"; else pal.style.top = ""; drawPal(); var f = pal.querySelector('[aria-pressed="true"]') || pal.querySelector("button"); f.focus({ preventScroll: true }); } }
+  palBtn.addEventListener("click", function () { showPal(pal.hidden); });
+  document.addEventListener("pointerdown", function (e) { if (!pal.hidden && !pal.contains(e.target) && !palBtn.contains(e.target)) showPal(false); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !pal.hidden) { showPal(false); palBtn.focus(); } });
+
   $("menu").addEventListener("click", function () {
+    if (!small()) { folded = !folded; setSide(true); return; }
     var open = $("side").classList.toggle("open");
     this.setAttribute("aria-expanded", open ? "true" : "false");
     if (open) { var a = $("side").querySelector("a"); if (a) a.focus(); }
@@ -709,10 +776,10 @@
       if (!val("u-name") || !val("u-title")) { err.textContent = "Add your name and the " + (state.type.slug === "beat" ? "beat" : "song") + " name."; return; }
       var extra = {}; (state.type.fields || []).forEach(function (f) { var v = val("x-" + f.key); if (v) extra[f.key] = f.type === "number" ? Number(v) : v; });
       sendBtn.disabled = true; prog.hidden = false; bar.style.width = "2%";
-      call({ kind: "upload", token: tsToken, terms_version: D.terms && D.terms.version, type_slug: state.type.slug,
+      Promise.race([VAMPW.peaksOf(state.file), new Promise(function (ok) { setTimeout(ok, 8000); })]).catch(function () {}).then(function (pk) { if (pk) extra.peaks = pk; return call({ kind: "upload", token: tsToken, terms_version: D.terms && D.terms.version, type_slug: state.type.slug,
         title: val("u-title"), creator_name: val("u-name"), ig_handle: val("u-ig"), city: val("u-city"),
         mission_id: val("u-mission") || null, extra: extra,
-        file: { name: state.file.name, size: state.file.size, type: state.file.type } })
+        file: { name: state.file.name, size: state.file.size, type: state.file.type } }); })
         .then(function (r) { return putFile(r.upload_url, state.file, bar); })
         .then(function () { done("Your upload is in. It shows up on the network once it's reviewed, usually within a day."); })
         .catch(function (e) { err.textContent = e.message; prog.hidden = true; if (tsWidget != null && window.turnstile) window.turnstile.reset(tsWidget); tsToken = ""; ready(); });
@@ -772,9 +839,10 @@
   });
 
   // ---------- start ----------
+  VAMPW.init(API, C.publishableKey);
   render(true);
-  load().then(function () { render(true); });
-  function refresh() { if (document.visibilityState === "visible" && !dlg.open) load().then(function (changed) { if (changed) render(true); }); }
+  load().then(function () { render(true); VAMPW.pull(); });
+  function refresh() { if (document.visibilityState === "visible" && !dlg.open) { load().then(function (changed) { if (changed) render(true); }); VAMPW.pull(); } }
   setInterval(refresh, C.refreshMs || 120000);
   document.addEventListener("visibilitychange", refresh);
 })();

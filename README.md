@@ -18,6 +18,11 @@ THE VAMP NETWORK, served by GitHub Pages at https://vampmusic.net
 - **Reward studios:** `rewardStudios` in `network-config.js`. `agreed: true` puts a studio on the public quest page and lets admin make cards for it. In /admin > rewards: MAKE CODE, SAVE CARD, DM the picture to the artist, MARK USED when the studio checks the code.
 - **Terms:** `terms_versions`. Uploads and posts stay closed until one row has `is_current` = true.
 
+## Look and voting
+- `theme.js`: colourways (two colours each). Add one to `LIST`.
+- `wave.js`: waveform voting, 24 sections per song, LIGHT on top and VAMP below. Totals live in the `waves` table. Anyone can spam it, so never use it to pick a winner.
+- `aura.js`: the glow on lines near the mouse. `COOL` lower = slower fade.
+
 ## Behind the scenes
 - `network-config.js`: public Supabase URL, publishable key and Turnstile site key. Never put a secret here.
 - Supabase Edge Functions: `submit` (checks the Cloudflare spam test, saves as pending, gives a one-time upload link), `file` (serves a file only after it's approved), `turnstile-check` (health check).

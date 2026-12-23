@@ -14,26 +14,30 @@
 <title>THE VAMP NETWORK</title>
 <link rel="preload" href="fonts/jb-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://oevrnvtjnkvmshpdfjco.supabase.co" crossorigin>
-<link rel="stylesheet" href="network.css?v=20261223">
+<script src="theme.js?v=20261224"></script>
+<link rel="stylesheet" href="network.css?v=20261224">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 
 <header class="top">
-  <button class="menu" id="menu" type="button" aria-expanded="false" aria-controls="side"><span aria-hidden="true">≡</span> <span class="sr">Open channels</span></button>
+  <button class="menu" id="menu" type="button" aria-expanded="false" aria-controls="side"><span aria-hidden="true">≡</span> <span class="sr">Channels</span></button>
   <a class="logo" href="#news" aria-label="THE VAMP NETWORK home"><span aria-hidden="true">&gt;</span> VAMP<span class="x">_</span>NETWORK</a>
   <label class="search"><span class="sr">Search the network</span><input id="q" type="search" placeholder="search ~/vamp" autocomplete="off"></label>
   <div class="acts">
+    <button class="btn ghost colorb" id="color" type="button" aria-expanded="false" aria-controls="colors"><i class="sw" aria-hidden="true"></i> COLORS</button>
     <button class="btn ghost" id="up" type="button"><span aria-hidden="true">↑</span> UPLOAD</button>
-    <button class="btn" id="post" type="button">POST TO THE VAMP NETWORK</button>
+    <button class="btn" id="post" type="button">POST</button>
   </div>
 </header>
+<div class="colors" id="colors" role="group" aria-label="Pick your colors" hidden></div>
 
 <div class="shell">
   <nav class="side" id="side" aria-label="Channels"></nav>
+  <div class="grip" id="grip" role="separator" tabindex="0" aria-orientation="vertical" aria-controls="side" aria-label="Sidebar size. Arrow keys resize, Enter hides it" aria-valuemin="0" aria-valuemax="420" aria-valuenow="240"></div>
   <main id="main" tabindex="-1">
     <p class="path" id="path" aria-hidden="true"></p>
-    <div id="view" aria-live="polite"><p class="dim">loading ~/vamp …</p></div>
+    <div id="view"><p class="dim">loading ~/vamp …</p></div>
     <noscript><p>THE VAMP NETWORK needs JavaScript for the live channels. The last competition page still works without it: <a href="/missions/tournament-1/">Don Foolio's $250 Cash Tournament</a>.</p></noscript>
   </main>
 </div>
@@ -48,9 +52,11 @@
 <div class="drop" id="drop" hidden aria-hidden="true"><p>&gt; drop it to upload to ~/vamp</p></div>
 <dialog class="dlg" id="dlg" aria-labelledby="dlgT"></dialog>
 
-<script defer src="network-config.js?v=20261223"></script>
-<script defer src="quests.js?v=20261222"></script>
-<script defer src="reward-card.js?v=20261223"></script>
-<script defer src="network.js?v=20261223"></script>
+<script defer src="network-config.js?v=20261224"></script>
+<script defer src="quests.js?v=20261224"></script>
+<script defer src="reward-card.js?v=20261224"></script>
+<script defer src="wave.js?v=20261224"></script>
+<script defer src="network.js?v=20261224"></script>
+<script defer src="aura.js?v=20261224"></script>
 </body>
 </html>
