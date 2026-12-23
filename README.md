@@ -33,10 +33,11 @@ THE VAMP NETWORK, served by GitHub Pages at https://vampmusic.net
 - `config.js` holds that page's dates, form link and beat.
 - Broke something? Open History and restore the last working version.
 
-## The crew (pop-ins)
-- `crew-lines.js` is every line and conversation. Edit words there and nowhere else. Rules are at the top of the file.
-- `crew.js` decides who shows up and when. The timing numbers are at the top.
-- `crew.css` holds each person's spot on the screen.
+## The crew
+- `crew-lines.js` is every line, conversation and running story. Edit words there and nowhere else. The rules are at the top of the file.
+- `crew.js` runs the scene. The shift schedule is `ROTA` near the top (Miami time, hours past 24 mean the next morning). `CHANCE` and `BIG` set what they react to.
+- `orb.js` is TEMPO, the ball of light. What it says and points at is in `PILLARS` and `TIPS` at the top.
 - Pages tell the crew something happened with `window.dispatchEvent(new CustomEvent("vamp:moment", { detail: { type: "sent" } }))`.
-- Art: `tools/cast.py` draws `art/cast.png` (8 rows, 19 columns: 7 base frames, then three music emotes of 4 frames each).
-- Visitors can set the crew to on, chill or off under COLORS.
+- Art: `tools/crew.py` draws `art/crew.png` (8 rows, 47 columns, 120x144 each). `tools/logo.py` draws the star and small marks.
+- Light and vamp modes live in `theme.js`. Visitors switch in the header or in settings.
+- Private preview: `python3 tools/preview.py ../preview` makes a safe copy with pretend data (needs `preview-mock.js` and `fonts/` in that folder).

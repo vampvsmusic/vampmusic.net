@@ -18,7 +18,7 @@
   //  THE SCHEDULE. Miami time, same for everybody, different every day.
   //  Each row: usual start and end (hours, past 24 = next morning) and how many minutes it can drift.
   // =====================================================================
-  var ROTA = { rex: [7.75, 20.4, 18], silver: [8.6, 17.5, 40], dino: [10.5, 19, 70], girl: [14.6, 23.5, 65], king: [19.7, 32.3, 15], fang: [20.5, 28.5, 40], dreads: [21.7, 34, 38], spirit: [24.3, 31.5, 45] };
+  var ROTA = { rex: [7.65, 20.4, 17], silver: [8.6, 17.5, 40], dino: [10.5, 19, 70], girl: [14.6, 23.5, 65], king: [19.7, 32.3, 15], fang: [20.5, 28.5, 40], dreads: [21.7, 34, 38], spirit: [24.3, 31.5, 45] };
   var BOSS = { day: "rex", night: "king" }, fake = null;
   function rng(seed) { var x = seed >>> 0 || 7; return function () { x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; return x / 4294967296; }; }
   function miami(off) { // { day: days since 1970, min: minutes since midnight }
@@ -130,7 +130,7 @@
     if (a.on === "swing") { a.steps = [{ ms: 60 }, { tick: function (q, dt) { q.len -= dt * 420; sway(q, performance.now()); return q.len < -30; } }, end]; return; }
     if (a.on === "ledge") { a.steps = [{ ms: 200, go: function (q) { play(q, "sitlook"); } }].concat(hop(a.x + 30 * a.dir, H + 200 * a.s, a.s, 620, "floor", 60), [end]); return; }
     var right = a.x > (L + W) / 2, off = right ? W + 70 * scaleAt(W) : L - 70 * scaleAt(L);
-    a.steps = [wait(700, "wave")]; if (Math.random() < .55 || CALM) a.steps.push({ ms: 0, go: function (q) { q.clip = right ? "" : "left"; } }, walk(off), end); else a.steps = a.steps.concat(hop(a.x, H + 160 * a.s, a.s, 520, "floor", 70), [end]);
+    a.steps = [wait(700, "wave")]; if (Math.abs(off - a.x) < 460 && Math.random() < .6 || CALM) a.steps.push({ ms: 0, go: function (q) { q.clip = right ? "" : "left"; } }, walk(off), end); else a.steps = a.steps.concat(hop(a.x, H + 160 * a.s, a.s, 520, "floor", 70), [end]);
   }
   function duck(a) { var y0; return { go: function (q) { y0 = q.y; }, tick: function (q, dt, t) { q.y = y0 + Math.min(1, t / 200) * 120 * q.s; if (q.side) q.x += (q.side > 0 ? 1 : -1) * 500 * dt; return t > 200; } }; }
 
