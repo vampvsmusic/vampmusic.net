@@ -1,0 +1,37 @@
+# Where everything is
+
+Start here when you want to change something. Files marked (words) hold only text and numbers, so they are safe to edit without knowing code.
+
+| You want to change | Open |
+|---|---|
+| Prices, items, coffin odds, badges, ranks, rarity colors | `social-data.js` (words) |
+| What the crew says, their stories and questions | `crew-lines.js` (words) |
+| What HALO and Vampy say, their arguments, the tour text | `leads-lines.js` (words), tour in `vampy.js` under `TOUR` |
+| Relationship levels, likes, the main story, studio furniture | `bond-lines.js` (words) |
+| Turning a whole feature on or off | `network-config.js` |
+| Pages: news, feed, directories, missions, profile | `network.js` |
+| Shop, messages, explore, groups, gifts, front desk | `social.js` |
+| The waveform, voting squares, gift bubbles, comments | `wave.js` |
+| How the crew walks, talks and how often they show up (`PACE`) | `crew.js` |
+| Vampy and HALO flying around, the tour, the intro | `vampy.js` |
+| The staff banner and the arguments in it | `banner.js` |
+| TEMPO the planet | `orb.js` |
+| Meteors | `sky.js` |
+| Relationship card and staff page | `bond.js` |
+| Your studio and avatar | `room.js` |
+| Quests list | `quests.js` |
+| Colors, light and vamp mode | `theme.js`, `network.css` |
+| Looks of the shop, messages, front desk, wave, studio | `social.css` |
+| Looks of the crew | `crew.css`, the leads `vampy.css` |
+| Drawings | `tools/crew.py` (crew), `tools/leads.py` (HALO, Vampy), `tools/mark.py` (logo), `tools/desk.py`, `tools/room.py` |
+
+## House rules
+- Every file starts with one line that says what it does.
+- Format after editing: `npx prettier --write "*.js" "*.css"` (settings in `.prettierrc`).
+- Build the private preview: `python3 tools/preview.py ../preview`.
+
+## Next cleanup, biggest first
+1. `social.js` does six jobs. Split it into shop, messages, explore, groups, gifts and front desk.
+2. `network.js` does pages and data. Split the data loading out.
+3. `crew.js`: split walking from talking.
+4. Short names like `h`, `P`, `S` and `K`: give them real words while splitting.

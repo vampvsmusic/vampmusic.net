@@ -1,30 +1,333 @@
 /* THE CREW. The canvas never takes clicks; only a head, a hand or a speech box does. */
-.scene{position:fixed;inset:0;width:100%;height:100%;z-index:34;pointer-events:none}
-.crew{position:fixed;inset:0;z-index:35;pointer-events:none;overflow:hidden}
-.cw-hit{position:absolute;left:0;top:0;padding:0;border:0;background:none;cursor:pointer;pointer-events:auto;touch-action:manipulation}.cw-hit:focus-visible{outline:2px solid var(--flare);outline-offset:-2px}
-.cw-say{position:absolute;left:0;top:0;width:max-content;max-width:min(17rem,70vw);padding:.55rem 2.3rem .65rem .8rem;background:#F6F0EA;color:#0A0A0C;pointer-events:auto;box-shadow:0 -3px 0 #0A0A0C,0 3px 0 #0A0A0C,-3px 0 0 #0A0A0C,3px 0 0 #0A0A0C}
-.cw-say::after{content:"";position:absolute;top:100%;left:calc(var(--tail,24px) - 7px);width:14px;height:9px;background:#F6F0EA;clip-path:polygon(0 0,100% 0,100% 34%,66% 34%,66% 67%,34% 67%,34% 100%,0 100%)}
-.cw-say b{display:block;font-size:.75rem;color:#8c0f1f}.cw-say p{margin:.1rem 0 0;font-weight:700;line-height:1.4;overflow-wrap:anywhere}
-.cw-x{position:absolute;top:0;right:0;width:32px;height:32px;border:0;background:none;color:#4a4048;font:700 .8rem/1 "JB",monospace;cursor:pointer}.cw-x:hover{color:#0A0A0C}.cw-x:focus-visible{outline:2px solid #0A0A0C;outline-offset:-3px}
+.scene {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 34;
+  pointer-events: none;
+}
+.crew {
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+  pointer-events: none;
+  overflow: hidden;
+}
+.cw-hit {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+.cw-hit:focus-visible {
+  outline: 2px solid var(--flare);
+  outline-offset: -2px;
+}
+.cw-say {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: max-content;
+  max-width: min(17rem, 70vw);
+  padding: 0.55rem 2.3rem 0.65rem 0.8rem;
+  background: #f6f0ea;
+  color: #0a0a0c;
+  pointer-events: auto;
+  box-shadow:
+    0 -3px 0 #0a0a0c,
+    0 3px 0 #0a0a0c,
+    -3px 0 0 #0a0a0c,
+    3px 0 0 #0a0a0c;
+}
+.cw-say::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: calc(var(--tail, 24px) - 7px);
+  width: 14px;
+  height: 9px;
+  background: #f6f0ea;
+  clip-path: polygon(0 0, 100% 0, 100% 34%, 66% 34%, 66% 67%, 34% 67%, 34% 100%, 0 100%);
+}
+.cw-say b {
+  display: block;
+  font-size: 0.75rem;
+  color: #8c0f1f;
+}
+.cw-say p {
+  margin: 0.1rem 0 0;
+  font-weight: 700;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.cw-x {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  background: none;
+  color: #4a4048;
+  font:
+    700 0.8rem/1 "JB",
+    monospace;
+  cursor: pointer;
+}
+.cw-x:hover {
+  color: #0a0a0c;
+}
+.cw-x:focus-visible {
+  outline: 2px solid #0a0a0c;
+  outline-offset: -3px;
+}
 
 /* who's on, at the bottom of the sidebar */
-.team{margin-top:.5rem;padding:.75rem .5rem .25rem;border-top:1px solid var(--line);color:var(--ash);font-size:.75rem}
-.tm-h{display:grid;grid-template-columns:auto 1fr;gap:0 .5rem;align-items:baseline}.tm-h b{color:var(--hi);font-size:.875rem}.tm-h b::before{content:"";display:inline-block;width:8px;height:8px;margin-right:.4rem;background:var(--ember)}.team[data-shift=night] .tm-h b::before{background:var(--blood)}.tm-h small{grid-column:1/-1;font-size:.75rem}
-.tm-f{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:.6rem 0 .5rem;max-width:15rem}
-.tm-f button{position:relative;aspect-ratio:1;padding:0;background:var(--panel);border:1px solid var(--line);cursor:pointer;overflow:hidden}.tm-f canvas,.tm-s canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
-.tm-f button:not(.in) canvas,.tm-s li:not(.in) canvas{filter:brightness(0);opacity:.35}[data-mode=light] .tm-f button:not(.in) canvas{opacity:.2}
-.tm-f .in{border-color:color-mix(in srgb,var(--vamp) 60%,var(--line))}.tm-f .in:hover{border-color:var(--hi)}.tm-f .boss::after{content:"";position:absolute;top:0;right:0;border:5px solid;border-color:var(--ember) var(--ember) transparent transparent}
-.tm-n{margin:0;min-height:2.4em}.team .fold{padding:0;margin:0}
-.tm-s{list-style:none;margin:0 0 .5rem;padding:0}.tm-s li{display:grid;grid-template-columns:32px minmax(0,1fr);gap:.6rem;align-items:center;padding:.4rem 0;border-top:1px solid var(--line)}.tm-s canvas{height:32px}
-.tm-s b,.tm-s span{display:block}.tm-s .in b{color:var(--hi)}.tm-s span{line-height:1.35}.tm-s i{position:relative;display:block;height:4px;margin-top:.35rem;background:var(--line)}.tm-s u{position:absolute;top:0;height:4px;background:var(--ash)}.tm-s .in u{background:var(--blood)}.tm-s em{position:absolute;top:-2px;width:2px;height:8px;background:var(--hi)}
-.tm-s .tm-x{display:block}
+.team {
+  margin-top: 0.5rem;
+  padding: 0.75rem 0.5rem 0.25rem;
+  border-top: 1px solid var(--line);
+  color: var(--ash);
+  font-size: 0.75rem;
+}
+.tm-h {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0 0.5rem;
+  align-items: baseline;
+}
+.tm-h b {
+  color: var(--hi);
+  font-size: 0.875rem;
+}
+.tm-h b::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 0.4rem;
+  background: var(--ember);
+}
+.team[data-shift="night"] .tm-h b::before {
+  background: var(--blood);
+}
+.tm-h small {
+  grid-column: 1/-1;
+  font-size: 0.75rem;
+}
+.tm-f {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  margin: 0.6rem 0 0.5rem;
+  max-width: 15rem;
+}
+.tm-f button {
+  position: relative;
+  aspect-ratio: 1;
+  padding: 0;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  cursor: pointer;
+  overflow: hidden;
+}
+.tm-f canvas,
+.tm-s canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+.tm-f button:not(.in) canvas,
+.tm-s li:not(.in) canvas {
+  filter: brightness(0);
+  opacity: 0.35;
+}
+[data-mode="light"] .tm-f button:not(.in) canvas {
+  opacity: 0.2;
+}
+.tm-f .in {
+  border-color: color-mix(in srgb, var(--vamp) 60%, var(--line));
+}
+.tm-f .in:hover {
+  border-color: var(--hi);
+}
+.tm-f .boss::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  border: 5px solid;
+  border-color: var(--ember) var(--ember) transparent transparent;
+}
+.tm-n {
+  margin: 0;
+  min-height: 2.4em;
+}
+.team .fold {
+  padding: 0;
+  margin: 0;
+}
+.tm-s {
+  list-style: none;
+  margin: 0 0 0.5rem;
+  padding: 0;
+}
+.tm-s li {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: 0.6rem;
+  align-items: center;
+  padding: 0.4rem 0;
+  border-top: 1px solid var(--line);
+}
+.tm-s canvas {
+  height: 32px;
+}
+.tm-s b,
+.tm-s span {
+  display: block;
+}
+.tm-s .in b {
+  color: var(--hi);
+}
+.tm-s span {
+  line-height: 1.35;
+}
+.tm-s i {
+  position: relative;
+  display: block;
+  height: 4px;
+  margin-top: 0.35rem;
+  background: var(--line);
+}
+.tm-s u {
+  position: absolute;
+  top: 0;
+  height: 4px;
+  background: var(--ash);
+}
+.tm-s .in u {
+  background: var(--blood);
+}
+.tm-s em {
+  position: absolute;
+  top: -2px;
+  width: 2px;
+  height: 8px;
+  background: var(--hi);
+}
+.tm-s .tm-x {
+  display: block;
+}
 
 /* TEMPO, the ball of light */
-.orb{position:fixed;left:0;top:0;z-index:33;width:182px;height:182px;padding:0;border:0;background:none;cursor:pointer;pointer-events:none;transition:opacity .3s}.orb canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
-.orb::after{content:"";position:absolute;inset:29%;border-radius:50%;pointer-events:auto}.orb:focus-visible{outline:none}.orb:focus-visible::after{outline:2px solid var(--flare);outline-offset:6px}.orb.away{opacity:0;visibility:hidden}
-.orb-ring{position:fixed;z-index:32;pointer-events:none;outline:2px solid var(--light);outline-offset:0;box-shadow:0 0 0 4px color-mix(in srgb,var(--vamp) 40%,transparent);animation:oring 1.1s steps(6) infinite alternate}@keyframes oring{to{outline-offset:4px}}
-.orb-say{position:fixed;left:0;top:0;z-index:36;width:max-content;max-width:min(17rem,calc(100vw - 16px));padding:.6rem 2.3rem .5rem .85rem;background:var(--panel);color:var(--ink);border:1px solid var(--light);box-shadow:0 0 0 3px var(--bg)}
-.orb-say b{font-size:.75rem;color:var(--ember)}.orb-say p{margin:.1rem 0 .3rem;line-height:1.45}.orb-say .cw-x{color:var(--ash)}.orb-say .cw-x:hover{color:var(--hi)}
-.orb-go{min-height:44px;padding:0;background:none;border:0;color:var(--hi);font:700 .8125rem/1 "JB",monospace;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
-@media (max-width:699px){.orb{width:104px;height:104px}}
-@media (prefers-reduced-motion:reduce){.orb-ring{animation:none}}
+.orb {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 33;
+  width: 182px;
+  height: 182px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+.orb canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+.orb::after {
+  content: "";
+  position: absolute;
+  inset: 29%;
+  border-radius: 50%;
+  pointer-events: auto;
+}
+.orb:focus-visible {
+  outline: none;
+}
+.orb:focus-visible::after {
+  outline: 2px solid var(--flare);
+  outline-offset: 6px;
+}
+.orb.away {
+  opacity: 0;
+  visibility: hidden;
+}
+.orb-ring {
+  position: fixed;
+  z-index: 32;
+  pointer-events: none;
+  outline: 2px solid var(--light);
+  outline-offset: 0;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--vamp) 40%, transparent);
+  animation: oring 1.1s steps(6) infinite alternate;
+}
+@keyframes oring {
+  to {
+    outline-offset: 4px;
+  }
+}
+.orb-say {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 36;
+  width: max-content;
+  max-width: min(17rem, calc(100vw - 16px));
+  padding: 0.6rem 2.3rem 0.5rem 0.85rem;
+  background: var(--panel);
+  color: var(--ink);
+  border: 1px solid var(--light);
+  box-shadow: 0 0 0 3px var(--bg);
+}
+.orb-say b {
+  font-size: 0.75rem;
+  color: var(--ember);
+}
+.orb-say p {
+  margin: 0.1rem 0 0.3rem;
+  line-height: 1.45;
+}
+.orb-say .cw-x {
+  color: var(--ash);
+}
+.orb-say .cw-x:hover {
+  color: var(--hi);
+}
+.orb-go {
+  min-height: 44px;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--hi);
+  font:
+    700 0.8125rem/1 "JB",
+    monospace;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+@media (max-width: 699px) {
+  .orb {
+    width: 104px;
+    height: 104px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .orb-ring {
+    animation: none;
+  }
+}
