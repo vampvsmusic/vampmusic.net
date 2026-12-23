@@ -46,7 +46,7 @@ def girl(blink=0,talk=0,dy=0,fx=0,look=0,lag=None):
         if not shut:                                                                              # wing lashes flick up and out
             e=-1 if n==0 else 1; c=x-1 if n==0 else x+11
             for q in((0,34),(1,33),(2,32),(3,31),(1,34),(2,33)): p.box('k',c+e*q[0],q[1],c+e*q[0],q[1],dy)
-    p.line('k',[(22,28),(30,28)],2,dy); p.line('k',[(41,27),(50,25)],2,dy)
+    p.line('k',[(22,28),(30,28)],2,dy); p.line('k',[(42,28),(50,28)],2,dy)
     p.box(S2,35,44,36,44,dy); p.box(S2,46,47,46,47,dy)
     if talk==1: p.box('7a1238',33,47,39,51,dy); p.box('ff5c9a',33,47,39,47,dy); p.box('fffaf2',34,48,37,48,dy); p.box('ff8ab8',34,51,38,51,dy)
     elif talk==2: p.box('7a1238',34,46,38,51,dy); p.box('ff5c9a',35,46,37,46,dy); p.box('ff5c9a',34,51,38,51,dy)

@@ -1,7 +1,7 @@
 // =====================================================================
 //  VAMPY and the cast: loading screen, tour guide, quest cutscene, logo intro.
 //  To change what anybody says, edit TOUR and QUESTS below.
-//  The art is in /art, and /tools holds the scripts that draw it (site_art.py).
+//  The art is in /art, and /tools holds the scripts that draw it (cast.py draws the crew; the new Vampy and logo scripts are in vampy-pixel-pack-v3).
 // =====================================================================
 (function () {
   "use strict";
