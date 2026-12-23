@@ -169,7 +169,7 @@
   function viewAnnouncements(slug, label) {
     var items = D.news.filter(function (n) { return (MERGED[n.folder_slug] || n.folder_slug) === slug; });
     var leads = { news: "What's happening, how it works, and what changed." };
-    var hero = slug === "news" && window.VAMPY ? h("button", { class: "hero", type: "button", "aria-label": "Play the VAMP MUSIC intro", on: { click: function () { VAMPY.sting(); } } }, h("img", { class: "h-star", src: "art/star.png?v=20261230", alt: "", width: 258, height: 179 }), h("img", { class: "h-wing", src: "art/logo.png?v=20261230", alt: "VAMP MUSIC", width: 258, height: 111 })) : null;
+    var hero = slug === "news" && window.VAMPY ? h("button", { class: "hero", type: "button", "aria-label": "Play the VAMP MUSIC intro", on: { click: function () { VAMPY.sting(); } } }, VAMPY.mark(), h("b", { class: "h-w", text: "VAMP MUSIC" })) : null;
     return [hero, title(label, leads[slug]),
       items.length ? items.map(function (n) {
         return h("article", { class: "card" },

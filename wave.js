@@ -65,7 +65,7 @@
     pad.tabIndex = 0; pad.setAttribute("role", "group");
     pad.setAttribute("aria-label", "Vote on " + o.title + ". Left and right arrows pick a spot in the song, up votes LIGHT, down votes VAMP, Enter plays from there.");
     function edge(up) { // a real button on each side: votes on the part that's playing right now
-      var b = document.createElement("button"), i = document.createElement("img"), t = document.createElement("span"); b.type = "button"; b.className = "wv-side " + (up ? "l" : "v"); i.alt = ""; i.width = i.height = 26; i.src = "art/" + (up ? "starmini" : "wingmini") + ".png?v=20261230"; t.textContent = "+1";
+      var b = document.createElement("button"), i = document.createElement("img"), t = document.createElement("span"); b.type = "button"; b.className = "wv-side " + (up ? "l" : "v"); i.alt = ""; i.width = i.height = 26; i.src = "art/" + (up ? "starmini" : "wingmini") + ".png?v=20261231"; t.textContent = "+1";
       b.setAttribute("aria-label", (up ? "Vote light" : "Vote vamp") + " on the part that's playing"); b.appendChild(i); b.appendChild(t);
       b.addEventListener("click", function () { var n = o.now(), k = n.d && n.t ? Math.min(N - 1, Math.floor(n.t / n.d * N)) : pick; pick = k; vote(k, up); if (!n.on) o.play((k + .02) / N); sr.textContent = (up ? "Light" : "Vamp") + " at " + where(k); }); return b;
     }

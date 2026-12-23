@@ -1,6 +1,7 @@
 // TEMPO: the ball of light that floats around the site. A small storm planet made of music: staff lines for rings,
 // notes and the six things VAMP is about in orbit, and every so often King Vamp's or Chief Rex's face rolls through the clouds.
-// It drifts, it keeps time with whatever is playing, and it goes and points at things you haven't tried yet.
+// It flies across the screen every couple of minutes. Tap it and it gives you something: gems, now and then a coffin, sometimes a side quest.
+// What it says lives in leads-lines.js (TEMPO and SIDE).
 (function () {
   "use strict";
   var CALM = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches, NAME = "TEMPO", N = 104, C = 52, R = 19;
@@ -69,38 +70,51 @@
   // ---------- drifting ----------
   function Z() { return innerWidth < 700 ? 1 : 1.75; }
   function free(px2, py2) { var s = N * Z() * .7, bad = 0; document.querySelectorAll(".wv-pad,.btn,.fp,.cw-say,.vampy,.fake-in,.wv-side,h1,.lead,.path,h2,h3,.ls .nm,.hero,.hud,.md p").forEach(function (e) { var r = e.getBoundingClientRect(); bad += Math.max(0, Math.min(r.right, px2 + s / 2) - Math.max(r.left, px2 - s / 2)) * Math.max(0, Math.min(r.bottom, py2 + s / 2) - Math.max(r.top, py2 - s / 2)); }); return bad; }
-  function wander() { var best = null, W = innerWidth, H = innerHeight, sd = document.getElementById("side"), L = W > 768 && sd ? Math.max(0, sd.getBoundingClientRect().right) : 0; for (var n = 0; n < 9; n++) { var e = Math.random() < .72, a = e ? (Math.random() < .75 ? W - 60 * Z() : L + 60 * Z()) : L + (W - L) * (.2 + Math.random() * .6), b = H * (.2 + Math.random() * .5), c = free(a, b) + Math.random() * 900 + (Math.hypot(a - x, b - y) < 140 ? 5000 : 0); if (!best || c < best[2]) best = [a, b, c]; } fly(best[0], best[1]); rest = 9 + Math.random() * 11; }
+  var out = true, force = false, passes = 0; // out = off the screen right now
+  function wander() { rest = 1e9; }
+  function pass(now) { // one trip across: in one side, out the other, on a bend
+    if (!on || !out || force || tipOpen || document.hidden || !now && (window.VAMPY && VAMPY.busy() || document.querySelector("dialog[open]"))) return false; var W = innerWidth, H = innerHeight, right = Math.random() < .5, pad = 110 * Z(); out = false; passes++;
+    if (CALM) { x = W - 60 * Z(); y = H * .4; rest = 1e9; setTimeout(function () { if (!tipOpen) out = true; }, 14000); return true; }
+    x = right ? W + pad : -pad; y = H * (.2 + Math.random() * .4); var b = H * (.2 + Math.random() * .45); from = [x, y, W * (.3 + Math.random() * .4), Math.max(70, (y + b) / 2 - 80 - Math.random() * 160)]; to = [right ? -pad : W + pad, b]; tm = 0; dur = W < 700 ? 9 : 12; leaving = true; return true;
+  }
+  var leaving = false; function gone() { leaving = false; out = true; to = null; }
+  function off() { if (out || force) return; var r2 = x > innerWidth / 2; from = [x, y, x + (r2 ? 120 : -120), y - 160]; to = [r2 ? innerWidth + 200 : -200, y - 260]; tm = 0; dur = CALM ? .01 : 1.8; leaving = true; }
+  (function again() { setTimeout(function () { pass(); again(); }, (passes ? 75000 : 24000) + Math.random() * (passes ? 80000 : 9000)); })();
   function fly(a, b, quick) { from = [x, y, x + (a - x) * .5 + (Math.random() - .5) * 220, y + (b - y) * .5 - 60 - Math.random() * 120]; to = [a, b]; tm = 0; dur = Math.max(quick ? .9 : 2.6, Math.hypot(a - x, b - y) / (quick ? 620 : 190)); }
   function move(dt) {
     if (to) { tm = Math.min(1, tm + dt / dur); var e = tm < .5 ? 2 * tm * tm : 1 - Math.pow(-2 * tm + 2, 2) / 2, u = 1 - e; x = u * u * from[0] + 2 * u * e * from[2] + e * e * to[0]; y = u * u * from[1] + 2 * u * e * from[3] + e * e * to[1]; trail += dt; if (trail > .07 && window.VAMPCREW && VAMPCREW.spark) { trail = 0; VAMPCREW.spark(x + (Math.random() - .5) * 26, y + (Math.random() - .5) * 26); } if (tm >= 1) { to = null; if (target) arrive(); } }
-    else if (!target && !tipOpen) { rest -= dt; if (rest < 0) wander(); }
+    
     var z2 = Z(), bob = CALM ? 0 : Math.sin(tt * 1.3) * 5; box.style.transform = "translate(" + Math.round(x - N * z2 / 2) + "px," + Math.round(y - N * z2 / 2 + bob) + "px)";
   }
   function frame(now) {
-    if (!on) return; requestAnimationFrame(frame); var dt = Math.min(.1, (now - last) / 1000); last = now; if (document.hidden) return; var away = window.VAMPY && VAMPY.busy() || document.querySelector("dialog[open]"); box.classList.toggle("away", !!away); if (away) { if (tipOpen) close(); return; }
+    if (!on) return; requestAnimationFrame(frame); var dt = Math.min(.1, (now - last) / 1000); last = now; if (document.hidden) return; var away = window.VAMPY && VAMPY.busy() || document.querySelector("dialog[open]"); box.classList.toggle("away", !force && (!!away || out)); if (leaving && !to) gone(); if (away) { if (tipOpen) close(); return; }
     move(CALM ? 1 : dt); acc += dt; if (acc > (innerWidth < 700 ? .06 : .045)) { draw(CALM ? 0 : acc); acc = 0; } if (tipOpen) seat();
   }
 
   // ---------- pointing things out ----------
-  function seat() { var w = say.offsetWidth, h = say.offsetHeight, z2 = Z(), a = x + 40 * z2 + w < innerWidth - 8 ? x + 36 * z2 : Math.max(8, x - 36 * z2 - w), b = Math.max(8, Math.min(innerHeight - h - 8, y - h / 2)); if (innerWidth < 700) { a = Math.max(8, Math.min(innerWidth - w - 8, x - w / 2)); b = y + 46 + h < innerHeight ? y + 46 : y - 46 - h; } say.style.transform = "translate(" + Math.round(a) + "px," + Math.round(b) + "px)"; if (target && target.isConnected) { var r = target.getBoundingClientRect(), s = ring.style; s.left = r.left - 6 + "px"; s.top = r.top - 6 + "px"; s.width = r.width + 12 + "px"; s.height = r.height + 12 + "px"; } }
+  function seat() { var w = say.offsetWidth, h = say.offsetHeight, z2 = Z(), a = x + 40 * z2 + w < innerWidth - 8 ? x + 36 * z2 : Math.max(8, x - 36 * z2 - w), b = Math.max(8, Math.min(innerHeight - h - 8, y - h / 2)); a = Math.max(8, Math.min(innerWidth - w - 8, a)); if (innerWidth < 700) { a = Math.max(8, Math.min(innerWidth - w - 8, x - w / 2)); b = y + 46 + h < innerHeight ? y + 46 : y - 46 - h; } say.style.transform = "translate(" + Math.round(a) + "px," + Math.round(b) + "px)"; if (target && target.isConnected) { var r = target.getBoundingClientRect(), s = ring.style; s.left = r.left - 6 + "px"; s.top = r.top - 6 + "px"; s.width = r.width + 12 + "px"; s.height = r.height + 12 + "px"; } }
   var act = null, shut = 0;
-  function tell(text, cta, f) { line.textContent = text; live.textContent = NAME + ": " + text; go.hidden = !cta; go.textContent = cta || ""; act = f; say.hidden = false; tipOpen = true; seat(); clearTimeout(shut); shut = setTimeout(close, 6500 + text.length * 30); }
-  function close() { clearTimeout(shut); say.hidden = ring.hidden = true; tipOpen = false; target = null; rest = 3; }
+  var more = el("div", "cw-a"); say.insertBefore(more, go);
+  function tell(text, cta, f, list) { box.classList.remove("away"); more.textContent = ""; (list || []).forEach(function (q) { var b = el("button", "", q[0]); b.type = "button"; b.addEventListener("click", function () { var n = q[1](); if (n) tell(n.say, n.cta, n.act, n.pick); else close(); }); more.appendChild(b); }); line.textContent = text; live.textContent = NAME + ": " + text; go.hidden = !cta; go.textContent = cta || ""; act = f; say.hidden = false; tipOpen = true; seat(); clearTimeout(shut); shut = setTimeout(close, (list ? 26000 : 6500) + text.length * 30); }
+  function close() { clearTimeout(shut); say.hidden = ring.hidden = true; tipOpen = false; target = null; if (!out && !force) setTimeout(off, 500); }
   function arrive() { if (!target || !target.isConnected) { close(); return; } ring.hidden = false; pop = 2; tell(target.orbSay, "", null); }
-  function guide(e, text) { if (!on || !e) return false; close(); target = e; e.orbSay = text; var r = e.getBoundingClientRect(), z2 = Z(), a = r.right + 60 * z2 < innerWidth ? r.right + 44 * z2 : r.left - 60 * z2 > 0 ? r.left - 44 * z2 : Math.min(innerWidth - 40 * z2, r.right - 20), b = Math.max(70, Math.min(innerHeight - 60, r.top + Math.min(r.height / 2, 90))); if (innerWidth < 700) { a = innerWidth - 50; b = Math.min(innerHeight - 190, r.bottom + 44); var v = document.querySelector(".vampy"), vr = v && v.getBoundingClientRect(); if (vr && a > vr.left - 40 && b < vr.bottom + 40) a = 54; } fly(a, b, true); return true; }
+  function guide(e, text) { if (!on || !e) return false; close(); target = e; e.orbSay = text; var r = e.getBoundingClientRect(), z2 = Z(), a = r.right + 60 * z2 < innerWidth ? r.right + 44 * z2 : r.left - 60 * z2 > 0 ? r.left - 44 * z2 : Math.min(innerWidth - 40 * z2, r.right - 20), b = Math.max(70, Math.min(innerHeight - 60, r.top + Math.min(r.height / 2, 90))); a = Math.max(8, Math.min(innerWidth - w - 8, a)); if (innerWidth < 700) { a = innerWidth - 50; b = Math.min(innerHeight - 190, r.bottom + 44); var v = document.querySelector(".vampy"), vr = v && v.getBoundingClientRect(); if (vr && a > vr.left - 40 && b < vr.bottom + 40) a = 54; } fly(a, b, true); return true; }
   function told() { try { return JSON.parse(store("vamp-orb-told") || "{}") || {}; } catch (e) { return {}; } }
   function tip() {
     if (!on || target || tipOpen || document.hidden || Date.now() - still < 9000 || window.VAMPY && VAMPY.busy() || document.querySelector("dialog[open],.cw-say") || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || "")) return;
     var h = location.hash.slice(1) || "news", l = (TIPS[h] || []).concat(TIPS.any), t = told(), k = l.filter(function (q) { var e = document.querySelector(q.hit), r = e && e.getBoundingClientRect(); return !t[h + q.id] && !t["any" + q.id] && r && r.width && r.top > 40 && r.top < innerHeight - 60 && r.left >= 0 && r.right <= innerWidth + 2; })[0];
     if (!k) return; t[(TIPS.any.indexOf(k) > -1 ? "any" : h) + k.id] = 1; store("vamp-orb-told", JSON.stringify(t)); still = Date.now() + 30000; guide(document.querySelector(k.hit), k.say);
   }
-  setInterval(tip, 3000);
   ["pointerdown", "keydown", "wheel", "touchstart"].forEach(function (e) { window.addEventListener(e, function (ev) { still = Math.max(still, Date.now()); if (target && !say.contains(ev.target) && !box.contains(ev.target)) close(); }, { passive: true }); });
-  box.addEventListener("click", function () { pop = 5; flash[0] = 1; if (target) { close(); return; } var p = PILLARS[pil++ % PILLARS.length]; to = null; tell(p.say, p.cta, function () { if (p.go) location.hash = "#" + p.go; else document.getElementById(p.act).click(); }); });
+  box.addEventListener("focus", function () { if (!out && leaving) { to = null; leaving = false; } }); // keyboard people get it to hold still
+  box.addEventListener("click", function () { // caught
+    pop = 6; flash[0] = 1.4; if (force) return; if (target) { close(); return; } to = null; leaving = false; x = Math.max(70, Math.min(innerWidth - 70, x)); var c = window.VAMPS && VAMPS.tempo ? VAMPS.tempo() : null; if (c) { tell(c.say, c.cta, c.act, c.pick); return; }
+    var p = PILLARS[pil++ % PILLARS.length]; tell(p.say, p.cta, function () { if (p.go) location.hash = "#" + p.go; else document.getElementById(p.act).click(); });
+  });
   go.addEventListener("click", function () { var f = act; close(); if (f) f(); }); hide.addEventListener("click", close); document.addEventListener("keydown", function (e) { if (e.key === "Escape" && tipOpen) close(); });
   window.addEventListener("vamp:moment", function (e) { var t = e.detail.type; if (t === "light" || t === "mode") flash[0] = 1.4; if (t === "vamp") flash[1] = 1.4; if (t === "vote") pop = Math.max(pop, .8); if (t === "sent") { pop = 6; flash[0] = 1.5; } });
   window.addEventListener("resize", function () { if (!to) { x = Math.min(x, innerWidth - 40); y = Math.min(y, innerHeight - 40); } });
   function set(v) { if (v === on) return; on = v; store("vamp-orb", v ? "1" : "0"); box.hidden = !v; if (v) { last = performance.now(); requestAnimationFrame(frame); } else close(); }
   box.hidden = !on; if (on) { if (CALM) { x = innerWidth - 60 * Z(); y = innerHeight * .4; rest = 1e9; } requestAnimationFrame(function (n) { last = n; wander(); frame(n); }); }
-  window.VAMPORB = { name: NAME, on: function (v) { if (v !== undefined) set(v); return on; }, guide: guide, tip: tip, at: function () { return [x, y, target, tipOpen]; }, face: function (w) { face = { m: FACE[w], x: -.45 }; }, go: function (a, b) { fly(a, b, true); rest = 30; } };
+  window.VAMPORB = { pass: pass, cameo: function (v) { if (!on || v === force) return; force = v; if (v) { out = false; to = null; leaving = false; x = innerWidth * (innerWidth < 700 ? .3 : .34); y = innerHeight * .42; } else { out = true; to = null; } box.classList.toggle("away", !v); }, say: tell, name: NAME, on: function (v) { if (v !== undefined) set(v); return on; }, guide: guide, tip: tip, at: function () { return [x, y, target, tipOpen]; }, face: function (w) { face = { m: FACE[w], x: -.45 }; }, go: function (a, b) { fly(a, b, true); rest = 30; } };
 })();

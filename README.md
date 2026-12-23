@@ -34,7 +34,7 @@ THE VAMP NETWORK, served by GitHub Pages at https://vampmusic.net
 - Broke something? Open History and restore the last working version.
 
 ## The crew
-- `crew-lines.js` is every line, conversation and running story. Edit words there and nowhere else. The rules are at the top of the file.
+- `crew-lines.js` is every line, conversation and running story. `leads-lines.js` is the two shift leads (HALO days, Vampy nights), the side quests and what TEMPO says. Edit words there and nowhere else. The rules are at the top of each file.
 - `crew.js` runs the scene. The shift schedule is `ROTA` near the top (Miami time, hours past 24 mean the next morning). `CHANCE` and `BIG` set what they react to.
 - `orb.js` is TEMPO, the ball of light. What it says and points at is in `PILLARS` and `TIPS` at the top.
 - Pages tell the crew something happened with `window.dispatchEvent(new CustomEvent("vamp:moment", { detail: { type: "sent" } }))`.

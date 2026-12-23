@@ -4,7 +4,7 @@
 (function () {
   "use strict";
   var N = window.VAMPN, P = window.VAMPSHOP, K = window.VAMPCREW, C = window.VAMPNET || {}; if (!N || !P) return;
-  var h = N.h, add = N.add, lk = N.lk, D = N.D, ON = !!C.social, SEED = window.VAMPSEED || {}, CALM = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches, V = "?v=20261230";
+  var h = N.h, add = N.add, lk = N.lk, D = N.D, ON = !!C.social, SEED = window.VAMPSEED || {}, CALM = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches, V = "?v=20261231";
   function $(i) { return document.getElementById(i); }
   function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
   function by(l, id) { return l.filter(function (x) { return x.id === id; })[0]; }
@@ -46,7 +46,7 @@
   function badge(id) { var b = by(P.BADGES, id); if (!b || S.badges[id]) return; S.badges[id] = Date.now(); if (S.show.length < 3) S.show.push(id); save(); toast(b.icon, b.hidden ? "Hidden badge: " + b.name : "Badge: " + b.name, b.how); }
   function qk(q) { return q.id + "@" + (q.per === "day" ? today() : week()); }
   function qn(q) { var x = S.q[qk(q)]; return x ? x.n : 0; }
-  function count(ev, what) { // what = the song or person, so one thing only counts once
+  function count(ev, what) { side(ev, what); // what = the song or person, so one thing only counts once
     if (!ON || !S.me) return; P.QUESTS.forEach(function (q) { if (q.ev !== ev) return; var k = qk(q), x = S.q[k] || (S.q[k] = { n: 0, of: [], done: 0 }); if (x.done || what && x.of.indexOf(what) > -1) return; if (what) x.of.push(what); x.n++; if (x.n < q.goal) return; x.done = Date.now(); gems(q.gems, q.title); xp(q.xp); if (q.drop) coffin(q.drop, q.title);
       if (q.per === "day") { count("days", today()); if (P.QUESTS.filter(function (z) { return z.per === "day"; }).every(function (z) { return (S.q[qk(z)] || {}).done; })) badge("regular"); } });
     var keep = {}; Object.keys(S.q).forEach(function (k) { var d = k.split("@")[1]; if (d === today() || d === week()) keep[k] = S.q[k]; }); S.q = keep; save(); var b = document.querySelector("[data-quests]"); if (b) b.replaceWith(quests());
@@ -60,9 +60,51 @@
       box.appendChild(h("h3", { text: g[1] })); box.appendChild(ul); });
     return box;
   }
+  // =====================================================================
+  //  SIDE QUESTS: somebody asks for a favor, you do it, then you go find whoever's paying
+  // =====================================================================
+  var SQ = K.SIDE || [], MAXS = 3; S.side = S.side || { on: {}, done: {}, last: 0 }; S.tempo = S.tempo || {};
+  function sideName(to) { return to === "lead" ? (window.VAMPY && VAMPY.leadName ? VAMPY.leadName() : "the shift lead") : to === "tempo" ? "TEMPO" : K.CAST[to].name; }
+  function ready(q) { var x = S.side.on[q.id]; return !!x && x.n >= q.goal; }
+  function side(ev, what) { if (!ON || !S.me) return; SQ.forEach(function (q) { var x = S.side.on[q.id]; if (!x || q.ev !== ev || x.n >= q.goal || q.of && q.of.indexOf(what) < 0 || what && x.of.indexOf(what) > -1) return; if (what) x.of.push(what); x.n++; save(); if (x.n >= q.goal && q.ev !== "tempo") { toast("ex", "Go find " + sideName(q.to), q.title + " is done. They've got your money."); setTimeout(near, 1200); } redraw(); }); }
+  function redraw() { var b = document.querySelector("[data-side]"); if (b) b.replaceWith(sideBox()); marks(); }
+  function open_() { return Object.keys(S.side.on).length; }
+  function takeSide(id) { if (needName()) return; var q = by(SQ, id); if (!q || S.side.on[id] || open_() >= MAXS) return; S.side.on[id] = { n: 0, of: [], t: Date.now() }; save(); toast("ex", "Side quest: " + q.title, "It's in your missions tab"); redraw(); var h0 = location.hash.slice(1); if (q.ev === "visit") side("visit", h0); }
+  function isDay() { var hr = VAMPT.hour(); return hr >= 8 && hr < 20; }
+  function free_(q) { return !S.side.on[q.id] && Date.now() - (S.side.done[q.id] || 0) > 5 * 864e5 && !(q.day && !isDay()) && !(q.night && isDay()); }
+  function offerTree(q) { return { id: "side-" + q.id, who: q.from, when: "side", nodes: { start: { say: q.offer, mood: "ex", pick: [["I'm in", "yes", "side:" + q.id], ["What's it pay?", "pay"], ["Not today", "no"]] }, pay: { say: q.pay, mood: "gem", pick: [["Okay, I'm in", "yes", "side:" + q.id], ["Pass", "no"]] }, yes: { say: q.yes, mood: "spark" }, no: { say: q.no, mood: "dots" } } }; }
+  function offer(who) { if (!ON || !S.me || open_() >= MAXS || Date.now() - S.side.last < 180000) return null; var l = SQ.filter(function (q) { return who.indexOf(q.from) > -1 && free_(q); }); if (!l.length) return null; S.side.last = Date.now(); save(); return offerTree(pick(l)); }
+  function paid(q) { delete S.side.on[q.id]; S.side.done[q.id] = Date.now(); S.side.count = (S.side.count || 0) + 1; gems(q.gems, q.title); xp(q.xp); if (S.side.count === 1) badge("freelancer"); if (S.side.count === 5) { badge("fixer"); coffin("blood", "for five side quests"); } save(); redraw(); }
+  function claimFor(who) { var q = SQ.filter(function (x) { return x.to === who && ready(x); })[0]; return q ? { say: q.claim, done: function () { if (ready(q)) paid(q); } } : null; }
+  function near() { // are you on the page where somebody's waiting to pay you?
+    var h0 = location.hash.slice(1).split("-")[0] || "news"; var q = SQ.filter(function (x) { return ready(x) && x.page === h0 && K.CAST[x.to]; })[0]; if (!q || !K.wait) return; if (!K.wait(q.to)) setTimeout(function () { if ((location.hash.slice(1).split("-")[0] || "news") === h0) near(); }, 2500);
+  }
+  window.addEventListener("hashchange", function () { var h0 = location.hash.slice(1); side("visit", h0.split("-")[0]); if (/^explore-/.test(h0)) side("open", h0); setTimeout(near, 900); });
+  window.addEventListener("vamp:moment", function (e) { var d = e.detail; if (d.type === "play" && d.song) side(d.song.type === "beat" ? "beat" : "song", d.song.title); });
+  var lastMode = document.documentElement.dataset.mode; window.addEventListener("vampcolor", function () { var m = document.documentElement.dataset.mode; if (m !== lastMode) { lastMode = m; side("lights"); } });
+  function leadTap() { // tapping whoever's asleep up top: money first, then maybe a favor, then the tour
+    if (!ON || !S.me || !window.VAMPY.speak) return false; var p = claimFor("lead"); if (p) return VAMPY.speak(p.say, p.done);
+    if (Math.random() < .35 && localStorage.getItem("vampy-toured")) { var t = offer(["lead"]); if (t) { leadAsk(by(SQ, t.id.slice(5))); return true; } } return false;
+  }
+  function leadAsk(q) { var n = window.VAMPY.leadName(); N.shell(n + " needs a favor", [h("div", { class: "row2" }, VAMPY.emote("talk"), h("p", { text: q.offer })), h("p", { class: "dim", text: q.how + " Pays " + q.gems + " gems. " + q.pay }), h("div", { class: "rowbtns" }, btn("btn", "I'M IN", function () { N.closeDlg(); takeSide(q.id); setTimeout(function () { VAMPY.speak(q.yes); }, 500); }), btn("btn ghost", "NOT TODAY", function () { N.closeDlg(); setTimeout(function () { VAMPY.speak(q.no); }, 400); }))]); }
+  // catching TEMPO: six good ones a day, then it's just company
+  function tempo() {
+    if (!ON || !S.me) return null; var T = K.TEMPO, d = S.tempo.day === today() ? S.tempo : (S.tempo = { day: today(), n: 0, cof: 0 }), r = Math.random(), p = claimFor("tempo"); if (p) { p.done(); return { say: p.say }; } side("tempo");
+    p = claimFor("tempo"); if (p) { p.done(); return { say: p.say }; }
+    if (d.n >= 6) { save(); return { say: pick(T.nothing.concat(T.facts)) }; } d.n++; save(); if (d.n === 1) badge("sky");
+    if (r < .3 && open_() < MAXS) { var l = SQ.filter(function (q) { return q.from === "tempo" && free_(q); }); if (l.length) { var q = pick(l), yes = function () { takeSide(q.id); return { say: q.yes }; }, no = function () { return { say: q.no }; }; return { say: q.offer, pick: [["I'm in", yes], ["What's it pay?", function () { return { say: q.pay, pick: [["Okay, I'm in", yes], ["Pass", no]] }; }], ["Not today", no]] }; } }
+    if (r > .9 && !d.cof) { d.cof = 1; coffin("pine", "TEMPO dropped it"); return { say: pick(T.coffin), cta: "open it", act: function () { location.hash = "#shop"; } }; }
+    if (r > .8) { xp(5); return { say: pick(T.facts) }; } gems(3 + Math.floor(Math.random() * 6), "From TEMPO"); return { say: pick(T.gems) };
+  }
+  function sideBox() {
+    var box = h("section", { class: "mq sideq", "data-side": "1" }, h("div", { class: "mq-h" }, h("div", null, h("h2", { text: "Side quests" }), h("p", { class: "dim", text: "Favors for people around here. Finish one and go find whoever's paying." })))); var ids = Object.keys(S.side.on);
+    if (!ids.length) { box.appendChild(h("div", { class: "row2" }, K.pic({ who: "dino", anim: "look", fx: "q", size: 84 }), h("p", { text: "Nobody needs anything right now. Talk to whoever walks by, wake up the shift lead, or catch TEMPO when it flies through." }))); return box; }
+    var ul = h("ul", { class: "mq-l" }); ids.map(function (i) { return by(SQ, i); }).filter(Boolean).forEach(function (q) { var x = S.side.on[q.id], done = ready(q), bar = h("span", { class: "pips", "aria-hidden": "true" }), big = q.goal > 8; for (var i = 0; i < (big ? 10 : q.goal); i++) bar.appendChild(h("i", { class: i < (big ? Math.floor(x.n / q.goal * 10) : x.n) ? "on" : "" }));
+      ul.appendChild(h("li", { class: done ? "pay" : "" }, K.CAST[done ? q.to : q.from] ? K.pic({ who: done ? q.to : q.from, anim: done ? "wave" : "idle", fx: done ? "gem" : null, size: 60 }) : h("span", { class: "sq-l", "aria-hidden": "true" }, (done ? q.to : q.from) === "tempo" ? icon("spark", 48) : icon(isDay() ? "spark" : "moon", 48)), h("div", { class: "tx" }, h("b", { text: done ? "Go find " + sideName(q.to) : q.title }), h("span", { text: done ? "Talk to them to get paid. Hint: " + q.hint.charAt(0).toLowerCase() + q.hint.slice(1) : q.how }), bar, h("small", { text: done ? q.title + ", done" : x.n + " of " + q.goal + " · for " + sideName(q.from) })), h("div", { class: "mq-r" }, h("span", { class: "pay" }, img("gem", 20), String(q.gems))), done ? null : btn("lnk", "drop it", function () { delete S.side.on[q.id]; save(); redraw(); }, "Drop " + q.title))); }); box.appendChild(ul); return box;
+  }
   // things the rest of the site tells us about
-  window.addEventListener("vamp:vote", function (e) { if (!ON || !S.me) return; var id = e.detail.id; count("vote", id); S.voted[id] = (S.voted[id] || 0) + 1; if (S.voted[id] === 100) badge("bloodthirsty"); if (Object.keys(S.voted).length === 10) badge("critic"); save(); });
-  window.addEventListener("vamp:caught", function (e) { if (!ON) return; if (S.caught.indexOf(e.detail) < 0) S.caught.push(e.detail); if (S.caught.length === 3) badge("found-you"); save(); });
+  window.addEventListener("vamp:vote", function (e) { if (!ON || !S.me) return; var id = e.detail.id; count("vote", id); side(e.detail.up ? "light" : "vamp"); S.voted[id] = (S.voted[id] || 0) + 1; if (S.voted[id] === 100) badge("bloodthirsty"); if (Object.keys(S.voted).length === 10) badge("critic"); save(); });
+  window.addEventListener("vamp:caught", function (e) { if (!ON) return; if (S.caught.indexOf(e.detail) < 0) S.caught.push(e.detail); side("hider"); if (S.caught.length === 3) badge("found-you"); save(); });
 
   // =====================================================================
   //  WHO YOU ARE NEXT TO PEOPLE'S NAMES
@@ -83,7 +125,7 @@
   function maker(a) { return /artist|producer|both/.test(a.role || ""); }
   function welcome() {
     if (!ON || document.querySelector("dialog[open]")) return; var a = {}, W = K.WELCOME, i = -1, d = h("dialog", { class: "desk", "aria-label": "Front desk" }), stage = h("div", { class: "desk-set" }), who = K.pic({ who: "girl", anim: "talk", full: true, size: 240 }), box = h("div", { class: "desk-box" }), dots = h("div", { class: "desk-dots", "aria-hidden": "true" }), typing = 0;
-    stage.appendChild(h("div", { class: "desk-sign", "aria-hidden": "true" }, img("star", 86), h("b", { text: "FRONT DESK" }))); stage.appendChild(who); stage.appendChild(h("div", { class: "desk-top", "aria-hidden": "true" })); d.appendChild(stage); d.appendChild(box);
+    stage.appendChild(h("div", { class: "desk-sign", "aria-hidden": "true" }, img("icon", 86), h("b", { text: "FRONT DESK" }))); stage.appendChild(who); stage.appendChild(h("div", { class: "desk-top", "aria-hidden": "true" })); d.appendChild(stage); d.appendChild(box);
     function steps() { return W.filter(function (q) { return q.when !== "maker" || maker(a); }); }
     function edit(s) { return (K.EDITS && K.EDITS[s] || s).replace(/\{name\}/g, a.name || "You"); }
     function say(text, mood, then) { clearInterval(typing); var fresh = K.pic({ who: "girl", anim: "talk", full: true, size: 240, fx: mood }); who.replaceWith(fresh); who = fresh; var p = box.querySelector(".desk-say p"), n = 0; box.querySelector(".sr.lv").textContent = text; if (CALM) { p.textContent = text; then(); return; } p.textContent = ""; typing = setInterval(function () { p.textContent = text.slice(0, ++n); if (n >= text.length) { clearInterval(typing); var q = K.pic({ who: "girl", anim: "idle", full: true, size: 240, fx: mood }); who.replaceWith(q); who = q; then(); } }, 20); }
@@ -394,13 +436,13 @@
   // =====================================================================
   function navRow(href, ic, text, n, cur) { return h("li", null, h("a", { href: lk(href), "aria-current": cur ? "page" : null, on: { click: N.closeMenu } }, ic, text, n ? h("i", { class: "dot", "data-n": n, hidden: true }) : null)); }
   window.VAMPS = {
-    on: ON, pending: ON && !S.me && !S.day.skipped, mark: mark, works: works, under: under, profile: profile, crowning: crowning, quests: function () { return ON ? quests() : null; },
+    on: ON, pending: ON && !S.me && !S.day.skipped, mark: mark, works: works, under: under, profile: profile, crowning: crowning, quests: function () { return ON ? [sideBox(), quests()] : null; }, offer: offer, claimFor: claimFor, leadTap: leadTap, tempo: tempo, near: near, side: side, take: takeSide,
     side: function (route) { if (!ON) return null; var f = route.folder || "", ul = h("ul", { class: "mains" }, navRow("explore", svg("grid"), "explore", null, /^explore/.test(f)), navRow("groups", svg("three", 22), "groups", null, /^groups/.test(f)), h("li", null, (function () { var b = h("button", { type: "button" }, svg("chat"), "messages", h("i", { class: "dot", "data-n": "dm", hidden: true })); b.addEventListener("click", function () { N.closeMenu(); show(true); list(); }); return b; })()), navRow("shop", img("gem", 22), "shop", "drops", f === "shop"), navRow("me", S.me ? face("me", "s") : svg("me"), S.me ? S.me.name : "your page", null, f === "me")); setTimeout(marks, 0); return ul; },
     view: function (raw) { stopWatch(); if (!ON) return null; if (raw === "shop") return { path: ["shop"], out: viewShop() }; if (raw === "me") return { path: ["you"], out: viewMe() }; if (/^explore/.test(raw)) return { path: ["explore"], out: viewExplore(raw.slice(8)), keep: true }; if (/^groups/.test(raw)) return { path: ["groups"], out: viewGroups(raw.slice(7)) }; if (/^dm-/.test(raw)) { setTimeout(function () { openThread(raw.slice(3)); }, 0); return { path: ["feed"], out: viewExplore("") }; } if (raw === "dialogue" && window.VAMPD) return { path: ["dialogue"], out: VAMPD.view(N) }; return null; },
     search: function (q) { return ON ? viewSearch(q) : null; }, onlyWork: false,
     facts: function () { var f = {}; if (!ON) return f; if (!S.me) f.new = 1; else { if (/artist|both/.test(S.me.role)) f.artist = 1; if (/producer|both/.test(S.me.role)) f.producer = 1; if (S.me.role === "fan") f.fan = 1; f[S.me.work ? "work" : "nowork"] = 1; if (Date.now() - S.me.since < 864e5) f.new = 1; if (S.gems >= 250) f.rich = 1; if (S.gems < 50) f.broke = 1; } return f; },
-    told: function (tree, node, ans) { count("crew", tree); if (tree === "eat" && ans === "I'll go eat") badge("good-kid"); if (tree === "judge-me" && ans === "Congratulations") badge("polite"); },
-    act: function (d) { if (d === "work:on") { if (!needName()) work(true); } else if (d === "beats") { window.VAMPS.onlyWork = true; location.hash = "#producers"; N.render(true); } else if (d === "dm") { show(true); list(); } else if (d === "gems:5") { if (S.day.free !== today() && S.me) { S.day.free = today(); gems(5, "From the crew"); } else toast("sweat", "Already got yours today", ""); } else if (/^role:/.test(d) && S.me) { S.me.role = S.me.role === "fan" ? d.slice(5) : S.me.role; save(); } else if (d === "break") { document.querySelectorAll("audio").forEach(function (a) { a.pause(); }); toast("moon", "Go on then", "Your spot's saved"); } },
+    told: function (tree, node, ans) { count("crew", tree.indexOf("side-") ? tree : "side"); if (tree === "eat" && ans === "I'll go eat") badge("good-kid"); if (tree === "judge-me" && ans === "Congratulations") badge("polite"); },
+    act: function (d) { if (d === "work:on") { if (!needName()) work(true); } else if (d === "beats") { window.VAMPS.onlyWork = true; location.hash = "#producers"; N.render(true); } else if (/^side:/.test(d)) takeSide(d.slice(5)); else if (d === "dm") { show(true); list(); } else if (d === "gems:5") { if (S.day.free !== today() && S.me) { S.day.free = today(); gems(5, "From the crew"); } else toast("sweat", "Already got yours today", ""); } else if (/^role:/.test(d) && S.me) { S.me.role = S.me.role === "fan" ? d.slice(5) : S.me.role; save(); } else if (d === "break") { document.querySelectorAll("audio").forEach(function (a) { a.pause(); }); toast("moon", "Go on then", "Your spot's saved"); } },
     front: function (items) { return items; }, welcome: welcome, test: { S: S, save: save, coffin: coffin, open: openCoffin, tooLong: tooLong, hello: hello, bubble: bubble, got: got, thread: openThread, gems: gems, xp: xp }
   };
   function start() { if (!ON) return; if (S.on.skins && K.skin) for (var w in S.on.skins) K.skin(w, S.on.skins[w]); marks(); if (S.me) setTimeout(hello, 26000); else if (!S.day.skipped) (function go() { if (window.VAMPY && VAMPY.loading()) setTimeout(go, 150); else { welcome(); window.VAMPS.pending = false; } })(); }

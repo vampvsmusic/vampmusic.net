@@ -32,9 +32,8 @@ window.VAMPCREW = {
     king:   { name: "KING VAMP", role: "CEO",  speed: 34, team: "night", actA: "raises the scepter",   actB: "holds up the boombox",  voice: "Runs the night shift. Crowned himself. Rules on everything, works on nothing, would never admit he needs them." },
     fang:   { name: "FANGS", role: "songwriter",      speed: 26, team: "night", actA: "writes",               actB: "throws out a page",     voice: "Writes. Dry. Counts bars. Compliments come out as complaints. Scared the verse is good." },
     dreads: { name: "DREADS", role: "senior producer",     speed: 28, team: "night", actA: "plays the pads",       actB: "drinks coffee",         voice: "Makes the beats. Hasn't slept. Has a number for everything. Won't send you the file." },
-    spirit: { name: "SPIRIT", role: "shift lead",     speed: 52, team: "night", actA: "strums",               actB: "drifts off",            voice: "Been around a long time. Loses track of which decade. Likes the hours nobody else wants." }
+    spirit: { name: "SPIRIT", role: "producer",     speed: 52, team: "night", actA: "strums",               actB: "drifts off",            voice: "Been around a long time. Loses track of which decade. Likes the hours nobody else wants." }
   },
-  VAMPY: { name: "VAMPY", role: "shift lead" },
   LINES: [
     // --- the shop, winners, and being on here too long ---
     ["girl", "shop", "Look with your eyes. Then look with your gems."],
@@ -247,7 +246,7 @@ window.VAMPCREW = {
       tag: { say: "Now everybody can see it. I can see it from here.", mood: "spark" },
       look: { say: "Same. I've been looking around for two years." } } },
     { id: "front-desk", who: "girl", when: "idle+new", again: 48, nodes: {
-      start: { say: "You've got the look of somebody who hasn't been shown around. Did Vampy fall asleep again?", mood: "q", pick: [["What do I do here?", "do"], ["I'm good", "good"], ["He's snoring", "snore"]] },
+      start: { say: "You've got the look of somebody who hasn't been shown around. Did the shift lead fall asleep again?", mood: "q", pick: [["What do I do here?", "do"], ["I'm good", "good"], ["He's snoring", "snore"]] },
       do: { say: "Three things. Listen, vote, talk to people. If you make music, there's money too.", mood: "spark", pick: [["Where's the money?", "money"], ["Where are the people?", "people"], ["Got it", "good"]] },
       money: { say: "Missions. It's free to enter. Read the rules, I'm not reading them to you.", pick: [["Take me there", "", "#missions"], ["Later", ""]] },
       people: { say: "Groups. There's always somebody in there arguing about snares.", pick: [["Take me there", "", "#groups"], ["Later", ""]] },
@@ -309,7 +308,7 @@ window.VAMPCREW = {
       sleep: { say: "I tried that once. I missed eleven years.", mood: "gloom" },
       year: { say: "The one with the good synths.", mood: "q", pick: [["That's every year", "every"], ["Close enough", "close"]] },
       every: { say: "Oh. You get it. Not many of you get it.", mood: "heart" },
-      close: { say: "I'm leading a shift tonight. Don't tell the others I don't know which one.", mood: "sweat" } } },
+      close: { say: "I'm supposed to be producing something tonight. Don't tell the others I don't know what.", mood: "sweat" } } },
     { id: "spend", who: "girl", when: "shop+rich", again: 6, nodes: {
       start: { say: "You've been saving. I can hear it. What are you after?", mood: "gem", pick: [["Something loud", "loud"], ["Something for my page", "page"], ["Just counting it", "count"]] },
       loud: { say: "Get a crew skin. King in all black scared me and I work with him.", mood: "spark" },
