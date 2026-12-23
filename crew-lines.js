@@ -339,8 +339,7 @@ window.VAMPCREW = {
     { id: "name", type: "text", say: "Front desk. I need a name for the list. Stage name's fine, everybody lies to me anyway.", mood: "q", hint: "your name", max: 24 },
     { id: "role", type: "one", say: "{name}. Okay. And what do you do, {name}?", mood: "note", pick: [["artist", "I make songs"], ["producer", "I make beats"], ["both", "Both"], ["fan", "I just listen"]] },
     { id: "want", type: "many", say: "What are you here for? Pick as many as you want, I'm not paid per question.", mood: "spark", pick: [["beats", "Beats for my songs"], ["collab", "People to work with"], ["win", "Win some money"], ["studio", "Studio time"], ["listen", "New music"], ["friends", "Somebody to talk to"]] },
-    { id: "work", type: "one", when: "maker", say: "You taking work right now? It puts a tag next to your name so people can find you.", mood: "fire", pick: [["yes", "Yeah, put it on"], ["no", "Not right now"]] },
-    { id: "city", type: "text", say: "Last one. Where are you coming from? Leave it empty if that's your business.", mood: "heart", hint: "city", max: 40, optional: true }
+    { id: "city", type: "text", say: "Last thing. Where are you coming from? Leave it empty if that's your business.", mood: "heart", hint: "city", max: 40, optional: true }
   ],
   WELCOMED: "You're on the list. Here's something to get you started. Don't spend it on Fangs.",
 

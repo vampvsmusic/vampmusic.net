@@ -280,7 +280,7 @@ h2.sec{font-size:.75rem;letter-spacing:.14em;color:var(--ash);margin:2rem 0 .5re
 
 /* ---------- waveform voting ---------- */
 .wv{width:100%}
-.wv-pad{height:13rem;position:relative;cursor:crosshair;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.wv-pad{height:13rem;position:relative;cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .wv-pad canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .wv-tug{--p:50%;display:block;height:4px;margin-top:.5rem;background:linear-gradient(90deg,var(--light) var(--p),var(--vamp) var(--p))}
 .wv-bar{display:flex;align-items:center;gap:.6rem;min-height:44px;font-size:.75rem;font-variant-numeric:tabular-nums}
@@ -330,11 +330,12 @@ body{transition:background .5s}
 .seg button:hover{color:var(--hi)}.seg button[aria-pressed=true]{background:var(--blood);color:var(--on)}
 
 /* ---------- vote buttons on both sides of a song ---------- */
-.wv-row{display:grid;grid-template-columns:52px minmax(0,1fr) 52px;gap:6px}
-.wv-side{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5rem;padding:0;background:color-mix(in srgb,var(--c) 7%,transparent);border:1px solid color-mix(in srgb,var(--c) 45%,transparent);color:var(--tc);font:700 .75rem/1 "JB",monospace;cursor:pointer;touch-action:manipulation;transition:background .15s,transform .08s}
-.wv-side.l{--c:var(--light);--tc:var(--ember)}.wv-side.v{--c:var(--vamp);--tc:var(--red-text)}
-.wv-side img{width:26px;height:26px;image-rendering:pixelated}.wv-side:hover{background:color-mix(in srgb,var(--c) 24%,transparent)}.wv-side:active{transform:scale(.96);background:color-mix(in srgb,var(--c) 45%,transparent)}
-@media (max-width:48rem){.wv-pad{height:11rem}.wv-row{grid-template-columns:44px minmax(0,1fr) 44px;gap:4px}.colors{top:auto;bottom:1rem}.acts{display:grid;grid-template-columns:auto 1fr 1fr 1fr}.acts .btn{padding:0 .5rem}.sv-t{flex-wrap:wrap}}
+.wv-go{--c:var(--light);--tc:var(--ember);display:flex;align-items:center;gap:.6rem;width:100%;min-height:46px;padding:0 .85rem;background:color-mix(in srgb,var(--c) 9%,transparent);border:1px solid color-mix(in srgb,var(--c) 50%,transparent);color:var(--tc);font:700 .8125rem/1 "JB",monospace;letter-spacing:.06em;cursor:pointer;touch-action:manipulation;transition:background .15s,transform .08s,box-shadow .15s}
+.wv-go.v{--c:var(--vamp);--tc:var(--red-text)}.wv-go.l{border-bottom-width:3px}.wv-go.v{border-top-width:3px}.wv-go img{width:26px;height:26px;flex:none;transition:transform .2s cubic-bezier(.2,.9,.3,1.3)}.wv-go span{color:var(--ash);font-weight:400;letter-spacing:0}.wv-go em{margin-left:auto;font-style:normal;font-variant-numeric:tabular-nums}
+.wv-go:hover{background:color-mix(in srgb,var(--c) 24%,transparent)}.wv-go.l:hover img{transform:translateY(3px) rotate(18deg)}.wv-go.v:hover img{transform:translateY(-3px) rotate(-10deg)}.wv-go:active{transform:scale(.985)}
+.wv-go.on{background:color-mix(in srgb,var(--c) 34%,transparent);color:var(--hi);box-shadow:inset 0 0 0 1px var(--c)}.wv-go.on span{color:var(--hi)}.wv-go.off{opacity:.62}.wv-go.no{animation:wvno .28s}@keyframes wvno{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.wv-go+.wv-pad,.wv-pad+.wv-go{margin-top:4px}
+@media (max-width:48rem){.wv-pad{height:11rem}.colors{top:auto;bottom:1rem}.acts{display:grid;grid-template-columns:auto 1fr 1fr 1fr}.acts .btn{padding:0 .5rem}.sv-t{flex-wrap:wrap}}
 @media (max-width:30rem){.colorb .sw{display:none}}
 [data-mode=light] .sv .cv-title{text-shadow:none}
 [data-mode=light] .ls .perm{opacity:1}

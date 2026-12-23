@@ -147,14 +147,18 @@
     }));
   }
   function setRow(name, note, control) { return h("div", null, h("div", { class: "tx" }, h("b", { text: name }), h("small", { text: note })), control); }
+  function tog(label, on, fn) { var b = h("button", { class: "tog", type: "button", role: "switch", "aria-checked": on ? "true" : "false", "aria-label": label }, h("i"), h("span", { text: on ? "on" : "off" })); b.addEventListener("click", function () { on = !on; b.setAttribute("aria-checked", on ? "true" : "false"); b.lastChild.textContent = on ? "on" : "off"; fn(on); }); return b; }
   function openSettings() {
     var K = window.VAMPCREW, O = window.VAMPORB;
     shell("settings", [h("div", { class: "set" },
+      window.VAMPS && VAMPS.on && VAMPS.S.me ? setRow("Taking work", "Puts a tag next to your name so people can find you for features, hooks, mixing, whatever you do.", tog("Taking work", VAMPS.work(), function (v) { VAMPS.work(v); })) : null,
+      window.VAMPS && VAMPS.on && VAMPS.S.me ? setRow("Your page", "Your name, your city, what you do, and how you look.", h("a", { class: "btn ghost", href: lk("me"), on: { click: closeDlg }, text: "OPEN IT" })) : null,
       setRow("Mode", "Auto follows the shift: light while Chief Rex is on, vamp when King Vamp takes over.", seg("Mode", [["light", "light"], ["vamp", "vamp"], ["auto", "auto"]], VAMPT.mode(), function (m) { VAMPT.mode(m); })),
-      K ? setRow("The crew", "Chill means fewer visits and no conversations.", seg("The crew", [["on", "on"], ["chill", "chill"], ["off", "off"]], K.mode(), function (m) { K.mode(m); })) : null,
-      O ? setRow(O.name, "The ball of light that floats around and shows you things.", seg(O.name, [["on", "on"], ["off", "off"]], O.on() ? "on" : "off", function (m) { O.on(m === "on"); })) : null,
+      K ? setRow("Staff", "Chill means fewer visits, no conversations and nobody gets abducted. Off means nobody.", seg("The crew", [["on", "on"], ["chill", "chill"], ["off", "off"]], K.mode(), function (m) { K.mode(m); })) : null,
+      O ? setRow(O.name, "The planet in the corner. Tap it to let it out, tap again to put it back.", seg(O.name, [["on", "on"], ["off", "off"]], O.on() ? "on" : "off", function (m) { O.on(m === "on"); })) : null,
+      window.VAMPSKY ? setRow("Shooting stars", "Catch one and there's something in it. Turn them off and the day's prize waits in the shop.", tog("Shooting stars", VAMPSKY.on(), function (v) { VAMPSKY.on(v); })) : null,
       setRow("Colors", "Pick a set or make your own.", h("button", { class: "btn ghost", type: "button", on: { click: function () { closeDlg(); showPal(true); } }, text: "OPEN COLORS" })),
-      window.VAMPY ? setRow("Tour", "Vampy flies you around again.", h("button", { class: "btn ghost", type: "button", on: { click: function () { closeDlg(); var b = document.querySelector(".vampy"); if (b) b.click(); } }, text: "START TOUR" })) : null)]);
+      window.VAMPY ? setRow("Tour", "Five stops. You can ask for the long one at the end.", h("button", { class: "btn ghost", type: "button", on: { click: function () { closeDlg(); var b = document.querySelector(".vampy"); if (b) b.click(); } }, text: "START TOUR" })) : null)]);
   }
   function closeMenu() { if (!window.matchMedia("(max-width:48rem)").matches) return; $("side").classList.remove("open"); $("menu").setAttribute("aria-expanded", "false"); }
 
@@ -182,7 +186,7 @@
   // ---------- feed: picture-first cards, tabs, list or grid ----------
   var feedTab = "all", feedGrid = false;
   function hue(str) { var x = 0; for (var i = 0; i < str.length; i++) x = (x * 31 + str.charCodeAt(i)) | 0; return Math.abs(x); }
-  function songMeta(u) { return [u.type_slug === "beat" ? "BEAT" : "SONG", u.extra && u.extra.bpm ? u.extra.bpm + " BPM" : null, u.extra && u.extra.key ? u.extra.key : null].filter(Boolean).join(" · "); }
+  function songMeta(u) { return [u.type_slug === "beat" ? "BEAT" : "SONG", u.extra && u.extra.bpm ? u.extra.bpm + " BPM" : null, u.extra && u.extra.key ? u.extra.key : null, u.extra && u.extra.genre ? u.extra.genre : null].filter(Boolean).join(" · "); }
   function cover(u, wave) { // generated cover art for a song or beat, in VAMP colours
     var n = hue(u.id + u.title), ang = n % 360, tones = ["var(--vamp)", "var(--light)", "color-mix(in srgb,var(--vamp) 60%,var(--light))", "color-mix(in srgb,var(--vamp) 55%,#000)"];
     var c1 = tones[n % 4], c2 = tones[(n >> 3) % 4];
@@ -391,7 +395,7 @@
     au.addEventListener("loadedmetadata", go, { once: true }); if (curId !== u.id || au.paused) b.click();
   }
   function setBtn(b, txt, label, busy) { if (!b) return; b.textContent = txt; b.setAttribute("aria-label", label); if (busy) b.setAttribute("aria-busy", "true"); else b.removeAttribute("aria-busy"); }
-  au.addEventListener("playing", function () { if (curU && toldId !== curId) { toldId = curId; moment({ type: "play", song: { title: curU.title, name: curU.creator_name, type: curU.type_slug === "beat" ? "beat" : "song", bpm: curU.extra && Number(curU.extra.bpm) || 0, key: curU.extra && curU.extra.key || "" } }); } VAMPW.kick(); if (curBtn && curBtn.dataset.src) VAMPW.learn(curId, curBtn.dataset.src); setBtn(curBtn, "❚❚ STOP", "Pause " + (curBtn && curBtn.dataset.t), false); });
+  au.addEventListener("playing", function () { if (curU && toldId !== curId) { toldId = curId; moment({ type: "play", song: { genre: curU.extra && curU.extra.genre || "", title: curU.title, name: curU.creator_name, type: curU.type_slug === "beat" ? "beat" : "song", bpm: curU.extra && Number(curU.extra.bpm) || 0, key: curU.extra && curU.extra.key || "" } }); } VAMPW.kick(); if (curBtn && curBtn.dataset.src) VAMPW.learn(curId, curBtn.dataset.src); setBtn(curBtn, "❚❚ STOP", "Pause " + (curBtn && curBtn.dataset.t), false); });
   au.addEventListener("waiting", function () { if (!au.paused) setBtn(curBtn, "… LOADING", "Loading", true); });
   au.addEventListener("pause", function () { setBtn(curBtn, "▶ PLAY", "Play " + (curBtn && curBtn.dataset.t), false); });
   au.addEventListener("error", function () { setBtn(curBtn, "▶ RETRY", "Retry " + (curBtn && curBtn.dataset.t), false); });
@@ -797,7 +801,7 @@
     function build() {
       step2.hidden = false; step2.textContent = "";
       var who = state.type.slug === "beat" ? "Producer name" : "Artist name";
-      var extra = (state.type.fields || []).map(function (f) { return field("x-" + f.key, f.label, h("input", { type: f.type === "number" ? "number" : "text", name: f.key, inputmode: f.type === "number" ? "numeric" : null })); });
+      var extra = (state.type.fields || []).map(function (f) { if (f.type === "select") return field("x-" + f.key, f.label, h("select", { name: f.key }, [h("option", { value: "", text: "pick one" })].concat((f.options || []).map(function (o) { return h("option", { value: o, text: o }); })))); return field("x-" + f.key, f.label, h("input", { type: f.type === "number" ? "number" : "text", name: f.key, inputmode: f.type === "number" ? "numeric" : null })); });
       var mSel = h("select", null, h("option", { value: "", text: "Not for a mission" }), openMissions.map(function (m) { return h("option", { value: m.id, selected: mission && mission.id === m.id, text: m.title }); }));
       add(step2, [
         h("div", { class: "fld" }, fnote, h("label", { class: "sr", for: "fi", text: "Choose a file" }), (fileIn.id = "fi", fileIn)),
@@ -884,7 +888,7 @@
   // ---------- what the other files can use ----------
   window.VAMPN = {
     h: h, add: add, lk: lk, D: D, badge: badge, avatarFor: avatarFor, cover: cover, feedCard: feedCard, missionList: missionList, shell: shell, seg: seg, setRow: setRow, closeDlg: closeDlg, closeMenu: closeMenu, render: render, money: money, profileById: profileById, picOf: picOf,
-    items: function () { return feedItems(true); }, openPost: openPost, openUpload: openUpload,
+    items: function () { return feedItems(true); }, openSettings: openSettings, tog: tog, openPost: openPost, openUpload: openUpload,
     now: function (id) { return curId === id && au.src ? { on: !au.paused, t: au.currentTime, d: isFinite(au.duration) ? au.duration : 0 } : { on: false, t: 0, d: 0 }; },
     playing: function () { return curU && !au.paused && !au.ended ? { u: curU, t: au.currentTime, d: au.duration } : null; },
     playAt: function (u, sec) { var n = this.now(u.id), len = n.d || Number(u.duration_seconds) || 0; if (len) startAt(u, sec / len); else { au.addEventListener("loadedmetadata", function () { au.currentTime = Math.min(sec, au.duration - 1); }, { once: true }); var b = document.querySelector('[data-u="' + String(u.id).replace(/[^\w-]/g, "") + '"]'); if (b) b.click(); } }

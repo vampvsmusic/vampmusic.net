@@ -1,11 +1,11 @@
 // =====================================================================
 //  THE TWO SHIFT LEADS, and every SIDE QUEST. Change any words in here.
 //
-//  HALO runs days (8 AM to 8 PM Miami time). He's the star from the logo. Management voice, laminates things, thinks naps are "alignment".
+//  HALO runs days (8 AM to 8 PM Miami time). She's the star from the logo. Management voice, laminates things, thinks naps are "alignment".
 //  VAMPY runs nights. He's the bat from the logo. Slept in his suit. Technically your boss.
 //  They think the other one is the problem.
 //
-//  LOUD    what the one asleep at the top says when a beat wakes him up. Short, not mad.
+//  LOUD    what the one asleep at the top says when a beat wakes them up. Short, not mad.
 //  TALKS   the two of them going back and forth. when: any, day, night, change (8 o'clock), loud (right after a beat woke somebody)
 //  SIDE    side quests. from = who hands it to you, to = who pays you. The person who pays has to be FOUND: page + hint.
 //          ev is what gets counted (list at the bottom). Keep "how" plain, put the jokes in the rest.

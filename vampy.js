@@ -8,21 +8,24 @@
   // say = his line. go = channel he opens. hit = what he flies to and points at (first one on screen). mood = how he acts
   // only = this stop shows up only when that part of the site is on
   // say = Vampy's version (night). day = HALO's version
+  // The short tour is the first six. "more" marks the rest, which only plays if you ask for everything.
   var TOUR = [
-    { say: "Yo. You woke me up. I'm Vampy, shift lead. That means I'm in charge of being awake. Want the quick tour?", day: "Welcome, welcome. I'm HALO, shift lead, days. I have a clipboard and I'm not afraid of it. Shall we?", mood: "wave" },
-    { go: "missions", hit: [".side .next", "#menu"], say: "Missions is where the money's at. Win cash in an Open Verse or a Beat-Off. King Vamp crowns the winner himself.", day: "Missions. Real cash. Open Verse or Beat-Off. The winner gets a crown, which I'm told is not a safety issue." },
-    { go: "missions", hit: [".mq"], only: "social", say: "Don't make music? These are for you. Vote, comment, talk to people. You get paid in gems.", day: "Not a musician? Neither is half of management. Vote, comment, be nice to somebody. It pays in gems." },
-    { go: "missions", hit: [".sideq"], only: "social", say: "Side quests end up here. Somebody asks you for a favor, you do it, then you have to go find them to get paid. That's freelance.", day: "Side quests live here. Somebody asks a favor, you do it, then you go find them to collect. We call that follow-up." },
-    { go: "feed", hit: [".wv-pad"], say: "Tap the wave and the song goes there. Top is LIGHT, bottom is VAMP. Keep tapping and your votes land on whatever part is playing.", day: "This is the wave. Top is LIGHT, bottom is VAMP. I'm not allowed to tell you which one to pick. Look at me, though. Keep tapping and it follows the song." },
-    { go: "explore", hit: [".exg"], only: "social", say: "This is everything anybody posted. Tap one and keep scrolling. It doesn't end. I checked.", day: "Everything anybody posted. It scrolls forever. Please take breaks. I have a poster about it." },
-    { go: "groups", hit: [".gr-s"], only: "social", say: "Groups. Text rooms, voice rooms, and a board for when you need a singer by Friday.", day: "Groups. Think of it as a meeting that could not have been an email. There's a board if you need a singer by Friday." },
-    { go: "shop", hit: [".shoph"], only: "social", say: "The shop. Colors, frames, outfits for the staff. You can't buy the coffins. You earn those.", day: "The shop. Everything's priced in gems. The coffins aren't for sale. You earn those, which is a sentence I practiced." },
-    { hit: [".blip"], only: "social", say: "Your messages live in this circle. Blue dot means somebody wrote you. Write back, it's rude.", day: "Your messages. A blue dot means somebody's waiting on you. I don't want to say it reflects on the team." },
-    { hit: ["#up"], say: "Got something? Upload your song or beat right here. We check every one before it goes up.", day: "Made something? It goes in here. A person listens to every one. A real one. We pay him in sandwiches." },
-    { hit: ["#mode"], say: "Too bright in here? Flip the lights. The button next to it changes the colors.", day: "Star for light, wing for dark. No wrong answers. I'll know, but there's no wrong answers." },
-    { hit: [".team", "#menu"], say: "That's who's working right now. Chief Rex runs days, King Vamp runs nights. I lead nights, some star leads days. We've met. It was fine.", day: "Here's who's on right now. Chief Rex runs days, King Vamp runs nights. I lead days. A bat leads nights. His reviews are short." },
-    { tempo: 1, hit: [".orb"], say: "That's TEMPO. It's a planet. It flies through whenever it wants. If you catch it, it pays. If you ask it why, it leaves.", day: "And that's TEMPO. A small planet. It's not on payroll, it just passes through. Tap it when it does. It gives things away. I've asked it to stop." },
-    { go: "news", say: "That's the whole stu. Tap me if you get lost. I'm going back to sleep.", day: "And that's the whole stu. You did great. I'll be up here, aligning.", mood: "cape" }
+    { say: "Yo. You woke me up. I'm Vampy, shift lead. That means I'm in charge of being awake. Want the quick tour? It's five things.", day: "Welcome, welcome. I'm HALO, shift lead, days. I have a clipboard and I'm not afraid of it. Five quick things. Shall we?", mood: "wave" },
+    { go: "feed", hit: [".wv"], say: "Tap the wave to hear a part. Then hit LIGHT on top or VAMP on the bottom. One vote for every part of the song. That part lights up, and that part only.", day: "This is the wave. Tap a part to hear it, then vote. LIGHT on top, VAMP underneath. One vote per part. I'm not allowed to tell you which. Look at me, though." },
+    { go: "missions", hit: [".sideq", ".mq", ".side .next", "#menu"], say: "Missions is where the money's at. Side quests too. Somebody asks a favor, you do it, then you go find them to get paid. That's freelance.", day: "Missions. Real cash up top. Side quests under it. Somebody asks a favor, you do it, then you go find them to collect. We call that follow-up." },
+    { go: "me", hit: [".mep", ".rowbtns"], only: "social", say: "This is your page. Your rank, your badges, your stuff. People click your name and this is what they get. So, you know. Dress it.", day: "Your page. Rank, badges, everything you've earned. This is what people see when they tap your name. First impressions. I have a slide about it." },
+    { hit: [".setb", "#menu"], sidebar: 1, say: "Settings. If you're taking work, turn it on in here and it puts a tag on your name. You can also turn us off. I won't take it personal. Rex will.", day: "Settings are here. Taking work? Flip that on and it goes next to your name. You can turn the staff off too. We'll just stand in the dark. It's fine." },
+    { go: "news", end: 1, say: "That's the short version. There's a shop, groups, a studio you can decorate and a planet. Want all of it, or can I go back to sleep?", day: "And that's the short version. There's also a shop, groups, your own studio and a planet. I can show you everything. I'd love to show you everything.", mood: "cape" },
+    { more: 1, go: "staff", hit: [".ball"], only: "social", say: "That's the staff, and how much we like you. It goes up when you do favors, listen to us, or play something we like. It opens stuff.", day: "The staff page. This number is how much we like you. Favors, listening, good taste. It opens doors. Some of them are literal." },
+    { more: 1, go: "studio", hit: [".rm"], only: "social", say: "Your own stu. Buy furniture, move it around, stand in it. If somebody likes you enough they show up.", day: "Your own studio. Decorate it however you want. I have opinions about the rug. I've been asked to keep them." },
+    { more: 1, go: "explore", hit: [".exg"], only: "social", say: "This is everything anybody posted. Tap one and keep scrolling. It doesn't end. I checked.", day: "Everything anybody posted. It scrolls forever. Please take breaks. I have a poster about it." },
+    { more: 1, go: "groups", hit: [".gr-s"], only: "social", say: "Groups. Text rooms, voice rooms, and a board for when you need a singer by Friday.", day: "Groups. Think of it as a meeting that could not have been an email. There's a board if you need a singer by Friday." },
+    { more: 1, go: "shop", hit: [".shoph"], only: "social", say: "The shop. Colors, frames, outfits for the staff. You can't buy the coffins. You earn those.", day: "The shop. Everything's priced in gems. The coffins aren't for sale. You earn those, which is a sentence I practiced." },
+    { more: 1, hit: [".blip"], only: "social", say: "Your messages live in this circle. Blue dot means somebody wrote you. Write back, it's rude.", day: "Your messages. A blue dot means somebody's waiting on you. I don't want to say it reflects on the team." },
+    { more: 1, hit: ["#up"], say: "Got something? Upload your song or beat right here. We check every one before it goes up.", day: "Made something? It goes in here. A person listens to every one. A real one. We pay him in sandwiches." },
+    { more: 1, hit: ["#mode"], say: "Too bright in here? Flip the lights. The button next to it changes the colors.", day: "Star for light, wing for dark. No wrong answers. I'll know, but there's no wrong answers." },
+    { more: 1, hit: [".pod"], say: "That's TEMPO's spot. It's a planet. Tap it and it comes out, tap it again and it goes back. If a shooting star goes by, grab it. There's a box in it.", day: "TEMPO lives here. A small planet. Tap to let it out, tap to put it back. And if you see a shooting star, catch it. There's a prize in it. I've filed a complaint about the lack of a form." },
+    { more: 1, go: "news", say: "That's the whole stu. Tap me if you get lost. I'm going back to sleep.", day: "And that's the whole stu. You did great. I'll be up here, aligning.", mood: "cape" }
   ].filter(function (t) { return !t.only || (window.VAMPNET || {})[t.only]; });
   var QUESTS = [
     { who: "vampy", mood: "wave", name: "VAMPY", role: "shift lead", say: "Yo. This is how quests work. Takes like 20 seconds.", day: "Good morning, team. Quests. Twenty seconds. I timed it." },
@@ -58,7 +61,7 @@
     if (sheets[name]) return sheets[name];
     var s = sheets[name] = { img: new Image(), ok: false, w: w, h: h, cols: cols, wait: [] };
     s.img.onload = function () { s.ok = true; s.wait.forEach(function (f) { f(); }); s.wait = []; };
-    s.img.src = "art/" + name + ".png?v=20261231"; return s;
+    s.img.src = "art/" + name + ".png?v=20261232"; return s;
   }
   // Two shift leads, one job. HALO from 8 to 8, VAMPY the rest. Whoever's on naps at the top, runs the tour and points at things.
   var HF = window.VAMPHALO, TEST = null;
@@ -106,7 +109,7 @@
   });
 
   // ---------- logo intro ----------
-  function mark(cls) { var b = el("div", "mark " + (cls || "")); ["disc", "wing", "star"].forEach(function (n) { var i = el("img", "m-" + n); i.alt = ""; i.src = "art/mark-" + n + ".png?v=20261231"; b.appendChild(i); }); b.appendChild(el("i", "m-hit")); return b; }
+  function mark(cls) { var b = el("div", "mark " + (cls || "")); ["disc", "wing", "star"].forEach(function (n) { var i = el("img", "m-" + n); i.alt = ""; i.src = "art/mark-" + n + ".png?v=20261232"; b.appendChild(i); }); b.appendChild(el("i", "m-hit")); return b; }
   function sting(done) {
     var d = el("dialog", "stage sting"), ended = false, tm = 0;
     d.setAttribute("aria-label", "VAMP MUSIC"); var bx = el("div", "sting-box"), sq = el("div", "sting-crew"); bx.appendChild(mark("slam")); bx.appendChild(el("b", "sting-w", "VAMP MUSIC")); d.appendChild(bx); d.appendChild(sq);
@@ -172,9 +175,9 @@
   if (store("vampy-toured")) hint.hidden = true;
   var spot = el("div", "vspot"), bat = el("div", "vbat"), sp = Sprite("vbat-pic", 176, 96), hit = btn("vbat-hit", "", function () { tapped(); });
   spot.setAttribute("aria-hidden", "true"); bat.hidden = true; bat.appendChild(sp.el); bat.appendChild(hit);
-  var box = el("div", "vsay"), line = el("p"), live = el("span", "sr"), row = el("div"), nm = el("b", "vname"), cue = btn("vcue", "", function () { tapped(); }), dots = el("span", "vdots"), bye = btn("vbye", "skip", function () { sleep(); });
+  var box = el("div", "vsay"), line = el("p"), live = el("span", "sr"), row = el("div"), nm = el("b", "vname"), cue = btn("vcue", "", function () { tapped(); }), dots = el("span", "vdots"), bye = btn("vbye", "skip", function () { if (step >= 0 && TOUR[step].end) { all = true; pips(); tapped(); } else sleep(); });
   box.hidden = true; box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "Vampy's tour"); line.setAttribute("aria-hidden", "true"); live.setAttribute("aria-live", "polite"); dots.setAttribute("aria-hidden", "true");
-  TOUR.forEach(function () { dots.appendChild(el("i")); });
+  var CORE = TOUR.filter(function (t) { return !t.more; }).length, all = false; function pips() { dots.textContent = ""; for (var q = 0; q < (all ? TOUR.length - CORE : CORE); q++) dots.appendChild(el("i")); } pips();
   row.className = "vrow"; row.appendChild(bye); row.appendChild(dots); row.appendChild(cue); function tag() { nm.textContent = who().name + " "; nm.appendChild(el("i", "", who().role)); box.setAttribute("aria-label", who().name + "\u2019s tour"); } tag(); box.appendChild(nm); box.appendChild(line); box.appendChild(live); box.appendChild(row);
   var step = -1, typing = 0, waking = 0, later = 0, raf = 0, from = "", target = null, act = "", flip = false, px = 0, py = 0, waiting = false, trailAt = 0;
   function zoom() { return innerWidth < 700 ? 1.5 : innerWidth >= 1500 && innerHeight >= 850 ? 3 : 2; }
@@ -256,17 +259,17 @@
   function settle(k) { if (k) sp.play(k); else sp.play("talk"); }
   function talk(i) {
     var s = TOUR[i], n = 0; step = i; clearInterval(typing); clearTimeout(later); box.hidden = true; target = null;
-    Array.prototype.forEach.call(dots.children, function (d, j) { d.className = j <= i ? "on" : ""; });
+    Array.prototype.forEach.call(dots.children, function (d, j) { d.className = j <= (all ? i - CORE : i) ? "on" : ""; }); all && 0;
     if (window.VAMPORB && VAMPORB.cameo) VAMPORB.cameo(!!s.tempo); if (s.go && location.hash !== "#" + s.go) location.hash = "#" + s.go;
     if (s.hit || s.go) window.scrollTo(0, 0);
     later = setTimeout(function () { // the page has switched by now, so he already knows where he's going when he takes off
-      target = find(s); if (target) { var q = target.getBoundingClientRect(); if (q.top > innerHeight * .5 || q.bottom < 0) window.scrollBy(0, q.top - innerHeight * .3); }
+      target = find(s); if (target && target.closest(".side")) target.scrollIntoView({ block: "nearest" }); if (target) { var q = target.getBoundingClientRect(); if (q.top > innerHeight * .5 || q.bottom < 0) window.scrollBy(0, q.top - innerHeight * .3); }
       light(true); var p = plan(); act = p.act;
       fly(p, function () {
         if (act && !calm) sp.play(act + "_in", function () { if (step === i) settle(typing ? act : act + "_hold"); }); else settle(act || s.mood || "talk");
         box.hidden = false; var sy = say(s); live.textContent = sy; line.textContent = calm ? sy : "";
-        cue.textContent = i === TOUR.length - 1 ? "LATER" : i === 0 ? "LET'S GO" : "NEXT";
-        hit.setAttribute("aria-label", i === TOUR.length - 1 ? "Finish the tour" : who().name + ": next stop"); bye.hidden = i === TOUR.length - 1;
+        var fin = s.end || i === TOUR.length - 1; cue.textContent = fin ? "DONE" : i === 0 ? "LET'S GO" : "NEXT"; bye.textContent = s.end ? "show me everything" : "skip"; bye.classList.toggle("more", !!s.end);
+        hit.setAttribute("aria-label", fin ? "Finish the tour" : who().name + ": next stop"); bye.hidden = i === TOUR.length - 1;
         line.style.minHeight = ""; line.textContent = sy; line.style.minHeight = line.offsetHeight + "px"; if (!calm) line.textContent = ""; // box is full size before he starts talking
         seat(p); hit.focus({ preventScroll: true });
         if (!calm) typing = setInterval(function () { line.textContent = sy.slice(0, ++n); if (n >= sy.length) { clearInterval(typing); typing = 0; sp.play(act ? act + "_hold" : s.mood === "cape" ? "cape" : "hover"); } }, 22);
@@ -276,6 +279,7 @@
   function tapped() {
     if (waiting) { wakeMiddle(); return; }
     if (step < 0 || waking) return;
+    if (TOUR[step] && TOUR[step].end && !all) { clearInterval(typing); typing = 0; sleep(); return; }
     var n = nextStep(); clearInterval(typing); typing = 0; box.hidden = true;
     if (n >= TOUR.length) { sleep(); return; }
     if (calm) { talk(n); return; }
@@ -288,7 +292,7 @@
     waiting = true; var m = middle(); show(m.x, m.y); bat.classList.add("wait"); sp.play("sleep"); hit.setAttribute("aria-label", "Wake " + who().name + " for a tour of the site");
     line.style.minHeight = ""; line.textContent = (((window.VAMPCREW || {}).LEADS || {}).ASLEEP || {})[LEAD] || "zzz... first time here?"; live.textContent = ""; cue.textContent = "SHOW ME"; bye.hidden = false; dots.hidden = true; box.hidden = false; seat(m); light(true);
   }
-  function start() { waiting = false; dots.hidden = false; bat.classList.remove("wait"); box.hidden = true; target = null; light(true); from = location.hash; hint.hidden = true; store("vampy-toured", "1"); waking = 1; }
+  function start() { waiting = false; all = false; pips(); dots.hidden = false; bat.classList.remove("wait"); box.hidden = true; target = null; light(true); from = location.hash; hint.hidden = true; store("vampy-toured", "1"); waking = 1; }
   function wakeMiddle() { start(); sp.play("wake", function () { sp.play("drop", function () { waking = 0; talk(0); }); }); }
   function wake() {
     if (step >= 0 || waking) return;
@@ -313,7 +317,7 @@
   // =====================================================================
   var duo = null, dozing = false, lastLoud = 0, lastDuo = Date.now(), LD = function () { return (window.VAMPCREW || {}).LEADS || null; }, usedT = {};
   function fresh(l, k) { var f = l.filter(function (x) { return !usedT[k + l.indexOf(x)]; }); if (!f.length) { l.forEach(function (x, i) { delete usedT[k + i]; }); f = l; } var x = f[Math.floor(Math.random() * f.length)]; usedT[k + l.indexOf(x)] = 1; return x; }
-  function idleNow() { var K = window.VAMPCREW; return !duo && !dozing && !loader && step < 0 && !waking && !waiting && document.visibilityState === "visible" && !document.querySelector("dialog[open]") && !(K && K.mode && K.mode() === "off") && !/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || ""); }
+  function idleNow() { var K = window.VAMPCREW; return !duo && !dozing && !loader && step < 0 && !waking && !waiting && document.visibilityState === "visible" && !document.querySelector("dialog[open]") && !(K && K.mode && K.mode() === "off") && !(K && K.locked && K.locked()) && !/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || ""); }
   function inView(e) { var r = e.getBoundingClientRect(), b = bar.getBoundingClientRect().bottom; return r.top >= b - 12 && r.bottom < innerHeight; }
   function bubble(w, text) { var b = el("div", "cw-say ld-say"), n = el("b", "", who(w).name + " "), p = el("p", "", text); n.appendChild(el("i", "", who(w).role)); b.appendChild(n); b.appendChild(p); b.dataset.who = w; return b; }
   function hang(b, box2) { document.body.appendChild(b); var r = box2.getBoundingClientRect(), w2 = b.offsetWidth, x = clamp(r.left + r.width / 2 - w2 * .7, 8, innerWidth - w2 - 8); b.style.left = x + "px"; b.style.top = Math.round(Math.min(r.bottom + 14, innerHeight - b.offsetHeight - 8)) + "px"; b.style.setProperty("--tail", clamp(r.left + r.width / 2 - x, 16, w2 - 16) + "px"); }
@@ -336,6 +340,18 @@
     function off() { if (duo !== me) return; duo = null; A.stop(); B.stop(); A.el.remove(); B.el.remove(); nest.style.visibility = ""; nsp.play("sleep"); }
     me.end = end; return true;
   }
+  // comes down on the wing, takes somebody by the collar, goes back up. held(pos) is called when it has them; pos() says where they hang
+  function scoop(p, text, held, done) {
+    if (calm || duo || dozing || loader || step >= 0 || waking || waiting) return false; var z = innerWidth < 700 ? 1 : 1.5, S = Sprite("ld-pic", 176, 96, LEAD), me = duo = {}, b = null, w2 = 176 * z, h2 = 96 * z, side = p.x > innerWidth / 2 ? 1 : -1, sx = clamp(p.x + side * 420, -w2, innerWidth), sy = -h2 - 20, tx = p.x - w2 / 2, ty = p.y - h2 * .74, t0 = 0, ph = 0, X = sx, Y = sy, ended = false; S.el.style.width = w2 + "px"; S.el.style.height = h2 + "px"; S.el.style.top = "0"; document.body.appendChild(S.el); S.play("go"); nest.style.visibility = "hidden"; nsp.stop();
+    function at() { S.el.style.transform = "translate(" + Math.round(X) + "px," + Math.round(Y) + "px)" + (ph < 2 && side < 0 || ph === 2 && side > 0 ? " scaleX(-1)" : ""); } at();
+    function end() { if (ended) return; ended = true; cancelAnimationFrame(rf); if (b) b.remove(); S.stop(); S.el.remove(); if (duo === me) duo = null; nest.style.visibility = ""; nsp.play("sleep"); lastDuo = Date.now(); done(); }
+    var rf = 0, last2 = performance.now(); (function tick(n) { var dt = Math.min(.05, (n - last2) / 1000 || 0); last2 = n; t0 += dt; var k, e;
+      if (ph === 0) { k = Math.min(1, t0 / 1.05); e = 1 - Math.pow(1 - k, 3); X = sx + (tx - sx) * e; Y = sy + (ty - sy) * e + Math.sin(k * Math.PI) * 26; if (k >= 1) { ph = 1; t0 = 0; b = bubble(LEAD, text); S.play("hover"); hang(b, S.el); b.style.top = Math.max(8, Math.round(Y - b.offsetHeight + 8 * z)) + "px"; b.classList.add("up"); live2.textContent = who().name + ": " + text; } }
+      else if (ph === 1) { Y = ty + Math.sin(t0 * 7) * 3; if (t0 > 2.3) { ph = 2; t0 = 0; b.remove(); b = null; S.play("go"); held(function () { return { x: X + w2 / 2, y: Y + h2 * .8 }; }); } }
+      else { k = Math.min(1, t0 / 1.7); e = k * k; X = tx - side * 260 * z * e; Y = ty - (ty + h2 + 330) * e + (k < .16 ? Math.sin(k / .16 * Math.PI) * 9 : 0); if (k >= 1) { end(); return; } }
+      at(); rf = requestAnimationFrame(tick); })(last2);
+    return true;
+  }
   document.addEventListener("pointerdown", function (e) { if (duo && duo.end && e.target.closest && e.target.closest(".ld-pic,.ld-say")) duo.end(); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && duo && duo.end) duo.end(); });
   window.addEventListener("vamp:moment", function (e) { if (e.detail.type === "play" && e.detail.song && e.detail.song.type === "beat" && (Math.random() < .55 || !lastLoud)) setTimeout(tooLoud, 2600); });
@@ -351,5 +367,5 @@
   nsp.play("sleep");
   function first() { if (!store("vampy-toured")) setTimeout(function go() { if (loader || window.VAMPS && VAMPS.pending || document.querySelector("dialog[open]")) setTimeout(go, 300); else wait(); }, 300); }
   window.addEventListener("vampnet:ready", function () { if (!(window.VAMPNET || {}).social) { first(); return; } setTimeout(first, 1400); }); // the front desk goes first
-  window.VAMPY = { lead: function (w) { if (w) { TEST = w; swap(w); } return LEAD; }, leadName: function () { return who().name; }, loud: tooLoud, talks: talks, speak: function (text, then) { if (!idleNow()) return false; dozing = true; var b = bubble(LEAD, text); nsp.play("wake", function () { nsp.play("idle"); }); setTimeout(function () { hang(b, nest); live2.textContent = text; }, calm ? 0 : 900); setTimeout(function () { b.remove(); dozing = false; nsp.play("nod", function () { nsp.play("sleep"); }); if (then) then(); }, 2600 + text.length * 48); return true; }, mark: mark, loading: function () { return !!loader; }, TOUR: TOUR, QUESTS: QUESTS, busy: function () { return !!duo || step >= 0 || !!waking || waiting || !!loader; }, sheet: castSheet, rows: CASTROW, cols: CASTCOLS, rest: function (on) { if (step < 0 && !waking && !waiting) { if (on) nsp.stop(); else nsp.play("sleep"); } }, cutscene: cutscene, sting: sting, emote: function (mood) { var s = Sprite("emote", 176, 96); s.play(mood); return s.el; } };
+  window.VAMPY = { lead: function (w) { if (w) { TEST = w; swap(w); } return LEAD; }, leadName: function () { return who().name; }, loud: tooLoud, talks: talks, speak: function (text, then) { if (!idleNow()) return false; dozing = true; var b = bubble(LEAD, text); nsp.play("wake", function () { nsp.play("idle"); }); setTimeout(function () { hang(b, nest); live2.textContent = text; }, calm ? 0 : 900); setTimeout(function () { b.remove(); dozing = false; nsp.play("nod", function () { nsp.play("sleep"); }); if (then) then(); }, 2600 + text.length * 48); return true; }, mark: mark, loading: function () { return !!loader; }, TOUR: TOUR, QUESTS: QUESTS, busy: function () { return !!duo || step >= 0 || !!waking || waiting || !!loader; }, sheet: castSheet, rows: CASTROW, cols: CASTCOLS, rest: function (on) { if (step < 0 && !waking && !waiting) { if (on) nsp.stop(); else nsp.play("sleep"); } }, cutscene: cutscene, sting: sting, scoop: scoop, emote: function (mood, w) { var s = Sprite("emote", 176, 96, w); s.play(mood); return s.el; } };
 })();

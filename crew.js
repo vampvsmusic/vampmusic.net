@@ -61,11 +61,12 @@
 
   function Actor(who) {
     var a = { who: who, x: 0, y: 0, s: 1, dir: 1, anim: "idle", t: Math.random() * 400, rot: 0, on: "floor", steps: [], born: Date.now(), busyTill: 0, say: null, talking: false, blink: 0, motes: 0, alpha: 1 };
-    a.hit = el("button", "cw-hit"); a.hit.type = "button"; a.hit.setAttribute("aria-label", K.CAST[who].name + ". Tap to talk"); a.hit.addEventListener("click", function () { poked(a); }); layer.appendChild(a.hit);
+    a.plate = window.VAMPB ? VAMPB.plate(who) : null; if (a.plate) { layer.appendChild(a.plate); a.see = 0; }
+    a.hit = el("button", "cw-hit"); a.hit.type = "button"; a.hit.setAttribute("aria-label", K.CAST[who].name + ". Tap to talk"); a.hit.addEventListener("click", function () { poked(a); }); ["pointerenter", "focus"].forEach(function (e) { a.hit.addEventListener(e, function () { a.over = true; wake(); }); }); ["pointerleave", "blur"].forEach(function (e) { a.hit.addEventListener(e, function () { a.over = false; }); }); layer.appendChild(a.hit);
     cast.push(a); wake(); return a;
   }
   function play(a, n) { if (a.anim !== n) { a.anim = n; a.t = 0; } }
-  function gone(a) { a.dead = true; hush(a); a.hit.remove(); cast = cast.filter(function (q) { return q !== a; }); if (chat && (chat.a === a || chat.b === a)) chat = null; lastLeft = Date.now(); }
+  function gone(a) { a.dead = true; a.told = false; hush(a); a.hit.remove(); if (a.plate) a.plate.remove(); cast = cast.filter(function (q) { return q !== a; }); if (chat && (chat.a === a || chat.b === a)) chat = null; lastLeft = Date.now(); }
   function frameOf(a, now) {
     var an = AN[a.anim], i = Math.floor(a.t / an[2]) % an[1];
     if (CALM) i = 0; else if (a.anim === "idle") { if (now > a.blink) a.blink = now + rnd(2400, 5200); if (a.blink - now < 130) return 4; }
@@ -80,17 +81,18 @@
     g.save(); g.globalAlpha = a.alpha;
     if (a.clip === "left") { g.beginPath(); g.rect(L, 0, W - L, H); g.clip(); }
     if (a.on === "floor" && !a.air && a.who !== "spirit" && y < H) { g.fillStyle = "rgba(0,0,0,.34)"; var sw = Math.round(26 * s) * (ROTA && (a.who === "king" || a.who === "rex") ? 1.5 : 1); g.fillRect(x - sw, y - 2 * s, sw * 2, 3 * s); g.fillRect(x - sw * .7, y + s, sw * 1.4, 2 * s); }
-    if (a.on === "swing") { // two ropes from the bar above, and the plank
-      var top = a.hang; dirty.push([x - m, top - 4, m * 2, y - top + 30]); g.save(); g.translate(a.ax, top); g.rotate(a.rot); var len = a.len; g.fillStyle = "rgba(" + AURA[a.who] + ",.9)"; g.fillRect(-19 * s, 0, Math.max(1, s), len); g.fillRect(18 * s, 0, Math.max(1, s), len);
+    if (a.on === "swing") { // two ropes from the bar above, and the plank. Nothing shows above the bar, so it comes out from behind it
+      g.beginPath(); g.rect(0, a.hang, W, H); g.clip(); var top = a.hang; dirty.push([x - m, top - 4, m * 2, y - top + 30]); g.save(); g.translate(a.ax, top); g.rotate(a.rot); var len = a.len; g.fillStyle = "rgba(" + AURA[a.who] + ",.9)"; g.fillRect(-19 * s, 0, Math.max(1, s), len); g.fillRect(18 * s, 0, Math.max(1, s), len);
       g.scale(a.dir, 1); g.drawImage(img.img, f * FW, ROW[a.who] * FH, FW, FH, -(58 * s), len - SEAT * s, w, h); g.scale(a.dir, 1); g.fillStyle = "#6b2a3a"; g.fillRect(-23 * s, len - s, 46 * s, 4 * s); g.fillStyle = "#c98a5a"; g.fillRect(-23 * s, len - s, 46 * s, s); g.restore(); g.restore(); return;
     }
+    if (a.spin || a.held) { var kk = a.k == null ? 1 : a.k; g.translate(x, y - 62 * s * (a.spin ? kk : 1)); g.rotate(a.rot || 0); g.scale(a.dir * kk, kk); g.drawImage(img.img, f * FW, ROW[a.who] * FH, FW, FH, -58 * s, -78 * s, w, h); g.restore(); return; }
     g.translate(x, y); g.scale(a.dir, 1); if (a.rot) g.rotate(a.rot);
     var base = a.on === "ledge" ? SEAT : GROUND;
     g.drawImage(img.img, f * FW, ROW[a.who] * FH, FW, FH, -58 * s, -base * s, w, h);
     g.restore();
   }
   // ---------- feelings: anime symbols, vamp versions. art/fx.png is 32x32, two frames each (tools/fx.py) ----------
-  var FX = ["heart", "vein", "sweat", "spark", "q", "ex", "dots", "note", "moon", "steam", "gloom", "fire", "crown", "gem"], fxi = new Image(), fxok = false; fxi.onload = function () { fxok = true; }; fxi.src = "art/fx.png?v=20261231";
+  var FX = ["heart", "vein", "sweat", "spark", "q", "ex", "dots", "note", "moon", "steam", "gloom", "fire", "crown", "gem"], fxi = new Image(), fxok = false; fxi.onload = function () { fxok = true; }; fxi.src = "art/fx.png?v=20261232";
   function feel(a, f, ms) { if (FX.indexOf(f) < 0) return; a.fx = { i: FX.indexOf(f), n: f, t: 0, ms: ms || 2400 }; wake(); }
   function drawFx(a, dt) {
     var f = a.fx; if (!f || !fxok) return; f.t += dt * 1000; if (f.t > f.ms) { a.fx = null; return; }
@@ -110,8 +112,10 @@
   }
   function place(a) {
     var s = snap(a.s), h = head(a), hw = 50 * s, st = a.hit.style; st.transform = "translate(" + Math.round(h.x - hw / 2) + "px," + Math.round(h.y) + "px)"; st.width = hw + "px"; st.height = Math.max(20, Math.min(90 * s, H - h.y)) + "px";
+    if (a.plate && !a.met && !a.peek && !a.air && !a.steps.some(function (q) { return q.tick; }) && a.on) { a.met = true; if (!cast.some(function (q) { return q.shown; })) a.see = Date.now() + 200; }
+    if (a.plate) { var on = !a.say && !a.peek && !a.spin && !a.held && !a.leaving && !a.air && (a.over || a.plate.matches(":hover,:focus-within") || a.see && Date.now() > a.see && Date.now() < a.see + 3200); if (on !== a.shown) { a.shown = on; a.plate.classList.toggle("on", on); if (on) VAMPB.fresh(a.plate, a.who); } if (on) { var pw = a.plate.offsetWidth, ph = a.plate.offsetHeight; a.plate.style.transform = "translate(" + Math.round(Math.max(8, Math.min(W - pw - 8, h.x - pw / 2))) + "px," + Math.round(Math.max(barBottom() + 6, h.y - ph - 8)) + "px)"; } }
     if (a.say) { var b = a.say, bw = b.offsetWidth, bh = b.offsetHeight, bx = Math.max(8, Math.min(W - bw - 8, h.x + (a.dir > 0 ? -bw * .25 : -bw * .75))), by = Math.max(barBottom() + 6, h.y - bh - 10);
-      if (by + bh > h.y + 14 * s) bx = h.x + 34 * s + bw < W - 8 ? h.x + 34 * s : Math.max(8, h.x - 34 * s - bw); // no room above: go beside them
+      if (a.held) { bx = Math.max(8, Math.min(W - bw - 8, h.x + (h.x > W / 2 ? -40 * s - bw : 40 * s))); by = h.y + 26 * s; } else if (by + bh > h.y + 14 * s) bx = h.x + 34 * s + bw < W - 8 ? h.x + 34 * s : Math.max(8, h.x - 34 * s - bw); // no room above: go beside them
       b.style.transform = "translate(" + Math.round(bx) + "px," + Math.round(by) + "px)"; b.style.setProperty("--tail", Math.max(14, Math.min(bw - 14, h.x - bx)) + "px"); }
   }
   function puff(x, y, s, n, c) { if (CALM) return; y = Math.min(y, H - 2); for (var i = 0; i < n; i++) dust.push({ x: x + rnd(-18, 18) * s, y: y - rnd(0, 4) * s, vx: rnd(-46, 46) * s, vy: rnd(-40, -8) * s, a: 1, z: Math.max(1, Math.round(s * rnd(1, 2.4))), c: c || "216,206,230", d: 1.9 }); }
@@ -123,7 +127,7 @@
     dirty.forEach(function (r) { g.clearRect(Math.floor(r[0] * DPR) - 2, Math.floor(r[1] * DPR) - 2, Math.ceil(r[2] * DPR) + 4, Math.ceil(r[3] * DPR) + 4); }); dirty = [];
     g.setTransform(DPR, 0, 0, DPR, 0, 0); g.imageSmoothingEnabled = false;
     cast.slice().forEach(function (a) { a.t += dt * 1000; run(a, dt, now); });
-    cast.slice().sort(function (p, q) { return p.s - q.s; }).forEach(function (a) { drawActor(a, now); drawFx(a, dt); place(a); if (!a.peek) motes(a, dt); });
+    drawBeam(now); cast.slice().sort(function (p, q) { return p.s - q.s; }).forEach(function (a) { drawActor(a, now); drawFx(a, dt); place(a); if (!a.peek) motes(a, dt); });
     dust = dust.filter(function (p) { p.a -= dt * p.d; if (p.a <= 0) return false; p.x += (p.vx + (p.sway ? Math.sin(now / 180 + p.y / 9) * p.sway : 0)) * dt; p.y += p.vy * dt; g.fillStyle = "rgba(" + p.c + "," + Math.min(1, p.a).toFixed(2) + ")"; var z = p.z, px = Math.round(p.x), py = Math.round(p.y); g.fillRect(px, py, z, z); if (p.note) { g.fillRect(px + z, py - z * 3, Math.ceil(z / 2), z * 4); g.fillRect(px + z, py - z * 3, z, Math.ceil(z / 2)); } dirty.push([px, py - z * 3, z * 2, z * 4]); return true; });
     if (cast.length || dust.length || dirty.length) raf = requestAnimationFrame(loop);
   }
@@ -131,7 +135,7 @@
 
   // ---------- steps: little scripts everybody follows ----------
   function run(a, dt, now) { var st = a.steps[0]; if (!st) { if (a.on === "swing") sway(a, now); return; } if (!st.began) { st.began = now; if (st.go) st.go(a); } if (st.tick ? st.tick(a, dt, now - st.began) : now - st.began >= (st.ms || 0)) { if (a.steps[0] === st) a.steps.shift(); if (st.end) st.end(a); } }
-  function sway(a, now) { a.rot = CALM ? 0 : Math.sin(now / 760 + a.born) * .13 * Math.min(1, (Date.now() - a.born) / 2600); a.x = a.ax - Math.sin(a.rot) * a.len; a.y = a.hang + Math.cos(a.rot) * a.len + 30 * a.s; }
+  function sway(a, now) { a.rot = CALM ? 0 : Math.sin(now / 820) * (.07 + .1 * Math.exp(-(Date.now() - a.born) / 5200)) * Math.min(1, Math.max(0, a.len) / 160); a.x = a.ax - Math.sin(a.rot) * a.len; a.y = a.hang + Math.cos(a.rot) * a.len + 30 * a.s; }
   function wait(ms, an, keep) { return { ms: ms, go: function (a) { if (an) play(a, an); }, keep: keep }; }
   function face(d) { return { ms: 0, go: function (a) { a.dir = d; } }; }
   function walk(to) { return { go: function (a) { a.dir = to > a.x ? 1 : -1; play(a, "walk"); a.on = "floor"; }, tick: function (a, dt) { var v = (a.who === "king" ? 40 : a.who === "spirit" ? 58 : a.who === "dreads" ? 62 : 50) * a.s, d = to - a.x; a.x += Math.sign(d) * Math.min(Math.abs(d), v * dt); return Math.abs(to - a.x) < 1; }, end: function (a) { play(a, "idle"); } }; }
@@ -144,7 +148,7 @@
     if (a.leaving) return; a.leaving = true; hush(a); a.steps = [];
     var end = { ms: 0, end: gone };
     if (a.peek) { a.steps = [duck(a), end]; return; }
-    if (a.on === "swing") { a.steps = [{ ms: 60 }, { tick: function (q, dt) { q.len -= dt * 420; sway(q, performance.now()); return q.len < -30; } }, end]; return; }
+    if (a.on === "swing") { a.steps = [{ ms: 60 }, { tick: function (q, dt, t) { q.len -= dt * Math.min(520, 60 + t * .6); sway(q, performance.now()); return q.len < -30; } }, end]; return; }
     if (a.on === "ledge") { a.steps = [{ ms: 200, go: function (q) { play(q, "sitlook"); } }].concat(hop(a.x + 30 * a.dir, H + 200 * a.s, a.s, 620, "floor", 60), [end]); return; }
     var right = a.x > (L + W) / 2, off = right ? W + 70 * a.s : L - 70 * a.s;
     a.steps = [wait(700, "wave")]; if (Math.abs(off - a.x) < 460 && Math.random() < .6 || CALM) a.steps.push({ ms: 0, go: function (q) { q.clip = right ? "" : "left"; } }, walk(off), end); else a.steps = a.steps.concat(hop(a.x, H + 160 * a.s, a.s, 520, "floor", 70), [end]);
@@ -154,7 +158,7 @@
   // ---------- four ways in. Nobody slides. ----------
   function spotX(s) { // somewhere along the floor that doesn't sit on the song you're using or on somebody else
     var best = null, c = [.09, .2, .34, .5, .66, .8, .91]; c.forEach(function (f) { var x = L + (W - L) * f, z = s || 1.25, box = { l: x - 32 * z, r: x + 32 * z, t: H - 92 * z, b: H }, cost = Math.random() * 1500;
-      document.querySelectorAll(".wv-pad,.wv-side,.btn,.fp,.dock,.room-in").forEach(function (e) { var r = e.getBoundingClientRect(); cost += (e.className === "dock" ? 30 : 1) * Math.max(0, Math.min(r.right, box.r) - Math.max(r.left, box.l)) * Math.max(0, Math.min(r.bottom, box.b) - Math.max(r.top, box.t)); });
+      document.querySelectorAll(".wv-pad,.wv-go,.btn,.fp,.dock,.room-in").forEach(function (e) { var r = e.getBoundingClientRect(); cost += (e.className === "dock" ? 30 : 1) * Math.max(0, Math.min(r.right, box.r) - Math.max(r.left, box.l)) * Math.max(0, Math.min(r.bottom, box.b) - Math.max(r.top, box.t)); });
       cast.forEach(function (a) { cost += Math.max(0, 230 - Math.abs(a.x - x)) * 60; }); if (!best || cost < best.cost) best = { x: x, cost: cost }; }); return best.x;
   }
   var ENTER = {
@@ -163,7 +167,8 @@
       a.steps = [{ tick: function (q, dt, t) { q.y = y + (96 - 50 * Math.min(1, t / 170)) * s; return t > 170; } }].concat(lookAround(), hop(x, y, s, 420, "floor", 34 * s), [wait(300, "idle")]); },
     drop: function (a, x) { a.x = x; settle(a); var y = a.y; a.y = barBottom() - 10; a.air = true; play(a, "jump"); var v = 0; a.steps = [{ tick: function (q, dt) { v += 2300 * dt; q.y = Math.min(y, q.y + v * dt); return q.y >= y; }, end: function (q) { q.air = false; puff(q.x, q.y, q.s, 16); } }, wait(260, "land")].concat(lookAround()); },
     ledge: function (a, x, seat) { a.lane = 1; a.x = seat.x; a.s = seat.s; a.y = H + 150 * a.s; a.seat = seat; a.steps = hop(seat.x, seat.y(), seat.s, 640, "ledge", 90).concat([wait(400, "sit"), wait(900, "sitlook"), wait(200, "sit")]); },
-    swing: function (a, x) { a.on = "swing"; a.lane = 1; a.s = W < 700 ? 1 : 1.25; a.ax = x; a.hang = barBottom(); a.len = 0; var len = Math.min(H * .42, 250) + 20; play(a, "sit"); a.steps = [{ tick: function (q, dt, t) { var k = Math.min(1, t / 700); q.len = len * (1 - Math.pow(1 - k, 3)); sway(q, performance.now()); return k >= 1; } }]; }
+    swing: function (a, x) { a.on = "swing"; a.lane = 1; a.s = W < 700 ? 1 : 1.25; a.ax = x; a.hang = barBottom(); a.len = -20; var len = Math.min(H * .42, 250) + 20; play(a, "sit"); // lowered on the ropes, a little too far, then it settles
+      a.steps = [{ tick: function (q, dt, t) { var k = Math.min(1, t / 2300), e = k < 1 ? 1 - Math.pow(1 - k, 3) * Math.cos(k * 5.2) : 1; q.len = -20 + (len + 20) * e; sway(q, performance.now()); return k >= 1; } }, wait(500, "sitlook"), wait(300, "sit")]; }
   };
   function seatOn() { // the top line of a card you can see, away from anything that's playing
     var l = [].filter.call(document.querySelectorAll(".card,.mbox,.hud,.daily,.fpost,.studios li,.foot,.empty"), function (e) { var r = e.getBoundingClientRect(); return r.width > 260 && r.top > barBottom() + 150 && r.top < H - 70 && !e.querySelector(".wv"); });
@@ -179,7 +184,7 @@
     var d = Math.random(); if (d < .22) { var x = spotX(); a.doing = "stroll"; if (Math.abs(x - a.x) > 90) { a.steps.push(walk(x)); a.steps = a.steps.concat(lookAround()); return; } }
     a.doing = d < .62 ? "actA" : "actB"; a.steps.push(wait(rnd(4200, 6800), a.doing), wait(600, "idle"));
   }
-  setInterval(function () { cast.forEach(function (a) { if (!a.steps.length && !a.leaving && !a.peek && !a.talking && !(chat && (chat.a === a || chat.b === a))) { if (Date.now() > a.till) leave(a); else busy(a); } }); }, 300);
+  setInterval(function () { cast.forEach(function (a) { if (!a.steps.length && !a.leaving && !a.peek && !a.talking && !(chat && (chat.a === a || chat.b === a))) { if (a.told || a.say && a.after) return; if (Date.now() > a.till) { if (a.fed && !a.gotten && eventReady() && scoop(a)) { a.gotten = true; return; } if (present()[a.who] == null && !a.gotten && eventReady() && Math.random() < .5) { a.gotten = true; if (scoop(a)) return; } leave(a); } else busy(a); } }); }, 300);
 
   // =====================================================================
   //  TALKING
@@ -199,23 +204,30 @@
   function speak(a, text, done, opt) {
     opt = opt || {}; text = edited(text); var fxn = opt.mood || (Math.random() < .75 || text === "..." ? moodOf(text, opt.when) : null);
     hush(a); if (a.dead) return; var c = K.CAST[a.who], b = el("div", "cw-say"), nm = el("b", "", c.name + " "), tx = el("p"), x = el("button", "cw-x", "✕"); x.type = "button"; x.setAttribute("aria-label", "Send them off"); b.dataset.who = a.who; if (c.role) nm.appendChild(el("i", "", c.role)); if (opt.pick) b.classList.add("asks"); if (fxn) feel(a, fxn, text === "..." ? 1500 : 2600);
-    x.addEventListener("click", function () { chat = null; cast.slice().forEach(leave); quietTo = Date.now() + 90000; }); b.appendChild(nm); b.appendChild(tx); b.appendChild(x); layer.appendChild(b); a.say = b; a.steps = a.steps.filter(function (s) { return s.began && s.tick; });
-    function finish() { clearInterval(a.typing); a.talking = false; tx.textContent = text; if (!a.leaving && !a.steps.length) play(a, a.peek ? "idle" : rest(a)); if (opt.pick) { answers(a, b, opt.pick, done); return; } a.after = setTimeout(function () { a.after = 0; if (done) done(); else hush(a); }, 1400 + text.length * 36); }
+    x.addEventListener("click", function () { if (!end && window.VAMPB) VAMPB.ev("cut", { who: a.who }); a.told = false; chat = null; cast.slice().forEach(leave); quietTo = Date.now() + 90000; }); b.appendChild(nm); b.appendChild(tx); b.appendChild(x); layer.appendChild(b); a.say = b; a.steps = a.steps.filter(function (s) { return s.began && s.tick; });
+    var end = false, arrow = null; function next() { if (!end) { finish(); return; } if (!a.after) return; clearTimeout(a.after); a.after = 0; if (done) done(); else hush(a); }
+    if (!opt.pick && text !== "...") { arrow = el("button", "cw-n"); arrow.type = "button"; arrow.setAttribute("aria-label", opt.more ? "Next line" : "Okay"); arrow.appendChild(el("i")); arrow.addEventListener("click", function (e) { e.stopPropagation(); next(); }); b.appendChild(arrow); b.classList.add("can"); b.addEventListener("click", function (e) { if (e.target === x || e.target.closest(".cw-r")) return; next(); }); }
+    a.next = next; if (window.VAMPB) { var rel = VAMPB.line(a.who); if (rel) nm.appendChild(rel); }
+    function finish() { if (end) return; end = true; clearInterval(a.typing); a.talking = false; tx.textContent = text; if (arrow) b.classList.add("done"); if (!a.leaving && !a.steps.length) play(a, a.peek ? "idle" : rest(a)); if (opt.pick) { answers(a, b, opt.pick, done); return; } a.after = setTimeout(function () { a.after = 0; if (done) done(); else hush(a); }, opt.solo ? 9000 + text.length * 70 : 1400 + text.length * 36); }
     if (text === "...") { tx.textContent = "..."; play(a, a.on === "floor" ? "look" : "sitlook"); a.after = setTimeout(function () { a.after = 0; if (done) done(); }, 1500); return; }
     live.textContent = c.name + ": " + text; if (CALM) { finish(); return; } a.talking = true; play(a, a.on === "floor" ? "talk" : "sittalk"); var n = 0; tx.textContent = ""; a.typing = setInterval(function () { tx.textContent = text.slice(0, ++n); if (n >= text.length) finish(); }, c.speed);
   }
+  function tellAll(a, list, moods, done) { // a few lines in a row. The arrow, or tapping them, goes to the next one
+    var i = 0; a.told = true; (function step() { if (a.dead) return; if (i >= list.length) { a.told = false; hush(a); a.till = Date.now() + 9000; if (done) done(); return; } a.till = Date.now() + 60000; var last = i === list.length - 1; speak(a, list[i++], step, { solo: true, more: !last, mood: moods && moods[i - 1] }); })();
+  }
+  function talkFor(w) { var p = window.VAMPB ? VAMPB.pts(w) : 0, l = (K.TALKS || []).filter(function (t) { return t.who === w && (t.min || 0) <= p; }); return l.length ? deck(l, function (t) { return t.say[0]; }) : null; }
   function answers(a, b, list, done) { // up to four things you can say back
-    if (b.querySelector(".cw-a")) return; var row = el("div", "cw-a"); list.forEach(function (o) { var q = el("button", "", edited(o[0])); q.type = "button"; q.addEventListener("click", function () { hush(a); done(o); }); row.appendChild(q); }); b.appendChild(row); a.till = Date.now() + 45000;
-    a.after = setTimeout(function () { a.after = 0; if (chat && chat.tree) chat = null; hush(a); leave(a); }, 40000);
+    if (b.querySelector(".cw-a")) return; var row = el("div", "cw-a"); list.forEach(function (o) { var q = el("button", "", edited(o[0])); q.type = "button"; q.addEventListener("click", function () { hush(a); done(o); }); row.appendChild(q); }); b.appendChild(row); a.till = Date.now() + 90000;
+    a.after = setTimeout(function () { a.after = 0; if (chat && chat.tree) chat = null; hush(a); leave(a); }, 75000);
   }
   // ---------- question trees: somebody asks, you pick, it goes somewhere ----------
   var asked = {}, lastAsk = 0; try { asked = JSON.parse(store("vamp-asked") || "{}") || {}; } catch (e) {}
-  function treeFor(moment, who) { var f = facts(), on = present(), me = window.VAMPS && VAMPS.facts ? VAMPS.facts() : {}, k; for (k in me) f[k] = me[k]; f[moment] = 1; return (K.TREES || []).filter(function (t) { return (!who || t.who === who) && (who || on[t.who] != null) && t.when.split("+").every(function (q) { return q.charAt(0) === "!" ? !f[q.slice(1)] : f[q]; }) && Date.now() - (asked[t.id] || 0) > (t.again || 2) * 3600000; }); }
+  function treeFor(moment, who) { var f = facts(), on = present(), me = window.VAMPS && VAMPS.facts ? VAMPS.facts() : {}, k; for (k in me) f[k] = me[k]; f[moment] = 1; return (K.TREES || []).filter(function (t) { return (!who || t.who === who) && (who || on[t.who] != null) && t.when.split("+").every(function (q) { return q.charAt(0) === "!" ? !f[q.slice(1)] : f[q]; }) && Date.now() - (asked[t.id] || 0) > (t.again || 2) * 3600000 && (!t.min || window.VAMPB && VAMPB.pts(t.who) >= t.min); }); }
   function ask(t, way, a) {
     if (!t) return false; asked[t.id] = lastAsk = Date.now(); store("vamp-asked", JSON.stringify(asked)); a = a || enter(t.who, way || pick(["walk", "pop"]), 60000); if (!a) return false; var me = chat = { a: a, b: null, tree: t };
-    function node(id) { var n = t.nodes[id]; if (!n || a.dead) { if (chat === me) chat = null; return; } a.till = Date.now() + 60000;
+    function node(id) { var n = t.nodes[id]; if (!n || a.dead) { if (chat === me) chat = null; return; } a.till = Date.now() + 120000;
       speak(a, n.say, function (o) { if (chat !== me) return; if (!o) { if (n.then) { setTimeout(function () { node(n.then); }, 350); return; } chat = null; hush(a); a.till = Date.now() + 3500; return; }
-        if (window.VAMPS && VAMPS.told) VAMPS.told(t.id, id, o[0]); if (o[2]) act(o[2]); if (o[1]) setTimeout(function () { node(o[1]); }, 250); else { chat = null; a.till = Date.now() + 2500; } }, { mood: n.mood, pick: n.pick }); }
+        if (window.VAMPS && VAMPS.told) VAMPS.told(t.id, id, o[0]); if (window.VAMPB) VAMPB.answer(t, id, o); if (o[2]) act(o[2]); if (o[1]) setTimeout(function () { node(o[1]); }, 250); else { chat = null; a.till = Date.now() + 2500; } }, { mood: n.mood, pick: n.pick, solo: true }); }
     whenReady(a, function () { node("start"); }); return a;
   }
   function act(d) { if (d.charAt(0) === "#") { location.hash = d; return; } if (window.VAMPS && VAMPS.act) VAMPS.act(d); }
@@ -248,7 +260,9 @@
   var CHANCE = { play: .8, end: .6, light: .85, vamp: .85, replay: .9, color: .6, mode: .9, sent: 1, studios: .7, people: .55, missions: .65, back: 1, handover: 1 };
   var seen = Date.now(), nextPeek = Date.now() + 14000, nextOut = 0, lastMoment = 0;
   ["pointermove", "pointerdown", "keydown", "wheel", "touchstart", "scroll"].forEach(function (e) { window.addEventListener(e, function () { seen = Date.now(); }, { passive: true, capture: true }); });
-  function ok() { var a = document.activeElement, p = document.getElementById("colors"); return mode !== "off" && document.visibilityState === "visible" && !window.VAMPY.busy() && !document.querySelector("dialog[open]") && (!p || p.hidden) && !(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) && Date.now() > quietTo; }
+  // ONE conversation at a time. While somebody is asking you something, or telling you something you're tapping through, nobody else walks in, talks or takes over.
+  var event = false; function locked(x) { return !x && event || !!(chat && chat.tree) || cast.some(function (a) { return a.told || a.say && a.say.classList.contains("asks"); }); }
+  function ok() { var a = document.activeElement, p = document.getElementById("colors"); return mode !== "off" && !locked() && document.visibilityState === "visible" && !window.VAMPY.busy() && !document.querySelector("dialog[open]") && (!p || p.hidden) && !(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) && Date.now() > quietTo; }
   function free() { var on = present(); return WHO.filter(function (w) { return on[w] != null && !cast.some(function (a) { return a.who === w; }); }); }
   function enter(who, way, till) {
     var twin = cast.filter(function (q) { return q.who === who; })[0]; if (twin) { if (!twin.peek && !twin.leaving) return twin; gone(twin); } // never two of the same person
@@ -263,7 +277,7 @@
   }
   function maybeSecond(a, x) { if (mode !== "on" || cast.length > 1 || Math.random() > .75) return; second(a, x); }
   function second(a, x) { // someone they work with walks in, does their own thing, then the two of them get talking
-    var f = free(); if (!f.length || a.dead || a.leaving) return false; var b = enter(pick(f), a.on === "floor" ? pick(["walk", "walk", "pop"]) : null); a.till = b.till = Date.now() + 40000;
+    var f = free(); if (!f.length || a.dead || a.leaving || locked()) return false; var b = enter(pick(f), a.on === "floor" ? pick(["walk", "walk", "pop"]) : null); a.till = b.till = Date.now() + 40000;
     setTimeout(function () { if (!a.dead && !b.dead && !a.leaving && !b.leaving && ok()) { if (!talk(a, b, x)) a.till = b.till = Date.now() + 5000; } }, rnd(5200, 8200)); return b;
   }
   function peek() { // easter eggs: half a face or just a hand. Catch them and they come out.
@@ -273,16 +287,24 @@
     else { var up = a.who === "king" ? 104 : 92; play(a, "idle"); a.y = H + 150 * a.s; a.steps = [{ tick: function (q, dt, t) { q.y = H + (150 - up * Math.min(1, t / 170)) * q.s; return t > 170; } }, wait(900, "idle"), { ms: 700, go: function (q) { q.dir = -q.dir; play(q, "look"); } }, { ms: 800, go: function (q) { q.dir = -q.dir; play(q, "look"); } }, wait(700, "idle")]; }
     a.steps.push({ ms: 0, end: function (q) { q.steps = [duck(q), { ms: 0, end: gone }]; } }); return a;
   }
+  function leaveSoon(a) { a.till = Date.now() + 1200; }
   function poked(a) {
-    if (a.leaving || chat && (chat.a === a || chat.b === a)) return; if (a.quiet) return;
-    var pay = !a.talking && window.VAMPS && VAMPS.claimFor && VAMPS.claimFor(a.who); if (pay) { a.owes = false; if (a.peek) { a.peek = false; a.hit.classList.remove("egg"); a.steps = []; settle(a); } a.till = Date.now() + 20000; pay.done(); whenReady(a, function () { speak(a, pay.say, function () { hush(a); feel(a, "gem", 2600); a.till = Date.now() + 5000; }, { mood: "ex" }); }); return; }
-    if (a.peek) { var w = a.who, x = Math.max(L + 60, Math.min(W - 60, a.x)); gone(a); var b = Actor(w); b.till = Date.now() + 18000; b.x = x; lane(b, 1); b.y = H + 100 * b.s; b.steps = hop(x, floorOf(b), b.s, 440, "floor", 40 * b.s).concat([wait(500, "wave")]); whenReady(b, function () { var l = lineFor("caught", null, w) || lineFor("poke", null, w); speak(b, l ? l[2] : "Hm?", function () { hush(b); maybeSecond(b); }, { when: "caught" }); }); window.dispatchEvent(new CustomEvent("vamp:caught", { detail: w })); return; }
-    if (a.talking || a.after) return; var l = lineFor(a.doing && Math.random() < .6 ? a.doing : "poke", null, a.who) || lineFor("poke", null, a.who); a.till = Math.max(a.till, Date.now() + 9000); a.steps = a.steps.filter(function (s) { return s.tick; }); var fav = window.VAMPS && VAMPS.offer && Math.random() < .4 ? VAMPS.offer([a.who]) : null; if (fav) { ask(fav, null, a); return; } var t = Math.random() < .55 ? pick(treeFor("poke", a.who).concat(treeFor("idle", a.who))) : null; if (t) { ask(t, null, a); return; } whenReady(a, function () { speak(a, l ? l[2] : "Hm?", function () { hush(a); }, { when: l ? l[1] : "poke" }); });
+    if (a.held || a.spin) { if (a.spin && a.spin.save) a.spin.save(); return; } if (a.leaving || a.quiet) return;
+    if (a.say && !a.say.classList.contains("asks") && a.next && !(chat && chat.b)) { a.next(); return; } // tapping them is the same as the arrow
+    if (chat && (chat.a === a || chat.b === a)) return; if (locked()) return; // somebody else has the floor
+    var pay = !a.talking && window.VAMPS && VAMPS.claimFor && VAMPS.claimFor(a.who); if (pay) { a.owes = false; if (a.peek) { a.peek = false; a.hit.classList.remove("egg"); a.steps = []; settle(a); } a.till = Date.now() + 30000; pay.done(); whenReady(a, function () { a.told = true; speak(a, pay.say, function () { a.told = false; hush(a); feel(a, "gem", 2600); a.till = Date.now() + 5000; }, { mood: "ex", solo: true }); }); return; }
+    if (a.peek) { var w = a.who, x = Math.max(L + 60, Math.min(W - 60, a.x)); gone(a); var b = Actor(w); b.till = Date.now() + 18000; b.x = x; lane(b, 1); b.y = H + 100 * b.s; b.steps = hop(x, floorOf(b), b.s, 440, "floor", 40 * b.s).concat([wait(500, "wave")]); whenReady(b, function () { var l = lineFor("caught", null, w) || lineFor("poke", null, w); if (window.VAMPB) VAMPB.ev("found", { who: w }); speak(b, l ? l[2] : "Hm?", function () { hush(b); maybeSecond(b); }, { when: "caught" }); }); window.dispatchEvent(new CustomEvent("vamp:caught", { detail: w })); return; }
+    if (a.talking) return; var t0 = Date.now(); a.taps = (a.taps || []).filter(function (t) { return t0 - t < 60000; }); a.taps.push(t0); a.till = Math.max(a.till, t0 + 14000); a.steps = a.steps.filter(function (s) { return s.tick; });
+    if (a.taps.length > 9 && !a.fed) { a.fed = true; if (window.VAMPB) VAMPB.ev("annoy", { who: a.who }); whenReady(a, function () { a.told = true; speak(a, pick(["Okay. That's enough poking.", "I'm out of things to say. That's a first.", "You've heard everything. Go make some of it up."]), function () { a.told = false; hush(a); leaveSoon(a); }, { mood: "vein", solo: true }); }); return; }
+    var k = a.turn = (a.turn || 0) + 1, fav = window.VAMPS && VAMPS.offer && (k === 1 ? Math.random() < .35 : k % 3 === 0) ? VAMPS.offer([a.who]) : null; if (fav) { ask(fav, null, a); return; }
+    var t = k % 2 === 0 || Math.random() < .4 ? pick(treeFor("poke", a.who).concat(treeFor("idle", a.who))) : null; if (t) { ask(t, null, a); return; }
+    var tk = k > 1 || Math.random() < .5 ? talkFor(a.who) : null; if (tk) { whenReady(a, function () { tellAll(a, tk.say, tk.mood, function () { if (window.VAMPB) VAMPB.ev("talk-end", { who: a.who }); }); }); return; }
+    var l = lineFor(a.doing && Math.random() < .6 ? a.doing : "poke", null, a.who) || lineFor("poke", null, a.who); whenReady(a, function () { speak(a, l ? l[2] : "Hm?", function () { hush(a); }, { when: l ? l[1] : "poke", solo: true }); });
   }
   setInterval(function () { // once a second: is it time for somebody?
     if (!ok()) { if (window.VAMPY.busy() || document.querySelector("dialog[open]")) { seen = Date.now(); nextPeek = Math.max(nextPeek, seen + 9000); } // give it a beat after a tour or a box closes
-      if (cast.length && mode !== "off" && !cast.some(function (a) { return a.owes; }) && (window.VAMPY.busy() || document.querySelector("dialog[open]"))) clear(); return; }
-    if (chat && chat.tree) return; var now = Date.now(), still = now - seen, on = cast.filter(function (a) { return !a.leaving; }), chill = mode === "chill";
+      if (cast.length && mode !== "off" && !event && !cast.some(function (a) { return a.owes; }) && (window.VAMPY.busy() || document.querySelector("dialog[open]"))) clear(); return; }
+    if (locked()) return; var now = Date.now(), still = now - seen, on = cast.filter(function (a) { return !a.leaving; }), chill = mode === "chill";
     if (!on.length) {
       if (still > (chill ? 45000 : 13000) && now - lastLeft > (chill ? 60000 : 5000)) { var tr = now - lastAsk > (chill ? 900000 : 150000) ? window.VAMPS && VAMPS.offer && Math.random() < .5 && VAMPS.offer(Object.keys(present())) || pick(treeFor("idle")) : null; if (tr) { ask(tr); return; } var l = pick(song && song.on ? ["play", song.type || "idle", shift()] : ["idle", shift(), facts().late ? "late" : "idle", facts().morning ? "morning" : "idle"]); if (Math.random() < .45) { var f = free(); if (f.length) { var a = enter(pick(f)); if (!chill) setTimeout(function () { maybeSecond(a); }, 5200); } } else if (!visit(l)) visit("idle"); }
       else if (now > nextPeek) { nextPeek = now + rnd(chill ? 90000 : 22000, chill ? 160000 : 44000); peek(); }
@@ -290,16 +312,17 @@
   }, 1000);
   function clear() { chat = null; cast.slice().forEach(function (a) { if (a.peek) gone(a); else leave(a); }); }
   function moment(type, d) {
-    d = d || {}; if (type === "play" && d.song) { song = d.song; song.on = true; } if (type === "end" || type === "stop") { if (song) song.on = false; } if (type === "stop") return;
+    d = d || {}; if (type === "play" && d.song) { song = d.song; song.on = true; } if (type === "end" || type === "stop") { if (song) song.on = false; } if (type === "stop") return; if (type === "play" && window.VAMPB && d.song && VAMPB.taste(d.song)) return;
     if (type === "vote") { if (chat && !chat.tree) { chat = null; cast.forEach(function (a) { hush(a); a.till = Date.now() + 1500; }); } return; }
     state = {}; state[type] = 1; setTimeout(function () { delete state[type]; }, 20000);
+    if (locked() && !BIG[type]) return;
     if (BIG[type]) { setTimeout(function () { hold(type, d, Date.now() + 90000); }, 700); return; }
     if (mode === "chill" || cast.some(function (a) { return !a.peek; }) || Date.now() - lastMoment < 12000) return;
     if (Math.random() < (CHANCE[type] || .5)) { lastMoment = Date.now(); setTimeout(function () { visit(type, d); }, type === "play" ? 2400 : 500); }
   }
-  function hold(type, d, until) { if (chat && chat.tree && Date.now() < until) { setTimeout(function () { hold(type, d, until); }, 1000); return; } if (document.querySelector("dialog[open]")) { if (Date.now() < until) setTimeout(function () { hold(type, d, until); }, 500); return; } state[type] = 1; var w = cast.length ? 1100 : 0; if (w) clear(); setTimeout(function () { var t = pick(treeFor(type)); if (t && ok()) ask(t); else visit(type, d, null, pick(["pop", "walk"])); }, w); }
+  function hold(type, d, until) { if (locked() && Date.now() < until) { setTimeout(function () { hold(type, d, until); }, 1000); return; } if (document.querySelector("dialog[open]")) { if (Date.now() < until) setTimeout(function () { hold(type, d, until); }, 500); return; } state[type] = 1; var w = cast.length ? 1100 : 0; if (w) clear(); setTimeout(function () { var t = pick(treeFor(type)); if (t && ok()) ask(t); else visit(type, d, null, pick(["pop", "walk"])); }, w); }
   window.addEventListener("vamp:moment", function (e) { moment(e.detail.type, e.detail); });
-  window.addEventListener("hashchange", function () { var h = location.hash.slice(1), m = { shop: "shop", studios: "studios", missions: "missions", artists: "people", producers: "people", members: "people" }[h]; if (chat && chat.tree && chat.tree.when.split("+")[0] !== m && /shop|people|studios/.test(chat.tree.when)) clear(); cast.forEach(function (a) { if (a.on === "ledge") leave(a); }); if (m) { var t = Date.now() - lastAsk > 60000 && !cast.length && ok() ? pick(treeFor(m)) : null; if (t && mode === "on") setTimeout(function () { if (ok() && !cast.length) ask(t); }, 2600); else moment(m); } });
+  window.addEventListener("hashchange", function () { var h = location.hash.slice(1), m = { shop: "shop", studios: "studios", missions: "missions", artists: "people", producers: "people", members: "people" }[h]; cast.forEach(function (a) { if (a.on === "ledge") leave(a); }); if (m) { var t = Date.now() - lastAsk > 60000 && !cast.length && ok() ? pick(treeFor(m)) : null; if (t && mode === "on") setTimeout(function () { if (ok() && !cast.length) ask(t); }, 2600); else moment(m); } });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && cast.length) clear(); });
   window.addEventListener("resize", size); size(); art();
   var been = Number(store("vamp-last") || 0); store("vamp-last", String(Date.now()));
@@ -313,9 +336,9 @@
   function hours(w, day) { return plan(day).filter(function (b) { return b.who === w; }).map(function (b) { return clock(b.a) + " to " + clock(b.b); }); }
   function fillPanel() {
     var on = present(), sh = shift(), n = miami(), boss = BOSS[sh], later = WHO.filter(function (w) { return on[w] == null; }).map(function (w) { return [w, nextIn(w)]; }).filter(function (q) { return q[1] != null; }).sort(function (p, q) { return p[1] - q[1]; }); panel.textContent = ""; panel.dataset.shift = sh;
-    var hd = el("div", "tm-h"); hd.appendChild(el("span", "", "current shift")); hd.appendChild(el("b", "", sh)); hd.appendChild(el("small", "", K.CAST[boss].name + " is running it till " + (sh === "day" ? "8 PM" : "8 AM"))); panel.appendChild(hd);
+    var hd = el("div", "tm-h"); hd.appendChild(el("span", "", "current shift")); hd.appendChild(el("b", "", sh)); var cupE = el("i", "cup " + sh); cupE.setAttribute("aria-hidden", "true"); hd.appendChild(cupE); var sw = el("button", "staffsw"); sw.type = "button"; sw.setAttribute("role", "switch"); sw.setAttribute("aria-checked", String(mode !== "off")); sw.setAttribute("aria-label", "Staff on the screen"); sw.appendChild(el("span", "", "staff")); sw.appendChild(el("i")); sw.addEventListener("click", function () { setMode(mode === "off" ? "on" : "off"); }); hd.appendChild(sw); hd.appendChild(el("small", "", K.CAST[boss].name + " is running it till " + (sh === "day" ? "8 PM" : "8 AM"))); panel.appendChild(hd);
     var row = el("div", "tm-f"); WHO.slice().sort(function (p, q) { return (on[q] != null) - (on[p] != null) || (q === boss) - (p === boss); }).forEach(function (w) { var b = el("button", on[w] != null ? "in" : ""); b.type = "button"; b.appendChild(faceOf(w)); var nx = nextIn(w), t = K.CAST[w].name + (on[w] != null ? ", here till " + clock(n.min + on[w]) : ", back at " + clock(nx)); b.title = t; b.setAttribute("aria-label", t + (on[w] != null ? ". Tap to call them over" : "")); if (w === boss) b.classList.add("boss");
-      b.addEventListener("click", function () { if (on[w] == null) { note.textContent = K.CAST[w].name + " is off. Back at " + clock(nx) + "."; return; } var m = document.getElementById("side"); if (m && m.classList.contains("open")) document.getElementById("menu").click(); if (mode === "off" || cast.some(function (a) { return a.who === w; })) return; quietTo = 0; var a = enter(w, pick(["walk", "pop", "pop"])); whenReady(a, function () { var l = lineFor("called", null, w) || lineFor("poke", null, w); speak(a, l ? l[2] : "Yeah?", function () { hush(a); maybeSecond(a); }, { when: "called" }); }); }); row.appendChild(b); }); panel.appendChild(row);
+      b.addEventListener("click", function () { if (on[w] == null) { note.textContent = K.CAST[w].name + " is off. Back at " + clock(nx) + "."; return; } var m = document.getElementById("side"); if (m && m.classList.contains("open")) document.getElementById("menu").click(); if (locked()) { note.textContent = "Hold on, somebody's talking to you."; return; } if (mode === "off" || cast.some(function (a) { return a.who === w; })) return; quietTo = 0; var a = enter(w, pick(["walk", "pop", "pop"])); whenReady(a, function () { var l = lineFor("called", null, w) || lineFor("poke", null, w); speak(a, l ? l[2] : "Yeah?", function () { hush(a); maybeSecond(a); }, { when: "called" }); }); }); row.appendChild(b); }); panel.appendChild(row);
     var note = el("p", "tm-n", later.length ? "Next in: " + K.CAST[later[0][0]].name + " at " + clock(later[0][1]) : "Everybody's here"); note.setAttribute("aria-live", "polite"); panel.appendChild(note);
     var tg = el("button", "fold", "schedule"); tg.type = "button"; tg.setAttribute("aria-expanded", sched ? "true" : "false"); tg.setAttribute("aria-controls", "tm-s"); var ul = el("ul", "tm-s"); ul.id = "tm-s"; ul.hidden = !sched;
     tg.addEventListener("click", function () { sched = !sched; store("vamp-sched", sched ? "1" : "0"); ul.hidden = !sched; tg.setAttribute("aria-expanded", sched ? "true" : "false"); if (sched) ul.scrollIntoView({ block: "nearest" }); });
@@ -327,17 +350,41 @@
     var sh = shift(); if (sh !== shiftNow) { shiftNow = sh; if (mode === "on" && ok()) { clear(); setTimeout(function () { var a = enter(BOSS[sh], "walk", 40000), o = BOSS[sh === "day" ? "night" : "day"]; if (present()[o] != null) { var b = enter(o, "walk", 40000); setTimeout(function () { talk(a, b); }, 5200); } }, 1500); } } }
   setInterval(tickPanel, 15000);
 
+  // =====================================================================
+  //  EVENTS: TEMPO takes somebody, or a shift lead scoops somebody up. One at a time, never over a conversation
+  // =====================================================================
+  var EV = K.EVENTS || {}, lastEvent = Date.now();
+  function eventReady() { return mode === "on" && !CALM && ok() && !chat && !(window.VAMPY && VAMPY.busy()); }
+  function someone() { var l = cast.filter(function (a) { return a.on === "floor" && !a.peek && !a.leaving && !a.owes && !a.air && !a.say; }); return l.length ? pick(l) : null; }
+  function yell(a, text) { hush(a); var b = el("div", "cw-say yell"), n = el("b", "", K.CAST[a.who].name), p = el("p", "", edited(text)); b.dataset.who = a.who; b.appendChild(n); b.appendChild(p); layer.appendChild(b); a.say = b; live.textContent = K.CAST[a.who].name + ": " + text; }
+  function abduct(a) { // the planet parks over them, the light comes down, and up they go, round and round
+    if (!window.VAMPORB || !VAMPORB.grab || !(a = a || someone())) return false; var who = a.who, w = pick((EV.up || {})[who] || ["Hey!"]); event = true; lastEvent = Date.now(); a.steps = []; play(a, "look"); a.till = Infinity; feel(a, "ex", 1600);
+    if (!VAMPORB.grab(Math.max(L + 90, Math.min(W - 90, a.x)), Math.max(barBottom() + 90, H * .3), function (o) {
+      if (a.dead) { event = false; o.done(); return; } a.steps = []; play(a, "jump"); yell(a, w); var t = 0, y0 = a.y, x0 = a.x, saved = false; a.spin = { save: function () { if (saved) return; saved = true; } }; a.k = 1; beam = { o: o, a: a };
+      o.tap = function () { a.spin && a.spin.save(); }; a.steps = [{ tick: function (q, dt) { t += dt / 2.9; if (saved) return true; var k = Math.min(1, t), e = k * k, p = o.at(), an = k * k * 17, rr = 62 * Math.sin(k * Math.PI) * (1 - k * .4); q.k = 1 - .88 * e; q.x = x0 + (p[0] - x0) * e + Math.sin(an) * rr; q.y = y0 + (p[1] + 62 * q.s * q.k - y0) * e; q.rot = an; return k >= 1; }, end: function (q) {
+        beam = null; hush(q); if (saved) { q.spin = null; q.rot = 0; q.k = 1; o.done(pick(EV.saved || ["Fine."])); var v = 0; q.air = true; play(q, "jump"); q.steps = [{ tick: function (z, dt2) { v += 1900 * dt2; z.y = Math.min(y0, z.y + v * dt2); return z.y >= y0; }, end: function (z) { z.air = false; puff(z.x, z.y, z.s, 14); } }, wait(400, "land")]; event = false; q.till = Date.now() + 14000; if (window.VAMPB) VAMPB.ev("abducted", { who: who }); whenReady(q, function () { speak(q, "You got me out. I owe you one.", function () { hush(q); }, { mood: "heart", solo: true }); }); return; }
+        o.done(); gone(q); setTimeout(function () { event = false; if (!ok()) return; var b = enter(who, who === "king" ? "pop" : "drop", 22000); whenReady(b, function () { speak(b, pick((EV.back || {})[who] || ["I'm back."]), function () { hush(b); maybeSecond(b); }, { mood: "q", solo: true }); }); }, 5200); } }];
+    })) { event = false; a.till = Date.now() + 8000; return false; } return true;
+  }
+  var beam = null; function drawBeam(now) { if (!beam || beam.a.dead) return; var p = beam.o.at(), a = beam.a, w0 = 16, w1 = 74 * a.s, y1 = Math.min(H, floorOf(a)), n = 30, c = window.VAMPT.rgb(window.VAMPT.get().wl).join(","); for (var i = 0; i < n; i++) { var k = i / n, y = p[1] + 34 + (y1 - p[1] - 34) * k, hh = (y1 - p[1] - 34) / n + 1, ww = w0 + (w1 - w0) * k; g.fillStyle = "rgba(" + c + "," + (.3 - .17 * k + ((i + Math.floor(now / 70)) % 5 === 0 ? .09 : 0)).toFixed(3) + ")"; g.fillRect(Math.round(p[0] - ww), Math.round(y), Math.round(ww * 2), Math.ceil(hh)); } dirty.push([p[0] - w1 - 4, p[1], w1 * 2 + 8, y1 - p[1] + 8]); }
+  function scoop(a) { // HALO or Vampy drops in, grabs them by the collar and carries them off the top of the screen
+    if (!window.VAMPY || !VAMPY.scoop || !(a = a || someone())) return false; event = true; lastEvent = Date.now(); a.steps = []; play(a, "look"); a.till = Infinity; var lead = VAMPY.lead(), who = a.who, h = head(a);
+    if (!VAMPY.scoop({ x: h.x, y: h.y }, pick((EV.scoop || {})[lead] || ["Come on."]), function (pos) { if (a.dead) return; a.held = true; a.k = 1; play(a, "jump"); yell(a, pick((EV.held || {})[who] || ["Hey!"])); var s = snap(a.s); a.steps = [{ tick: function (q, dt, t) { var p = pos(); q.x = p.x; q.y = p.y + 128 * s; q.rot = Math.sin(t / 130) * .12; return false; } }]; }, function () { if (!a.dead) gone(a); event = false; })) { event = false; a.till = Date.now() + 6000; return false; } return true;
+  }
+  setInterval(function () { if (Date.now() - lastEvent < 170000 || !eventReady() || Date.now() - seen > 90000) return; var a = someone(); if (!a) return; if (Math.random() < .3) { if (Math.random() < .62) abduct(a); else scoop(a); } }, 9000);
+  K.abduct = abduct; K.scoop = scoop;
   // ---------- crew switch: on, chill (rarely, no chats), off (nobody, and Vampy lies still) ----------
-  function setMode(m) { mode = m; store("vamp-crew", m); if (m === "off") clear(); window.VAMPY.rest(m === "off"); }
+  function setMode(m) { mode = m; store("vamp-crew", m); document.querySelectorAll(".staffsw").forEach(function (b) { b.setAttribute("aria-checked", String(m !== "off")); }); if (m === "off") { event = false; beam = null; cast.slice().forEach(gone); chat = null; } window.VAMPY.rest(m === "off"); }
   if (mode === "off") setTimeout(function () { window.VAMPY.rest(true); }, 1200);
   K.mode = function (m) { if (m) setMode(m); return mode; };
   K.panel = function () { if (!panel) { panel = el("section", "team"); panel.setAttribute("aria-label", "Who's on shift"); fillPanel(); onNow = ""; } return panel; };
-  K.shift = shift; K.present = present; K.ask = function (id) { var t = (K.TREES || []).filter(function (q) { return q.id === id; })[0]; if (cast.length) clear(); quietTo = 0; return ask(t); }; K.moment = moment; K.FX = FX; K.AN = AN;
+  K.locked = locked; K.shift = shift; K.present = present; K.ask = function (id) { var t = (K.TREES || []).filter(function (q) { return q.id === id; })[0]; if (cast.length) clear(); quietTo = 0; return ask(t); }; K.moment = moment; K.FX = FX; K.AN = AN;
   // somebody who owes you: they turn up on the right page and stand there with a gem over their head till you talk to them
-  K.wait = function (who) { var here = cast.filter(function (q2) { return q2.who === who && !q2.leaving; })[0]; if (here && !here.peek) { here.owes = true; here.till = Date.now() + 90000; return here; } if (window.VAMPY.busy() || document.querySelector("dialog[open]") || document.visibilityState !== "visible") return null; cast.slice().forEach(function (a) { if (a.peek) gone(a); else leave(a); }); chat = null; var a = enter(who, "pop", 90000); a.owes = true; a.quiet = false; return a; };
+  K.wait = function (who) { var here = cast.filter(function (q2) { return q2.who === who && !q2.leaving; })[0]; if (here && !here.peek) { here.owes = true; here.till = Date.now() + 90000; return here; } if (locked() || window.VAMPY.busy() || document.querySelector("dialog[open]") || document.visibilityState !== "visible") return null; cast.slice().forEach(function (a) { if (a.peek) gone(a); else leave(a); }); chat = null; var a = enter(who, "pop", 90000); a.owes = true; a.quiet = false; return a; };
   setInterval(function () { cast.forEach(function (a) { if (a.owes && !a.fx && !a.say && !a.leaving) feel(a, "gem", 2300); }); }, 2600);
+  K.near = function (who, text, mood) { var a = cast.filter(function (q) { return q.who === who && !q.peek && !q.leaving; })[0]; if (locked()) return false; if (!a) { if (!ok()) return false; a = enter(who, pick(["walk", "pop"]), 14000); } whenReady(a, function () { speak(a, text, function () { hush(a); }, { mood: mood }); }); return true; }; K.seeing = function (who) { return cast.filter(function (q) { return q.who === who && !q.peek; })[0] || null; }; K.feel = feel; K.show = function (who) { var a = K.seeing(who); if (a) a.see = Date.now(); };
   K.askTree = function (t, a) { return ask(t, null, a); };
-  K.say = function (who, text, mood) { if (mode === "off" || !ok()) return; if (cast.length) clear(); setTimeout(function () { if (!ok()) return; var a = enter(who, "pop", 12000); whenReady(a, function () { speak(a, text, function () { hush(a); }, { mood: mood }); }); }, cast.length ? 1000 : 0); };
+  K.say = function (who, text, mood) { if (locked()) { setTimeout(function () { K.say(who, text, mood); }, 3000); return; } if (mode === "off" || !ok()) return; if (cast.length) clear(); setTimeout(function () { if (!ok()) return; var a = enter(who, "pop", 12000); whenReady(a, function () { speak(a, text, function () { hush(a); }, { mood: mood }); }); }, cast.length ? 1000 : 0); };
   // ---------- outfits: recolors one row of the crew sheet. tint: black ice blood gold, or null for normal ----------
   var skins = {}, base = null, TINT = { black: function (l, h, s) { return s > .35 && l > .45 ? null : [l * .5, l * .48, l * .56]; }, ice: function (l) { return [l * .55 + .02, l * .82 + .05, Math.min(1, l * 1.1 + .12)]; }, blood: function (l, h, s) { return h > 215 && h < 345 && s > .25 ? [Math.min(1, l * 1.5 + .12), l * .22, l * .3] : null; }, gold: function (l) { return [Math.min(1, l * 1.55 + .06), Math.min(1, l * 1.12 + .02), l * .32]; } };
   function dye(x, row, tint) { var d = x.getImageData(0, row * FH, FW * COLS, FH), a = d.data, f = TINT[tint]; for (var i = 0; i < a.length; i += 4) { if (a[i + 3] < 200) continue; var R = a[i] / 255, G = a[i + 1] / 255, B = a[i + 2] / 255, mx = Math.max(R, G, B), mn = Math.min(R, G, B), l = (mx + mn) / 2, s = mx === mn ? 0 : (mx - mn) / (1 - Math.abs(2 * l - 1)), h = 0; if (l < .07) continue; if (mx !== mn) { h = mx === R ? (G - B) / (mx - mn) : mx === G ? 2 + (B - R) / (mx - mn) : 4 + (R - G) / (mx - mn); h = (h * 60 + 360) % 360; }
@@ -359,5 +406,5 @@
   K.spark = function (x, y) { // bits of music TEMPO leaves behind it
     if (CALM) return; var c = window.VAMPT.get(), n = Math.random() < .3; dust.push({ x: x, y: y, vx: rnd(-8, 8), vy: rnd(6, 26), a: 1, z: n ? 3 : 2, c: window.VAMPT.rgb(Math.random() < .5 ? c.wl : c.wv).join(","), d: .9, sway: 10, note: n }); wake();
   };
-  K.test = { visit: visit, enter: enter, peek: peek, talk: function (p, q) { var a = enter(p, "pop", 60000), b = enter(q, "walk", 60000); setTimeout(function () { talk(a, b); }, 4200); return [a, b]; }, cast: function () { return cast; }, here: function () { return cast.map(function (a) { return a.who; }); }, chatting: function () { return !!chat; }, speak: speak, clear: clear, leave: leave, plan: plan, clock: clock, time: function (min) { fake = min; onNow = ""; tickPanel(); } };
+  K.test = { visit: visit, enter: enter, peek: peek, talk: function (p, q) { var a = enter(p, "pop", 60000), b = enter(q, "walk", 60000); setTimeout(function () { talk(a, b); }, 4200); return [a, b]; }, cast: function () { return cast; }, here: function () { return cast.map(function (a) { return a.who; }); }, chatting: function () { return !!chat; }, speak: speak, poke: poked, abduct: abduct, scoop: scoop, tell: tellAll, clear: clear, leave: leave, plan: plan, clock: clock, time: function (min) { fake = min; onNow = ""; tickPanel(); } };
 })();

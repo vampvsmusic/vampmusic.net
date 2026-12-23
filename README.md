@@ -21,7 +21,7 @@ THE VAMP NETWORK, served by GitHub Pages at https://vampmusic.net
 ## Look and voting
 - `vampy.js` / `vampy.css`: Vampy, the tour, the quest cutscene and the logo intro. Edit `TOUR` and `QUESTS` to change lines. Art is in `art/`, drawn by the scripts in `tools/`.
 - `theme.js`: colourways (two colours each). Add one to `LIST`.
-- `wave.js`: waveform voting, 96 exact spots per song, LIGHT on top and VAMP below, a tap also jumps the song there. Totals live in the `waves` table. Anyone can spam it, so never use it to pick a winner.
+- `wave.js`: waveform voting. The song is cut into 24 parts (`PARTS`). Tapping the wave jumps the song there, LIGHT is the button on top and VAMP the one below, and each person gets one vote per part. Until people sign in that's only enforced on their own device, so never use it to pick a winner.
 - `aura.js`: the glow on lines near the mouse. `COOL` lower = slower fade.
 
 ## Behind the scenes
@@ -49,3 +49,11 @@ THE VAMP NETWORK, served by GitHub Pages at https://vampmusic.net
 - `supabase/migrations/20261230_social.sql`: the real tables. Not run. Tested: nobody can mint gems, open somebody else's coffin or read somebody else's messages.
 - `tools/dialogue.js`: the page where every crew line can be edited (preview only).
 Before it can go live: sign-in, `social.js` talking to those tables, somebody watching reports, and a payment company for cash gifts.
+
+## Relationships, the main story and studios
+- `bond-lines.js`: levels, what each person likes to hear, what moves the number, longer talks, the main story (The key to Studio B), events and studio furniture. Words and numbers only.
+- `bond.js`: keeps the number and draws the person's card. It never drops below a level you've reached.
+- `room.js`: your studio and your character. `sky.js`: the shooting stars.
+- Vamp Girl is drawn from Javi's painting by `tools/girl.py`, the front desk by `tools/desk.py`, furniture and the visitor's character by `tools/room.py`.
+- `supabase/migrations/20261231_bonds_rooms_votes.sql`: genre on uploads, one vote per part, relationships and studios. Not run. Tested on a pretend copy (16 checks).
+- Javi writes in a sheet called "VAMP characters and dialogue". `tools/sheet.mjs` and `tools/sheet.py` made it. New rows are marked New: put them in exactly as he wrote them, then mark them In the game.

@@ -61,33 +61,19 @@ def cans(f,c,t,r=18,top=-23,disc=1,pad='1a1830',y=-1,face=None):
     f.put(f.P([(-r-3,y-6),(-r+1,y-7),(-r+1,y+9),(-r-3,y+8)]),pad,1,0,0); f.put(f.E(-r-6,y-6,-r-1,y+8),c,1,1,1)
     f.put(f.P([(r-1,y-8),(r+3,y-7),(r+3,y+10),(r-1,y+10)]),pad,1,0,0); f.put(f.E(r,y-8,r+9,y+10),c,1,1,1)
     if disc: f.put(f.E(r+3,y-4,r+7,y+6),mul(c,.7),0,0,0); f.box(up(c,.6),r+4,y-3,r+5,y-1)
-EYE={'open':["..kkkkkkk..","kkkkkkkkkkk",".kwdddddwkk","..wdhhddw.k","..wdhhddw..","..wdddvvw..","..wdvvvlw..","..wdvvllw..","...dvlld...","...rrrrr..."],
- 'half':["k..kkkkkk..",".kkssssssk.","kkkkkkkkkkk",".kkdhhddwkk","..wdhhddw..","..wdddvvw..","..wdvvvlw..","...dvlld...","...rrrrr..."],
- 'shut':["...........","...........","...........","k.........k",".k.......k.","..kkkkkkk..",".k..k.k..k."],
- 'joy':["...........","...........","...kkkkk...","..kk...kk..",".kk.....kk.",".k.......k."]}
+import os
+GH=np.array(Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'girl-head.png')).convert('RGBA')); GF=dict(calm=0,blink=1,talk1=2,talk2=3,smirk=4,wink=5,joy=6)
 def girl_head(f,t=2,blink=0,talk=0,mood='half',lag=0,part='front'):
-    """from the painting: chin up, heavy lids with a flicked lash, full lips, wispy bangs, purple running to pink, one hot orange strand"""
-    H0,H1,H2,H3,H4='2a1c66','4a2fae','8a3fd0','e0218a','ff5f9e'; S,S1='de9270','b9674f'
-    G=[(-99,H1),(4,H2),(17,H3),(36,H4)]
-    if part=='back':
-        f.grad(f.P([(-19,-14),(0,-24),(19,-14),(23,6),(24+lag,30),(22+lag,49),(17+lag,40),(14+lag,53),(8+lag,42),(-8+lag,42),(-13+lag,54),(-16+lag,41),(-22+lag,50),(-24+lag,28),(-22,6)]),G)
-        f.put(f.P([(-4,14),(4,14),(5,26),(-5,26)]),S1,1,0,0); return
-    f.put(f.P([(-16,-13),(-17,1),(-14,7),(-8,14),(-2,18),(3,18),(9,14),(14,7),(17,1),(16,-13),(0,-20)]),S)
-    f.box('f08c78',-14+t,8,-10+t,9); f.box('f08c78',9+t,8,12+t,9); f.box('ffc9b0',-13+t,7,-12+t,7)
-    m='shut' if blink else mood; pal=dict(k='k',s='8a3f7a',d='3b1487',v='9550f0',l='e2b8ff',h='ffffff',w='fff1ee',r=S1); y=-5 if m=='open' else -4
-    f.map(EYE[m],pal,-15+t,y); f.map(EYE['shut'] if blink==2 else EYE[m],pal,3+t,y if blink!=2 else -4,1)
-    b=1 if m=='open' else 0; f.ln('1c1440',[(-13+t,-8-b),(-6+t,-7-b)],2); f.ln('1c1440',[(5+t,-7-b),(12+t,-9-b)],2)
-    f.box(S1,t*1.4,7,t*1.4+1,7); f.box('5a2a34',10+t,11,10+t,11)
-    x=t*1.3
-    if talk==1: f.map([".pppp.","pmmmmp","pmwwmp",".pttp."],dict(p='e8488e',m='6b1034',w='ffffff',t='ff9cc4'),x-3,11)
-    elif talk==2: f.map([".pp.","pmmp","pmmp",".tt."],dict(p='e8488e',m='6b1034',t='ff9cc4'),x-2,11)
-    elif talk==3: f.map(["p.....p",".pp.pp.","..ppp.."],dict(p='c22d6d'),x-3,11)
-    else: f.map([".pp.pp.","ppppppp",".tthtt.","..ttt.."],dict(p='c93577',t='ff77ad',h='ffe3ef'),x-3,11)
-    f.grad(f.P([(-17,2),(-19,-10),(-12,-21),(0,-25),(12,-21),(19,-10),(17,2),(15,-9),(11,-6),(8,-13),(4,-8),(1,-14),(-3,-9),(-6,-13),(-10,-7),(-14,-10)]),[(-99,H0),(-22,H1)])
-    f.ln(H1,[(3,-12),(1,-4)],1); f.ln(H1,[(-7,-12),(-10,-3)],1)
-    f.ln('7f5ce6',[(-10,-18),(-5,-21),(3,-22)],2); f.ln('7f5ce6',[(-8,-16),(-3,-18)],1); f.ln('b79bff',[(-6,-20),(0,-21)],1)
-    f.grad(f.P([(-19,-8),(-16,-6),(-16,10),(-15+lag,31),(-18+lag,43),(-21+lag,28),(-20,8)]),G); f.grad(f.P([(19,-8),(16,-6),(17,10),(16+lag,30),(18+lag,44),(22+lag,28),(20,8)]),G)
-    f.ln('ff8a3d',[(-19,0),(-20+lag,26)],1); f.ln('ff8a3d',[(19,4),(20+lag,24)],1); cans(f,'ffc02e',t,20,-27)
+    """her real face, made from Javi's picture by girl.py. t below 0 turns her the other way, lag swings the loose ends of her hair"""
+    if part=='back': return
+    k='talk%d'%talk if talk in(1,2) else 'smirk' if talk==3 and not blink else 'joy' if mood=='joy' or blink and talk==3 else 'blink' if blink else 'calm'
+    h=GH[:,GF[k]*54:GF[k]*54+54]; flip=t<0; h=h[:,::-1] if flip else h; x0=round(f.o[0])-(25 if flip else 28); y0=round(f.o[1])-35
+    for y in range(90):
+        dx=round(lag*max(0,y-54)/18); Y=y0+y
+        if not 0<=Y<H: continue
+        for x in range(54):
+            X=x0+x+dx
+            if h[y,x,3] and 0<=X<W: f.a[Y,X]=h[y,x]
 def face(f,S,t,jaw=9,w=15,ear=0):
     if ear: f.put(f.P([(-w-3,-3),(-w+1,-3),(-w+1,6),(-w-2,4)]),S)
     f.put(f.P([(-w,-13),(-w,1),(-w+2,9),(-jaw,15),(-3,19),(4,19),(jaw,15),(w-2,9),(w,1),(w,-13),(0,-17)]),S)
@@ -179,7 +165,7 @@ def chain(f,w,y,n=3,c='ffc02e'):
     for i in range(-w,w+1,2): yy=y+n-abs(i)*n/w*1.0*abs(i)/w; f.box(c if (i//2)%2 else 'ffe28a',i-1,yy-1,i,yy)
 def bat(f,x,y,c='eef0f8'): f.map(["w...w...w","ww.www.ww","wwwwwwwww",".w.www.w.","....w...."],dict(w=c),x-4,y)
 C=dict( # sw shoulder half width, hw hip half width, lw leg width, aw arm width
- girl=dict(sw=12,hw=8,lw=8,aw=7,top='1d1b26',sleeve='1d1b26',leg='2a2636',shoe='f3f0fa',sole='ff5f9e',skin='d98a66',rim='ff7ac0',legL=39),
+ girl=dict(sw=16,hw=9,lw=11,aw=9,top='17151f',sleeve='17151f',leg='2b2440',shoe='f3f0fa',sole='ff4fa0',skin='e28a63',rim='ffd9ee',legL=39),
  king=dict(sw=23,hw=21,lw=15,aw=13,top='7a3aa6',sleeve='1b2140',leg='241f3c',shoe='2b2745',sole='ffb52e',skin='434093',rim='ff9a2e',legL=36,coat='1b2140'),
  rex=dict(sw=19,hw=16,lw=13,aw=11,top='1a1822',sleeve='15131b',leg='201d2c',shoe='15131b',sole='eef0f8',skin='9440bc',rim='d9b8ff',legL=37,coat='15131b'),
  fang=dict(sw=17,hw=11,lw=11,aw=9,top='ded6f2',sleeve='29306c',leg='1c2250',shoe='ff8a3d',sole='fff6ea',skin='96505e',rim='ff8a3d',legL=39,coat='29306c'),
@@ -203,10 +189,10 @@ def body(ch,P):
     HX,HY=CX+ox,hy; f.o=[HX,HY]; LT=g('legs',((-hw*.5,leg*.5),(-hw*.6,leg),(hw*.5,leg*.5),(hw*.6,leg)))
     SX=CX+ox+lean
     def leg_(i,k,ft):
-        f.o=[HX,HY]; lw=c['lw']; f.put(f.L([(i*hw*.5,-1),k,(ft[0],ft[1]-5)],[lw+2,lw+1,lw+5] if ch=='girl' else [lw+2,lw+4,lw+2]),c['leg'])
+        f.o=[HX,HY]; lw=c['lw']; f.put(f.L([(i*hw*.5,-1),k,(ft[0],ft[1]-5)],[lw+1,lw+2,lw+4] if ch=='girl' else [lw+2,lw+4,lw+2]),c['leg'])
         lo,hi_=mul(c['leg'],.55),up(c['leg'],.2); w=lw/2
         f.ln(lo,[(k[0]-w,k[1]-1),(k[0]+1,k[1]+1)],1); f.ln(lo,[(k[0]+w,k[1]+4),(k[0]-1,k[1]+5)],1); f.ln(hi_,[(k[0]-w+1,k[1]-6),(k[0]-w+1,k[1]-2)],1)
-        if ch!='girl': f.ln(lo,[(ft[0]-w,ft[1]-11),(ft[0]+w-2,ft[1]-10)],1); f.ln(lo,[(ft[0]-w+2,ft[1]-8),(ft[0]+w,ft[1]-7)],1)
+        f.ln(lo,[(ft[0]-w,ft[1]-11),(ft[0]+w-2,ft[1]-10)],1); f.ln(lo,[(ft[0]-w+2,ft[1]-8),(ft[0]+w,ft[1]-7)],1)
         if ch=='dino': f.put(f.L([(ft[0]-4,ft[1]-8),(ft[0]+4,ft[1]-8)],4),'7a86d6',1,0,1)
         if ch in('girl','silver'): f.ln('ff5f9e' if ch=='girl' else 'ff9a3d',[(k[0]+c['lw']/2-2,k[1]-5),(ft[0]+c['lw']/2-2,ft[1]-9)],1)
         shoe(f,ft[0],ft[1],c['shoe'],1 if sd or g('feet') else 0,c['sole'])
@@ -229,13 +215,13 @@ def body(ch,P):
     if sd: leg_(1,LT[2],LT[3]); hands['R']=arm(1,A[2],A[3],0); leg_(-1,LT[0],LT[1])
     else: leg_(-1,LT[0],LT[1]); leg_(1,LT[2],LT[3])
     f.o=[SX,sy]; hd=hy-sy; dx=HX-SX                                              # torso
-    if ch=='girl': f.put(f.P([(-sw,3),(-6,-1),(6,-1),(sw,3),(sw-2,14),(sw-2+dx,hd+2),(-sw+2+dx,hd+2),(-sw+2,14)]),c['top'])
+    if ch=='girl': f.put(f.P([(-sw,5),(-9,-1),(9,-1),(sw,5),(sw+1,16),(sw-1+dx,hd+4),(-sw+1+dx,hd+4),(-sw-1,16)]),c['top'])
     else: f.put(f.P([(-sw,4),(-7,-1),(7,-1),(sw,4),(sw+(3 if ch=='king' else 0),hd*.6),(hw+2+dx,hd+3),(-hw-2+dx,hd+3),(-sw-(3 if ch=='king' else 0),hd*.6)]),c['top'])
     x=t*.8
     if ch=='girl':
-        f.put(f.P([(-8,-6),(8,-6),(9,2),(-9,2)]),'2c2938'); f.ln('6a6678',[(x,0),(x,hd)],1); bat(f,x,1); 
-        for i,(k,y0) in enumerate((('7ff0ff',13),('ffffff',14),('ff7ac0',13),('ffffff',15),('ff7ac0',13))): f.ln(k,[(-8+i*4,y0),(-6+i*4,y0+5)],1)
-        f.ln('ffffff',[(-8,18),(9,18)],1); f.box('ff5f9e',-sw+3+dx,hd+1,sw-3+dx,hd+1)
+        f.put(f.P([(-11,-9),(-9,-10),(9,-10),(12,-8),(12,3),(-11,3)]),'211e2b'); f.ln('ffd9ee',[(12,-8),(12,1),(sw,5)],1); f.ln('8c88a0',[(x-1,2),(x-3,16)],1); bat(f,x-1,-1)
+        f.map(["w...pp.pp","ww.ppppp.",".www.p...","..ww.wwww","..w.w.ww."],dict(w='ffffff',p='ff5fb0'),2,10)
+        for i in range(-sw+2,sw-1,3): f.ln('ffffff',[(i+dx,hd+4),(i+dx,hd+1+(i%2))],1)
     if ch=='king':
         f.put(f.P([(-15,20),(15,20),(17,32),(-17,32)]),mul(c['top'],.88),1,0,1)
         for i in range(6): f.ln('ff7a3d' if i%2 else 'ffffff',[(-10+i*4,12),(-8+i*4,17)],1)
@@ -274,6 +260,7 @@ def body(ch,P):
     if not front:
         if not sd: hands['R']=arm(1,A[2],A[3],0)
         hands['L']=arm(-1,A[0],A[1],1)
+    if ch=='girl': f.rim(c['rim'])
     f.o=list(head); HEAD[ch](f,t,g('blink',0),g('talk',0),g('mood','half') if ch=='girl' else '',lag)
     if ch=='king':
         f.o=[SX,sy]; f.put(f.P([(-21,-3),(-12,3),(0,6),(12,3),(21,-3),(20,8),(0,16),(-20,8)]),'8a48b8'); f.ln('5a2a80',[(-15,5),(0,10),(15,5)],1)
@@ -283,7 +270,8 @@ def body(ch,P):
         hands['L']=arm(-1,A[0],A[1],1)
     f.o=[SX,sy]
     if prop: prop(f,1)
-    f.rim(c['rim']); f.o=[0,0]
+    if ch!='girl': f.rim(c['rim'])
+    f.o=[0,0]
     if g('fx'): f.o=[CX,0]; g('fx')(f)
     return f
 def ghost(P):
@@ -383,7 +371,7 @@ def frames(ch):
     lg=lambda a,b: ((-hw*.5-a*.3,L*.5),(-hw*.6,L-b),(hw*.5+a*.3,L*.5),(hw*.6,L-b))
     def st(k,**x):
         d=dict(base); 
-        if ch=='girl': d.update(arms=((-7,9),(-1,17),(3,12),(2,23)),lean=1,hx=-1)
+        if ch=='girl': d.update(arms=((-7,10),(1,20),(6,12),(3,25)),lean=1,hx=-1,pocket=1)
         d.update(oy=[0,1,1,0][k] if not gh else [0,-1,-2,-1][k],legs=((-hw*.55-1,L*.5),(-hw*.6-1,L-[0,1,1,0][k]),(hw*.7+4+[0,1,1,0][k],L*.44),(hw*.8+6,L-[0,1,1,0][k])),lag=[0,0,1,1][k],wisp=k,tail=[0,1,2,1][k]); d.update(x); return d
     add('idle',[mk(**st(k)) for k in range(4)]); add('blink',[mk(**st(0,blink=1))])
     ta=[None,((-5,10),(-12,6),(3,12),(1,23)),((-5,11),(-10,12),(4,11),(9,9)),None] if not gtr else [None]*4
