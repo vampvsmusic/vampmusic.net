@@ -65,7 +65,7 @@
     pad.tabIndex = 0; pad.setAttribute("role", "group");
     pad.setAttribute("aria-label", "Vote on " + o.title + ". Left and right arrows pick a spot in the song, up votes LIGHT, down votes VAMP, Enter plays from there.");
     function edge(up) { // a real button on each side: votes on the part that's playing right now
-      var b = document.createElement("button"), i = document.createElement("img"), t = document.createElement("span"); b.type = "button"; b.className = "wv-side " + (up ? "l" : "v"); i.alt = ""; i.width = i.height = 26; i.src = "art/" + (up ? "starmini" : "wingmini") + ".png?v=20261229"; t.textContent = "+1";
+      var b = document.createElement("button"), i = document.createElement("img"), t = document.createElement("span"); b.type = "button"; b.className = "wv-side " + (up ? "l" : "v"); i.alt = ""; i.width = i.height = 26; i.src = "art/" + (up ? "starmini" : "wingmini") + ".png?v=20261230"; t.textContent = "+1";
       b.setAttribute("aria-label", (up ? "Vote light" : "Vote vamp") + " on the part that's playing"); b.appendChild(i); b.appendChild(t);
       b.addEventListener("click", function () { var n = o.now(), k = n.d && n.t ? Math.min(N - 1, Math.floor(n.t / n.d * N)) : pick; pick = k; vote(k, up); if (!n.on) o.play((k + .02) / N); sr.textContent = (up ? "Light" : "Vamp") + " at " + where(k); }); return b;
     }
@@ -82,14 +82,15 @@
     function text() {
       var L = sum(v.L), V = sum(v.V), t = L + V, i = sec >= 0 ? sec : document.activeElement === pad ? pick : -1;
       nl.textContent = "LIGHT " + L.toLocaleString(); nv.textContent = V.toLocaleString() + " VAMP"; tug.style.setProperty("--p", (t ? L / t * 100 : 50) + "%");
-      say.textContent = i < 0 ? (t ? "" : "tap top or bottom to vote") : where(i) + " · " + v.L[i] + " / " + v.V[i] + (combo > 2 ? "  x" + combo : "");
+      if (i < 0 && combo > 1 && o.now().on) i = live_();
+      say.textContent = i < 0 ? (t ? t.toLocaleString() + " community votes" : "tap top or bottom to vote") : where(i) + " · " + v.L[i] + " / " + v.V[i] + (combo > 2 ? "  x" + combo : "");
     }
     // one tap = one vote on that exact spot
     function vote(i, up, y) {
       if (i < 0) return;
       (up ? v.L : v.V)[i]++; (up ? v.pl : v.pv)[i]++; v.dirty = true; later();
       var now = performance.now(); combo = now - comboT < 700 ? combo + 1 : 1; comboT = now;
-      tellCrew(i, up);
+      tellCrew(i, up); if (!/^beat-/.test(o.id)) window.dispatchEvent(new CustomEvent("vamp:vote", { detail: { id: o.id, i: i, up: up } }));
       if (REDUCE) (up ? hl : hv)[i] = 1;
       else if (balls.length < 12) balls.push({ i: i, up: up, x: (i + .5) * w / N, y: y == null ? (up ? H * .2 : H * .8) : y, y0: y == null ? (up ? H * .2 : H * .8) : y, t: 0 });
       else burst(i, up);
@@ -175,18 +176,22 @@
     function at(e) { var r = pad.getBoundingClientRect(), y = e.clientY - r.top; return { i: Math.max(0, Math.min(N - 1, Math.floor((e.clientX - r.left) / r.width * N))), up: y < r.height / 2, y: Math.max(0, Math.min(r.height, y)) }; }
     function aim(p) { var moved = p.i !== sec || (p.up ? 1 : -1) !== side; py = p.y; sec = pick = p.i; side = p.up ? 1 : -1; if (moved) text(); kick(); return moved; }
     function jump(i) { if (i === jumped && o.now().on) return; jumped = i; o.play((i + .02) / N); } // spamming one spot doesn't restart it
-    function press() { down = true; vote(sec, side > 0, py); clearInterval(timer); timer = setInterval(function () { if (down && cv.isConnected && sec >= 0) vote(sec, side > 0, py); else release(); }, HOLD); }
-    function release() { down = false; clearInterval(timer); clearTimeout(hold); timer = hold = 0; }
-    pad.addEventListener("pointermove", function (e) { var p = at(e), moved = aim(p); if (down && moved) vote(p.i, p.up, p.y); });
+    // First tap takes the song to that spot. Keep tapping the same side and every vote lands on the part that's playing right now.
+    var spamT = 0, spamI = -1, dragged = false;
+    function live_() { var n = o.now(); return n.on && n.d ? Math.min(N - 1, Math.floor(n.t / n.d * N)) : -1; }
+    function spam() { var k = live_(), hot = k >= 0 && performance.now() - spamT < 1400 && Math.abs(sec - spamI) <= 2; spamT = performance.now(); spamI = sec; return hot ? k : -1; }
+    function press() { down = true; vote(sec, side > 0, py); clearInterval(timer); timer = setInterval(function () { if (down && cv.isConnected && sec >= 0) { var k = live_(); vote(k >= 0 && !dragged ? k : sec, side > 0, py); } else release(); }, HOLD); }
+    function release() { down = false; dragged = false; clearInterval(timer); clearTimeout(hold); timer = hold = 0; }
+    pad.addEventListener("pointermove", function (e) { var p = at(e), moved = aim(p); if (down && moved) { if (Math.abs(p.i - spamI) > 1) dragged = true; if (dragged) vote(p.i, p.up, p.y); } });
     pad.addEventListener("pointerdown", function (e) {
       if (e.button) return; aim(at(e));
-      if (e.pointerType === "mouse") { try { pad.setPointerCapture(e.pointerId); } catch (x) {} jump(sec); press(); }
+      if (e.pointerType === "mouse") { try { pad.setPointerCapture(e.pointerId); } catch (x) {} var k = spam(); if (k >= 0) { vote(k, side > 0, py); down = true; clearInterval(timer); timer = setInterval(function () { var q = live_(); if (down && cv.isConnected && q >= 0) vote(q, side > 0, py); else release(); }, HOLD); } else { jump(sec); press(); } }
       else { clearTimeout(hold); hold = setTimeout(function () { hold = 0; press(); }, 160); } // a finger might just be scrolling past
     });
     function leave() { release(); sec = -1; side = 0; text(); kick(); }
     pad.addEventListener("pointerup", function (e) {
       if (e.pointerType === "mouse") { release(); return; }
-      var i = sec; if (hold) vote(sec, side > 0, py); if (i >= 0) jump(i); release(); setTimeout(leave, 260);
+      var i = sec, k = hold ? spam() : -1; if (hold) vote(k >= 0 ? k : sec, side > 0, py); if (i >= 0 && k < 0) jump(i); release(); setTimeout(leave, 260);
     });
     pad.addEventListener("pointercancel", leave); pad.addEventListener("pointerleave", function (e) { if (e.pointerType === "mouse") leave(); });
     pad.addEventListener("contextmenu", function (e) { if (down) e.preventDefault(); });

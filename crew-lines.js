@@ -11,6 +11,13 @@
 //           "..." is a quiet look. Put "cut" at the end of a line and they jump in early.
 //  STORIES  like CHATS but with parts. Each time that pair is on screen together you get the next part.
 //
+//  TREES    somebody asks you something and you pick an answer. Every node: { say, mood, pick: [[your answer, next node, action]] }.
+//           Leave next empty to end it. Actions: "#channel" goes there, "work:on" puts LOOKING FOR WORK on you, "role:artist",
+//           "beats" shows producers taking work, "dm" opens messages, "gems:5" once a day, "break" quiets everybody down.
+//           when works like LINES, plus things we know about you: artist producer fan work nowork new broke rich. ! in front means not.
+//  WELCOME  the questions at the front desk the first time somebody comes in.
+//  mood     heart vein sweat spark q ex dots note moon steam gloom fire crown gem (a 4th item on a LINE works too)
+//
 //  Fill-ins that only show when we really know them: {title} {name} {bpm} {key} {spot} {color}
 //  They can't hear the song, so never write a line that claims something about how it sounds.
 //  Hours are in ROTA at the top of crew.js.
@@ -18,16 +25,38 @@
 window.VAMPCREW = {
   // name on the bubble, text speed (ms a letter), and the voice in one line so new lines stay in character
   CAST: {
-    rex:    { name: "CHIEF REX",  speed: 38, team: "day",   actA: "works the turntables", actB: "eats a sandwich",       voice: "Runs the day shift. Everybody's uncle. Feeds people, asks the plain question, labels his food." },
-    silver: { name: "SILVER",     speed: 44, team: "day",   actA: "rides the faders",     actB: "listens with one ear",  voice: "Mix guy. Quiet. Notices the tiny thing. Chief Rex is the only one who can get him to go home." },
-    dino:   { name: "DINO",       speed: 32, team: "day",   actA: "plays a riff",         actB: "tunes up",              voice: "Guitar. Easy, hopeful, always almost ready. Thinks everybody is his best friend. Is mostly right." },
-    girl:   { name: "VAMP GIRL",  speed: 30, team: "swing", actA: "sings",                actB: "dances",                voice: "Sings lead. Works across both shifts, so she knows everybody's business. Warm once you're in." },
-    king:   { name: "KING VAMP",  speed: 34, team: "night", actA: "raises the scepter",   actB: "holds up the boombox",  voice: "Runs the night shift. Crowned himself. Rules on everything, works on nothing, would never admit he needs them." },
-    fang:   { name: "FANGS",      speed: 26, team: "night", actA: "writes",               actB: "throws out a page",     voice: "Writes. Dry. Counts bars. Compliments come out as complaints. Scared the verse is good." },
-    dreads: { name: "DREADS",     speed: 28, team: "night", actA: "plays the pads",       actB: "drinks coffee",         voice: "Makes the beats. Hasn't slept. Has a number for everything. Won't send you the file." },
-    spirit: { name: "SPIRIT",     speed: 52, team: "night", actA: "strums",               actB: "drifts off",            voice: "Been around a long time. Loses track of which decade. Likes the hours nobody else wants." }
+    rex:    { name: "CHIEF REX", role: "general manager",  speed: 38, team: "day",   actA: "works the turntables", actB: "eats a sandwich",       voice: "Runs the day shift. Everybody's uncle. Feeds people, asks the plain question, labels his food." },
+    silver: { name: "SILVER", role: "engineer",     speed: 44, team: "day",   actA: "rides the faders",     actB: "listens with one ear",  voice: "Mix guy. Quiet. Notices the tiny thing. Chief Rex is the only one who can get him to go home." },
+    dino:   { name: "DINO", role: "producer",       speed: 32, team: "day",   actA: "plays a riff",         actB: "tunes up",              voice: "Guitar. Easy, hopeful, always almost ready. Thinks everybody is his best friend. Is mostly right." },
+    girl:   { name: "VAMP GIRL", role: "front desk",  speed: 30, team: "swing", actA: "sings",                actB: "dances",                voice: "Sings lead. Works across both shifts, so she knows everybody's business. Warm once you're in." },
+    king:   { name: "KING VAMP", role: "CEO",  speed: 34, team: "night", actA: "raises the scepter",   actB: "holds up the boombox",  voice: "Runs the night shift. Crowned himself. Rules on everything, works on nothing, would never admit he needs them." },
+    fang:   { name: "FANGS", role: "songwriter",      speed: 26, team: "night", actA: "writes",               actB: "throws out a page",     voice: "Writes. Dry. Counts bars. Compliments come out as complaints. Scared the verse is good." },
+    dreads: { name: "DREADS", role: "senior producer",     speed: 28, team: "night", actA: "plays the pads",       actB: "drinks coffee",         voice: "Makes the beats. Hasn't slept. Has a number for everything. Won't send you the file." },
+    spirit: { name: "SPIRIT", role: "shift lead",     speed: 52, team: "night", actA: "strums",               actB: "drifts off",            voice: "Been around a long time. Loses track of which decade. Likes the hours nobody else wants." }
   },
+  VAMPY: { name: "VAMPY", role: "shift lead" },
   LINES: [
+    // --- the shop, winners, and being on here too long ---
+    ["girl", "shop", "Look with your eyes. Then look with your gems."],
+    ["king", "shop", "Everything in here used to be mine."],
+    ["fang", "shop", "I'm not a salesman. That one's nice though."],
+    ["rex", "shop", "Don't spend it all. Okay, spend some."],
+    ["silver", "shop", "The quiet ones are on the bottom."],
+    ["dino", "shop", "I bought that one twice. By accident both times."],
+    ["dreads", "shop", "Beat packs are mine. Everything else is decoration."],
+    ["spirit", "shop", "We used to trade in teeth."],
+    ["girl", "bought", "Oh, that's you. That's very you."],
+    ["king", "bought", "Acceptable. Wear it like I'm watching."],
+    ["rex", "bought", "Looks good. I'd wear it. It wouldn't fit."],
+    ["fang", "bought", "Bold. I'll leave it at that."],
+    ["silver", "bought", "Yeah. That one."],
+    ["dino", "bought", "Now we match. I have to go buy it again."],
+    ["dreads", "bought", "Good. Rent's paid."],
+    ["spirit", "bought", "I had one of those in some other life."],
+    ["king", "win", "Kneel. Not you, you won. Everybody else.", "crown"],
+    ["rex", "win", "That's a champion. I've got the good sandwich out.", "crown"],
+    ["girl", "win", "I knew it when they signed in at the desk.", "heart"],
+    ["dreads", "win", "They won on somebody's beat. Just saying.", "fire"],
     // --- shift, work and hanging around ---
     ["rex", "day", "Day shift. We open the blinds and act like adults."],
     ["rex", "morning", "Morning. There's coffee. It's from Dreads, so be careful."],
@@ -197,6 +226,125 @@ window.VAMPCREW = {
     ["dreads", "back", "Good, you're here. Tell me if this snare is a snare."],
     ["dreads", "poke", "Hold on, it's exporting."]
   ],
+  // =====================================================================
+  //  TREES
+  // =====================================================================
+  TREES: [
+    { id: "beat-or-song", who: "dreads", when: "idle+!producer", again: 6, nodes: {
+      start: { say: "You got a song with no beat, or a beat with no song?", mood: "q", pick: [["Song, no beat", "nobeat"], ["Beat, no song", "nosong", "role:producer"], ["Neither", "neither"]] },
+      nobeat: { say: "I know people. They're all tired, but they're good. Want the list?", mood: "note", pick: [["Show me", "", "beats"], ["What about yours?", "mine"], ["Later", "later"]] },
+      mine: { say: "Mine are in a folder called FINAL. There's nine of those folders.", mood: "sweat", pick: [["Okay, show me the list", "", "beats"], ["Fair", "later"]] },
+      nosong: { say: "Then you need a voice. Put LOOKING FOR WORK on your page so they can find you.", mood: "fire", pick: [["Put it on", "tagon", "work:on"], ["Not yet", "later"]] },
+      tagon: { say: "Done. Now answer your messages. Nobody does that part." },
+      neither: { say: "So you're just here for the furniture. Respect.", mood: "dots" },
+      later: { say: "I'll be up." } } },
+    { id: "looking-for-beats", who: "dino", when: "people+!producer", again: 3, nodes: {
+      start: { say: "You looking for any beats for your music?", mood: "q", pick: [["Yeah", "yes"], ["I make my own", "own", "role:producer"], ["Just looking around", "look"]] },
+      yes: { say: "What kind of night is it?", mood: "note", pick: [["Loud one", "loud"], ["Slow one", "slow"]] },
+      loud: { say: "Okay, okay. These people don't sleep. Tell them Dino sent you.", mood: "fire", pick: [["Show me producers", "", "beats"], ["Maybe later", ""]] },
+      slow: { say: "Slow is harder. Takes somebody patient. A couple of them are.", mood: "heart", pick: [["Show me producers", "", "beats"], ["Maybe later", ""]] },
+      own: { say: "Then you're who I should be asking. You taking work?", mood: "ex", pick: [["Put the tag on me", "tag", "work:on"], ["Not right now", ""]] },
+      tag: { say: "Now everybody can see it. I can see it from here.", mood: "spark" },
+      look: { say: "Same. I've been looking around for two years." } } },
+    { id: "front-desk", who: "girl", when: "idle+new", again: 48, nodes: {
+      start: { say: "You've got the look of somebody who hasn't been shown around. Did Vampy fall asleep again?", mood: "q", pick: [["What do I do here?", "do"], ["I'm good", "good"], ["He's snoring", "snore"]] },
+      do: { say: "Three things. Listen, vote, talk to people. If you make music, there's money too.", mood: "spark", pick: [["Where's the money?", "money"], ["Where are the people?", "people"], ["Got it", "good"]] },
+      money: { say: "Missions. It's free to enter. Read the rules, I'm not reading them to you.", pick: [["Take me there", "", "#missions"], ["Later", ""]] },
+      people: { say: "Groups. There's always somebody in there arguing about snares.", pick: [["Take me there", "", "#groups"], ["Later", ""]] },
+      snore: { say: "He's a shift lead. That's him leading.", mood: "moon" },
+      good: { say: "Okay. I'm at the desk if you're lying." } } },
+    { id: "work-tag", who: "girl", when: "idle+artist+nowork", again: 24, nodes: {
+      start: { say: "People keep asking me who's available. You available?", mood: "q", pick: [["Yeah, put me down", "yes", "work:on"], ["For what?", "what"], ["No", "no"]] },
+      what: { say: "Features, hooks, writing, whatever you say yes to. It's a tag next to your name. You can take it off.", pick: [["Put me down", "yes", "work:on"], ["I'll think", "no"]] },
+      yes: { say: "You're on the board. If somebody weird writes you, tell me.", mood: "heart" },
+      no: { say: "Mysterious. Works for some people." } } },
+    { id: "eat", who: "rex", when: "poke", again: 5, nodes: {
+      start: { say: "You eat today?", mood: "q", pick: [["Yes", "yes"], ["Coffee", "coffee"], ["You sound like my mom", "mom"]] },
+      yes: { say: "What did you have. No, I'm really asking.", pick: [["Something green", "green"], ["Something from a bag", "bag"]] },
+      green: { say: "I'm going to tell everybody about you.", mood: "heart", pick: [["Please don't", "dont"], ["You should", ""]] },
+      dont: { say: "Too late. I told Silver with my eyes." },
+      bag: { say: "A bag's a start. Tomorrow, a plate." },
+      coffee: { say: "That's not food. That's a dare.", mood: "steam", pick: [["I'll go eat", "go"], ["It has milk in it", "milk"]] },
+      milk: { say: "Get out of my studio. Come back with a sandwich.", mood: "vein" },
+      go: { say: "Good. The song will still be here. It's a song.", mood: "heart" },
+      mom: { say: "She sounds smart. You call her?", mood: "sweat", pick: [["This week, yeah", "green"], ["...", "call"]] },
+      call: { say: "I'll wait.", mood: "dots" } } },
+    { id: "mix", who: "silver", when: "idle+artist", again: 10, nodes: {
+      start: { say: "How's your mix sound in a car?", mood: "q", pick: [["Good", "good"], ["I haven't checked", "no"], ["I don't have a car", "nocar"]] },
+      good: { say: "Whose car?", pick: [["Mine", "mine"], ["A friend's", "friend"]] },
+      mine: { say: "Try one you hate. That's the real test." },
+      friend: { say: "Did they turn it up or turn it off?", pick: [["Up", "up"], ["Off", "off"]] },
+      up: { say: "Then stop touching it.", mood: "spark" },
+      off: { say: "Bring the vocal down. Or get new friends. Usually it's the vocal.", mood: "sweat" },
+      no: { say: "Go sit in one. I'll hold your spot." },
+      nocar: { say: "Bus works. If you can hear the words on a bus, you're done.", mood: "note" } } },
+    { id: "studio-time", who: "silver", when: "studios", again: 12, nodes: {
+      start: { say: "You booking time, or hiding from the heat?", mood: "q", pick: [["Booking", "book"], ["Hiding", "hide"], ["What should I bring?", "bring"]] },
+      book: { say: "Know your song before you walk in. The clock doesn't care that you're still writing.", pick: [["Show me the studio quests", "", "#missions"], ["Okay", ""]] },
+      bring: { say: "The beat as a WAV, the words printed, water. Leave three of your friends at home.", pick: [["Which three?", "three"], ["Got it", ""]] },
+      three: { say: "You already know.", mood: "dots" },
+      hide: { say: "Take the corner. It hums a little. I like it." } } },
+    { id: "verse", who: "fang", when: "idle", again: 12, nodes: {
+      start: { say: "What do you do when the second verse won't come?", mood: "q", pick: [["Repeat the first one", "repeat"], ["Wait", "wait"], ["Get a feature", "feat"]] },
+      repeat: { say: "I'm going to pretend you didn't type that.", mood: "vein", pick: [["It worked though", "worked"], ["Sorry", "sorry"]] },
+      worked: { say: "It did. That's what bothers me.", mood: "sweat" },
+      sorry: { say: "Write me four bars about being sorry. See? Second verse." },
+      wait: { say: "How long have you waited?", pick: [["A week", "week"], ["A year", "year"]] },
+      week: { say: "Amateur. I have one from March.", mood: "gloom" },
+      year: { say: "Sit down. You're one of us.", mood: "heart" },
+      feat: { say: "Cheating. Smart cheating. Half this place is looking for one.", mood: "fire", pick: [["Who's open?", "", "beats"], ["I'll ask around", "", "#groups"]] } } },
+    { id: "judge-me", who: "king", when: "idle", again: 8, nodes: {
+      start: { say: "You may ask me one question.", mood: "crown", pick: [["How do I win?", "win"], ["Who made you king?", "who"], ["Can I have your crown?", "crown"]] },
+      win: { say: "Enter. You'd be surprised how many people skip that part.", pick: [["Take me to the missions", "", "#missions"], ["That's it?", "it"]] },
+      it: { say: "Also be good. I thought that was implied." },
+      who: { say: "There was a vote. I counted it.", pick: [["How many votes?", "votes"], ["Congratulations", "thanks"]] },
+      votes: { say: "One. Decisive.", mood: "sweat" },
+      thanks: { say: "Finally. Somebody with manners. Here.", mood: "gem", pick: [["Take the gems", "", "gems:5"]] },
+      crown: { say: "No. Win a mission and I'll put one on you myself.", mood: "vein", pick: [["Deal", "deal"], ["I'll just buy one", "buy"]] },
+      deal: { say: "Then stop talking to me and go record.", mood: "fire" },
+      buy: { say: "The shop sells hats. Crowns are given. Learn the difference.", mood: "steam" } } },
+    { id: "what-year", who: "spirit", when: "late", again: 12, nodes: {
+      start: { say: "Is it tomorrow yet?", mood: "moon", pick: [["Technically", "tech"], ["Go to sleep", "sleep"], ["What year do you think it is?", "year"]] },
+      tech: { say: "I liked yesterday. There was a guy with a saxophone." },
+      sleep: { say: "I tried that once. I missed eleven years.", mood: "gloom" },
+      year: { say: "The one with the good synths.", mood: "q", pick: [["That's every year", "every"], ["Close enough", "close"]] },
+      every: { say: "Oh. You get it. Not many of you get it.", mood: "heart" },
+      close: { say: "I'm leading a shift tonight. Don't tell the others I don't know which one.", mood: "sweat" } } },
+    { id: "spend", who: "girl", when: "shop+rich", again: 6, nodes: {
+      start: { say: "You've been saving. I can hear it. What are you after?", mood: "gem", pick: [["Something loud", "loud"], ["Something for my page", "page"], ["Just counting it", "count"]] },
+      loud: { say: "Get a crew skin. King in all black scared me and I work with him.", mood: "spark" },
+      page: { say: "Frame first, name second. People see the circle before they read." },
+      count: { say: "That's how Rex started. Now he's a general manager.", mood: "sweat" } } },
+    { id: "broke", who: "rex", when: "shop+broke", again: 6, nodes: {
+      start: { say: "Little short? Vote on a few songs, leave somebody a nice comment. It adds up.", mood: "heart", pick: [["Show me the quests", "", "#missions"], ["Spot me five", "five"]] },
+      five: { say: "Here. That's a loan. It's not a loan.", mood: "gem", pick: [["Thank you", "", "gems:5"]] } } },
+    { id: "long-rex", who: "rex", when: "toolong", again: 1, nodes: {
+      start: { say: "Hey. You. I've done a whole sandwich and a nap since you got here. You've been on this website the whole time.", mood: "vein", pick: [["Five more minutes", "five"], ["I'm making music", "music"], ["Okay, I'm going", "go", "break"]] },
+      five: { say: "That's what I said about the nap. Drink some water.", mood: "sweat" },
+      music: { say: "Making it or listening to it? Those are different. One of them has a mic.", mood: "q", pick: [["You got me", "go", "break"], ["Making it", "make"]] },
+      make: { say: "Then why are you looking at me? Go." },
+      go: { say: "Proud of you. The site's not going anywhere. I've checked the back door.", mood: "heart" } } },
+    { id: "long-king", who: "king", when: "toolong", again: 1, nodes: {
+      start: { say: "You have been here longer than some of my staff. Do you want a badge or do you want a life?", mood: "steam", pick: [["Badge", "badge"], ["Life", "life", "break"]] },
+      badge: { say: "It's done. Look at your page. Now I'm ordering you outside.", mood: "crown" },
+      life: { say: "Correct. Come back with a story.", mood: "moon" } } },
+    { id: "long-dreads", who: "dreads", when: "toolong", again: 1, nodes: {
+      start: { say: "I haven't slept since Tuesday and even I'm asking if you're okay.", mood: "gloom", pick: [["I'm good", "good"], ["What day is it?", "day"], ["Logging off", "off", "break"]] },
+      good: { say: "That's exactly how I say it.", mood: "sweat" },
+      day: { say: "Oh no. There's two of us.", mood: "ex" },
+      off: { say: "Take me with you." } } }
+  ],
+
+  // the front desk, first visit. type: text, one or many. Answers go on their page
+  WELCOME: [
+    { id: "name", type: "text", say: "Front desk. I need a name for the list. Stage name's fine, everybody lies to me anyway.", mood: "q", hint: "your name", max: 24 },
+    { id: "role", type: "one", say: "{name}. Okay. And what do you do, {name}?", mood: "note", pick: [["artist", "I make songs"], ["producer", "I make beats"], ["both", "Both"], ["fan", "I just listen"]] },
+    { id: "want", type: "many", say: "What are you here for? Pick as many as you want, I'm not paid per question.", mood: "spark", pick: [["beats", "Beats for my songs"], ["collab", "People to work with"], ["win", "Win some money"], ["studio", "Studio time"], ["listen", "New music"], ["friends", "Somebody to talk to"]] },
+    { id: "work", type: "one", when: "maker", say: "You taking work right now? It puts a tag next to your name so people can find you.", mood: "fire", pick: [["yes", "Yeah, put it on"], ["no", "Not right now"]] },
+    { id: "city", type: "text", say: "Last one. Where are you coming from? Leave it empty if that's your business.", mood: "heart", hint: "city", max: 40, optional: true }
+  ],
+  WELCOMED: "You're on the list. Here's something to get you started. Don't spend it on Fangs.",
+
   CHATS: [
     // --- day crew, night crew, and the two bosses ---
     { with: ["rex", "king"], talk: [["rex", "You're late."], ["king", "I'm the king. Everybody else is early."], ["rex", "Sweep up when you leave."], ["king", "..."]] },

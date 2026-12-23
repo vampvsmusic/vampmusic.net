@@ -51,10 +51,12 @@
   function edge() { var s = document.getElementById("side"), r = s && s.getBoundingClientRect(); L = W > 768 && r && r.width > 20 ? Math.round(r.right) + 14 : 0; }
   function art() { return sheet || (sheet = window.VAMPY.sheet()); }
   function snap(s) { var q = DPR >= 1.5 ? .25 : .5; return Math.max(DPR >= 1.5 ? .75 : 1, Math.round(s / q) * q); }
-  function depth(x) { return Math.max(0, 1 - Math.abs((x - L) / Math.max(1, W - L) * 2 - 1)); } // 0 at the sides, 1 in the middle
-  function scaleAt(x) { var near = W < 700 ? 1.25 : W > 1500 && H > 850 ? 2.25 : 2, far = W < 700 ? .85 : 1, d = depth(x); return near + (far - near) * Math.pow(d, .8); }
-  function floorAt(x) { return H + (W < 700 ? 6 : 10) - depth(x) * Math.min(64, H * .075); }
-  function settle(a) { a.s = scaleAt(a.x); a.y = floorAt(a.x); }
+  // THREE LANES. You pick one when you walk in and you stay that size the whole visit.
+  // Close to you = bigger, and you only see them from the waist up. Across the street = smaller, and you see a bit more of them.
+  function lanes() { return W < 700 ? [[1.25, 58], [1, 46], [.75, 30]] : W > 1500 && H > 850 ? [[2, 60], [1.5, 48], [1, 30]] : [[1.75, 62], [1.25, 48], [1, 32]]; } // [size, how much of them is below the screen]
+  function lane(a, n) { a.lane = n == null ? (function () { var c = [0, 1, 1, 2, 2], used = cast.filter(function (q) { return q !== a; }).map(function (q) { return q.lane; }), f = c.filter(function (k) { return used.indexOf(k) < 0; }); return pick(f.length ? f : c); })() : n; a.s = lanes()[a.lane][0]; return a; }
+  function floorOf(a) { return H + lanes()[a.lane][1] * a.s; }
+  function settle(a) { if (a.lane == null) lane(a); a.s = lanes()[a.lane][0]; a.y = floorOf(a); }
   function barBottom() { var b = document.querySelector(".top"); return b ? Math.max(0, Math.round(b.getBoundingClientRect().bottom)) : 0; }
 
   function Actor(who) {
@@ -77,7 +79,7 @@
     if (!img.ok) return; var f = frameOf(a, now), m = Math.max(w, h) * 1.25 + 60; dirty.push([x - m / 2, y - h - 60, m, h + 90]);
     g.save(); g.globalAlpha = a.alpha;
     if (a.clip === "left") { g.beginPath(); g.rect(L, 0, W - L, H); g.clip(); }
-    if (a.on === "floor" && !a.air && a.who !== "spirit") { g.fillStyle = "rgba(0,0,0,.34)"; var sw = Math.round(26 * s) * (ROTA && (a.who === "king" || a.who === "rex") ? 1.5 : 1); g.fillRect(x - sw, y - 2 * s, sw * 2, 3 * s); g.fillRect(x - sw * .7, y + s, sw * 1.4, 2 * s); }
+    if (a.on === "floor" && !a.air && a.who !== "spirit" && y < H) { g.fillStyle = "rgba(0,0,0,.34)"; var sw = Math.round(26 * s) * (ROTA && (a.who === "king" || a.who === "rex") ? 1.5 : 1); g.fillRect(x - sw, y - 2 * s, sw * 2, 3 * s); g.fillRect(x - sw * .7, y + s, sw * 1.4, 2 * s); }
     if (a.on === "swing") { // two ropes from the bar above, and the plank
       var top = a.hang; dirty.push([x - m, top - 4, m * 2, y - top + 30]); g.save(); g.translate(a.ax, top); g.rotate(a.rot); var len = a.len; g.fillStyle = "rgba(" + AURA[a.who] + ",.9)"; g.fillRect(-19 * s, 0, Math.max(1, s), len); g.fillRect(18 * s, 0, Math.max(1, s), len);
       g.scale(a.dir, 1); g.drawImage(img.img, f * FW, ROW[a.who] * FH, FW, FH, -(58 * s), len - SEAT * s, w, h); g.scale(a.dir, 1); g.fillStyle = "#6b2a3a"; g.fillRect(-23 * s, len - s, 46 * s, 4 * s); g.fillStyle = "#c98a5a"; g.fillRect(-23 * s, len - s, 46 * s, s); g.restore(); g.restore(); return;
@@ -86,6 +88,21 @@
     var base = a.on === "ledge" ? SEAT : GROUND;
     g.drawImage(img.img, f * FW, ROW[a.who] * FH, FW, FH, -58 * s, -base * s, w, h);
     g.restore();
+  }
+  // ---------- feelings: anime symbols, vamp versions. art/fx.png is 32x32, two frames each (tools/fx.py) ----------
+  var FX = ["heart", "vein", "sweat", "spark", "q", "ex", "dots", "note", "moon", "steam", "gloom", "fire", "crown", "gem"], fxi = new Image(), fxok = false; fxi.onload = function () { fxok = true; }; fxi.src = "art/fx.png?v=20261230";
+  function feel(a, f, ms) { if (FX.indexOf(f) < 0) return; a.fx = { i: FX.indexOf(f), n: f, t: 0, ms: ms || 2400 }; wake(); }
+  function drawFx(a, dt) {
+    var f = a.fx; if (!f || !fxok) return; f.t += dt * 1000; if (f.t > f.ms) { a.fx = null; return; }
+    var h = head(a), s = Math.max(1, snap(a.s)), z = s * (f.t < 90 ? .6 : f.t < 170 ? 1.25 : 1), over = f.n === "steam" || f.n === "gloom" || f.n === "crown", x = h.x + (over ? 0 : 26 * s * a.dir), y = h.y + (over ? -6 : 2) * s;
+    if (f.n === "vein") { x = h.x + 14 * s * a.dir; y = h.y + 10 * s; } if (f.n === "sweat") y = h.y + 14 * s; if (CALM) z = s;
+    if (f.n === "heart" || f.n === "note" || f.n === "moon") y -= f.t / f.ms * 14 * s; if (f.n === "vein" && !CALM) x += Math.round(Math.sin(f.t / 28)) * s;
+    var w = 32 * z, k = CALM ? 0 : Math.floor(f.t / 190) % 2; g.globalAlpha = f.t > f.ms - 200 ? .5 : 1; g.drawImage(fxi, f.i * 32, k * 32, 32, 32, Math.round(x - w / 2), Math.round(y - w / 2), w, w); g.globalAlpha = 1; dirty.push([x - w, y - w, w * 2, w * 2]);
+  }
+  var MOOD = { play: ["note", "spark"], beat: ["note", "fire"], song: ["note", "heart"], light: ["spark", "heart"], vamp: ["fire", "heart"], replay: ["ex", "note"], color: ["spark"], mode: ["sweat", "ex"], sent: ["fire", "spark"], studios: ["spark"], people: ["q"], missions: ["crown", "fire"], back: ["heart", "ex"], late: ["moon"], night: ["moon"], morning: ["spark"], nap: ["moon"], poke: ["vein", "q", "sweat"], caught: ["ex", "sweat"], called: ["ex", "q"], actA: ["note"], toolong: ["vein", "gloom"], bought: ["gem", "spark"], win: ["crown"] };
+  function moodOf(text, when) { // the line first, then the moment
+    if (text === "...") return "dots"; if (/\?$/.test(text) && Math.random() < .6) return "q"; if (/crown|king\b|rule/i.test(text) && Math.random() < .5) return "crown"; if (/sleep|tired|nap|3 AM|bed/i.test(text)) return "moon"; if (/sorry|scared|forgot|nervous|my fault/i.test(text)) return "sweat"; if (/don't|stop|never|who touched/i.test(text) && Math.random() < .35) return Math.random() < .5 ? "vein" : "steam"; if (/love|proud|miss you|good one/i.test(text)) return "heart";
+    var l = when && MOOD[when.split("+")[0]]; return l ? pick(l) : null;
   }
   function head(a) { // where their mouth is on the screen
     var s = snap(a.s); if (a.on === "swing") return { x: a.ax - Math.sin(a.rot) * (a.len - 60 * s), y: a.hang + a.len - 92 * s, s: s };
@@ -97,7 +114,7 @@
       if (by + bh > h.y + 14 * s) bx = h.x + 34 * s + bw < W - 8 ? h.x + 34 * s : Math.max(8, h.x - 34 * s - bw); // no room above: go beside them
       b.style.transform = "translate(" + Math.round(bx) + "px," + Math.round(by) + "px)"; b.style.setProperty("--tail", Math.max(14, Math.min(bw - 14, h.x - bx)) + "px"); }
   }
-  function puff(x, y, s, n, c) { if (CALM) return; for (var i = 0; i < n; i++) dust.push({ x: x + rnd(-18, 18) * s, y: y - rnd(0, 4) * s, vx: rnd(-46, 46) * s, vy: rnd(-40, -8) * s, a: 1, z: Math.max(1, Math.round(s * rnd(1, 2.4))), c: c || "216,206,230", d: 1.9 }); }
+  function puff(x, y, s, n, c) { if (CALM) return; y = Math.min(y, H - 2); for (var i = 0; i < n; i++) dust.push({ x: x + rnd(-18, 18) * s, y: y - rnd(0, 4) * s, vx: rnd(-46, 46) * s, vy: rnd(-40, -8) * s, a: 1, z: Math.max(1, Math.round(s * rnd(1, 2.4))), c: c || "216,206,230", d: 1.9 }); }
   function motes(a, dt) { // slow specks of their own light, a few more when music is on
     if (CALM) return; a.motes += dt * (song && song.on ? 7 : 2.4) * (a.who === "spirit" ? 2.2 : 1); while (a.motes > 1) { a.motes--; var h = head(a), s = snap(a.s); dust.push({ x: h.x + rnd(-30, 30) * s, y: h.y + rnd(10, 100) * s, vx: rnd(-4, 4), vy: rnd(-26, -10) * s, a: .9, z: Math.max(1, Math.round(s)), c: a.who === "spirit" && Math.random() < .5 ? "255,201,242" : AURA[a.who], d: .75, sway: a.who === "spirit" ? 14 : 0 }); }
   }
@@ -106,7 +123,7 @@
     dirty.forEach(function (r) { g.clearRect(Math.floor(r[0] * DPR) - 2, Math.floor(r[1] * DPR) - 2, Math.ceil(r[2] * DPR) + 4, Math.ceil(r[3] * DPR) + 4); }); dirty = [];
     g.setTransform(DPR, 0, 0, DPR, 0, 0); g.imageSmoothingEnabled = false;
     cast.slice().forEach(function (a) { a.t += dt * 1000; run(a, dt, now); });
-    cast.slice().sort(function (p, q) { return p.s - q.s; }).forEach(function (a) { drawActor(a, now); place(a); if (!a.peek) motes(a, dt); });
+    cast.slice().sort(function (p, q) { return p.s - q.s; }).forEach(function (a) { drawActor(a, now); drawFx(a, dt); place(a); if (!a.peek) motes(a, dt); });
     dust = dust.filter(function (p) { p.a -= dt * p.d; if (p.a <= 0) return false; p.x += (p.vx + (p.sway ? Math.sin(now / 180 + p.y / 9) * p.sway : 0)) * dt; p.y += p.vy * dt; g.fillStyle = "rgba(" + p.c + "," + Math.min(1, p.a).toFixed(2) + ")"; var z = p.z, px = Math.round(p.x), py = Math.round(p.y); g.fillRect(px, py, z, z); if (p.note) { g.fillRect(px + z, py - z * 3, Math.ceil(z / 2), z * 4); g.fillRect(px + z, py - z * 3, z, Math.ceil(z / 2)); } dirty.push([px, py - z * 3, z * 2, z * 4]); return true; });
     if (cast.length || dust.length || dirty.length) raf = requestAnimationFrame(loop);
   }
@@ -117,7 +134,7 @@
   function sway(a, now) { a.rot = CALM ? 0 : Math.sin(now / 760 + a.born) * .13 * Math.min(1, (Date.now() - a.born) / 2600); a.x = a.ax - Math.sin(a.rot) * a.len; a.y = a.hang + Math.cos(a.rot) * a.len + 30 * a.s; }
   function wait(ms, an, keep) { return { ms: ms, go: function (a) { if (an) play(a, an); }, keep: keep }; }
   function face(d) { return { ms: 0, go: function (a) { a.dir = d; } }; }
-  function walk(to) { return { go: function (a) { a.dir = to > a.x ? 1 : -1; play(a, "walk"); a.on = "floor"; }, tick: function (a, dt) { var v = (a.who === "king" ? 40 : a.who === "spirit" ? 58 : a.who === "dreads" ? 62 : 50) * a.s, d = to - a.x; a.x += Math.sign(d) * Math.min(Math.abs(d), v * dt); settle(a); return Math.abs(to - a.x) < 1; }, end: function (a) { play(a, "idle"); } }; }
+  function walk(to) { return { go: function (a) { a.dir = to > a.x ? 1 : -1; play(a, "walk"); a.on = "floor"; }, tick: function (a, dt) { var v = (a.who === "king" ? 40 : a.who === "spirit" ? 58 : a.who === "dreads" ? 62 : 50) * a.s, d = to - a.x; a.x += Math.sign(d) * Math.min(Math.abs(d), v * dt); return Math.abs(to - a.x) < 1; }, end: function (a) { play(a, "idle"); } }; }
   function lookAround() { return [wait(300, "idle"), { ms: 620, go: function (a) { a.dir = -a.dir; play(a, "look"); } }, { ms: 520, go: function (a) { a.dir = -a.dir; play(a, "look"); } }, wait(260, "idle")]; }
   function hop(x, y, s, ms, on, high) { // one real jump: crouch, arc, land with a bit of dust
     return [{ ms: 110, go: function (a) { play(a, "land"); } }, { go: function (a) { a.j = { x: a.x, y: a.y, s: a.s }; a.air = true; play(a, "jump"); if (x !== a.x) a.dir = x > a.x ? 1 : -1; }, tick: function (a, dt, t) { var k = Math.min(1, t / ms), q = a.j; a.x = q.x + (x - q.x) * k; a.y = q.y + (y - q.y) * k - Math.sin(k * Math.PI) * high; a.s = q.s + (s - q.s) * k; return k >= 1; }, end: function (a) { a.air = false; a.on = on || "floor"; } },
@@ -129,28 +146,28 @@
     if (a.peek) { a.steps = [duck(a), end]; return; }
     if (a.on === "swing") { a.steps = [{ ms: 60 }, { tick: function (q, dt) { q.len -= dt * 420; sway(q, performance.now()); return q.len < -30; } }, end]; return; }
     if (a.on === "ledge") { a.steps = [{ ms: 200, go: function (q) { play(q, "sitlook"); } }].concat(hop(a.x + 30 * a.dir, H + 200 * a.s, a.s, 620, "floor", 60), [end]); return; }
-    var right = a.x > (L + W) / 2, off = right ? W + 70 * scaleAt(W) : L - 70 * scaleAt(L);
+    var right = a.x > (L + W) / 2, off = right ? W + 70 * a.s : L - 70 * a.s;
     a.steps = [wait(700, "wave")]; if (Math.abs(off - a.x) < 460 && Math.random() < .6 || CALM) a.steps.push({ ms: 0, go: function (q) { q.clip = right ? "" : "left"; } }, walk(off), end); else a.steps = a.steps.concat(hop(a.x, H + 160 * a.s, a.s, 520, "floor", 70), [end]);
   }
   function duck(a) { var y0; return { go: function (q) { y0 = q.y; }, tick: function (q, dt, t) { q.y = y0 + Math.min(1, t / 200) * 120 * q.s; if (q.side) q.x += (q.side > 0 ? 1 : -1) * 500 * dt; return t > 200; } }; }
 
   // ---------- four ways in. Nobody slides. ----------
-  function spotX() { // somewhere along the floor that doesn't sit on the song you're using or on somebody else
-    var best = null, c = [.09, .2, .34, .5, .66, .8, .91]; c.forEach(function (f) { var x = L + (W - L) * f, s = scaleAt(x), y = floorAt(x), box = { l: x - 32 * s, r: x + 32 * s, t: y - 135 * s, b: y }, cost = Math.random() * 1500;
-      document.querySelectorAll(".wv-pad,.wv-side,.btn,.fp").forEach(function (e) { var r = e.getBoundingClientRect(); cost += Math.max(0, Math.min(r.right, box.r) - Math.max(r.left, box.l)) * Math.max(0, Math.min(r.bottom, box.b) - Math.max(r.top, box.t)); });
+  function spotX(s) { // somewhere along the floor that doesn't sit on the song you're using or on somebody else
+    var best = null, c = [.09, .2, .34, .5, .66, .8, .91]; c.forEach(function (f) { var x = L + (W - L) * f, z = s || 1.25, box = { l: x - 32 * z, r: x + 32 * z, t: H - 92 * z, b: H }, cost = Math.random() * 1500;
+      document.querySelectorAll(".wv-pad,.wv-side,.btn,.fp,.dock,.room-in").forEach(function (e) { var r = e.getBoundingClientRect(); cost += (e.className === "dock" ? 30 : 1) * Math.max(0, Math.min(r.right, box.r) - Math.max(r.left, box.l)) * Math.max(0, Math.min(r.bottom, box.b) - Math.max(r.top, box.t)); });
       cast.forEach(function (a) { cost += Math.max(0, 230 - Math.abs(a.x - x)) * 60; }); if (!best || cost < best.cost) best = { x: x, cost: cost }; }); return best.x;
   }
   var ENTER = {
-    walk: function (a, x) { var right = x > (L + W) / 2; a.x = right ? W + 60 * scaleAt(W) : L - 60 * scaleAt(L); a.clip = right ? "" : "left"; settle(a); a.steps = [walk(x)].concat(lookAround()); },
-    pop: function (a, x) { a.x = x; settle(a); var y = a.y, s = a.s; a.y = y + 150 * s; play(a, "idle"); // the head comes up first, checks both ways, then the rest of them jumps out
-      a.steps = [{ tick: function (q, dt, t) { q.y = y + (150 - 96 * Math.min(1, t / 170)) * s; return t > 170; } }].concat(lookAround(), hop(x, y, s, 460, "floor", 54 * s), [wait(300, "idle")]); },
+    walk: function (a, x) { var right = x > (L + W) / 2; settle(a); a.x = right ? W + 60 * a.s : L - 60 * a.s; a.clip = right ? "" : "left"; settle(a); a.steps = [walk(x)].concat(lookAround()); },
+    pop: function (a, x) { a.x = x; settle(a); var y = a.y, s = a.s; a.y = y + 96 * s; play(a, "idle"); // the head comes up first, checks both ways, then the rest of them hops up
+      a.steps = [{ tick: function (q, dt, t) { q.y = y + (96 - 50 * Math.min(1, t / 170)) * s; return t > 170; } }].concat(lookAround(), hop(x, y, s, 420, "floor", 34 * s), [wait(300, "idle")]); },
     drop: function (a, x) { a.x = x; settle(a); var y = a.y; a.y = barBottom() - 10; a.air = true; play(a, "jump"); var v = 0; a.steps = [{ tick: function (q, dt) { v += 2300 * dt; q.y = Math.min(y, q.y + v * dt); return q.y >= y; }, end: function (q) { q.air = false; puff(q.x, q.y, q.s, 16); } }, wait(260, "land")].concat(lookAround()); },
-    ledge: function (a, x, seat) { a.x = seat.x; a.s = seat.s; a.y = H + 150 * a.s; a.seat = seat; a.steps = hop(seat.x, seat.y(), seat.s, 640, "ledge", 90).concat([wait(400, "sit"), wait(900, "sitlook"), wait(200, "sit")]); },
-    swing: function (a, x) { a.on = "swing"; a.s = W < 700 ? 1 : 1.5; a.ax = x; a.hang = barBottom(); a.len = 0; var len = Math.min(H * .42, 250) + 20; play(a, "sit"); a.steps = [{ tick: function (q, dt, t) { var k = Math.min(1, t / 700); q.len = len * (1 - Math.pow(1 - k, 3)); sway(q, performance.now()); return k >= 1; } }]; }
+    ledge: function (a, x, seat) { a.lane = 1; a.x = seat.x; a.s = seat.s; a.y = H + 150 * a.s; a.seat = seat; a.steps = hop(seat.x, seat.y(), seat.s, 640, "ledge", 90).concat([wait(400, "sit"), wait(900, "sitlook"), wait(200, "sit")]); },
+    swing: function (a, x) { a.on = "swing"; a.lane = 1; a.s = W < 700 ? 1 : 1.25; a.ax = x; a.hang = barBottom(); a.len = 0; var len = Math.min(H * .42, 250) + 20; play(a, "sit"); a.steps = [{ tick: function (q, dt, t) { var k = Math.min(1, t / 700); q.len = len * (1 - Math.pow(1 - k, 3)); sway(q, performance.now()); return k >= 1; } }]; }
   };
   function seatOn() { // the top line of a card you can see, away from anything that's playing
     var l = [].filter.call(document.querySelectorAll(".card,.mbox,.hud,.daily,.fpost,.studios li,.foot,.empty"), function (e) { var r = e.getBoundingClientRect(); return r.width > 260 && r.top > barBottom() + 150 && r.top < H - 70 && !e.querySelector(".wv"); });
-    if (!l.length) return null; var e = pick(l), r = e.getBoundingClientRect(), f = pick([.72, .82, .9]); return { el: e, f: f, x: r.left + r.width * f, s: W < 700 ? 1 : 1.25, y: function () { return e.getBoundingClientRect().top; } };
+    if (!l.length) return null; var e = pick(l), r = e.getBoundingClientRect(), f = pick([.72, .82, .9]); return { el: e, f: f, x: r.left + r.width * f, s: 1, y: function () { return e.getBoundingClientRect().top; } };
   }
   setInterval(function () { cast.forEach(function (a) { if (a.on === "ledge" && !a.leaving && a.seat && !a.seat.el.isConnected) leave(a); }); }, 400);
   window.addEventListener("scroll", function () { cast.forEach(function (a) { if (a.on === "ledge" && a.seat && !a.leaving && !a.air) { a.y = a.seat.y(); if (a.y < barBottom() + 60 || a.y > H + 20) leave(a); } if (a.on === "swing") a.hang = barBottom(); }); }, { passive: true });
@@ -179,13 +196,31 @@
     return l.length ? deck(l, function (q) { return q[2]; }) : null;
   }
   function hush(a) { clearInterval(a.typing); a.talking = false; if (a.say) { a.say.remove(); a.say = null; } if (a.after) { clearTimeout(a.after); a.after = 0; } }
-  function speak(a, text, done) {
-    hush(a); if (a.dead) return; var c = K.CAST[a.who], b = el("div", "cw-say"), nm = el("b", "", c.name), tx = el("p"), x = el("button", "cw-x", "✕"); x.type = "button"; x.setAttribute("aria-label", "Send them off"); b.dataset.who = a.who;
+  function speak(a, text, done, opt) {
+    opt = opt || {}; text = edited(text); var fxn = opt.mood || (Math.random() < .75 || text === "..." ? moodOf(text, opt.when) : null);
+    hush(a); if (a.dead) return; var c = K.CAST[a.who], b = el("div", "cw-say"), nm = el("b", "", c.name + " "), tx = el("p"), x = el("button", "cw-x", "✕"); x.type = "button"; x.setAttribute("aria-label", "Send them off"); b.dataset.who = a.who; if (c.role) nm.appendChild(el("i", "", c.role)); if (opt.pick) b.classList.add("asks"); if (fxn) feel(a, fxn, text === "..." ? 1500 : 2600);
     x.addEventListener("click", function () { chat = null; cast.slice().forEach(leave); quietTo = Date.now() + 90000; }); b.appendChild(nm); b.appendChild(tx); b.appendChild(x); layer.appendChild(b); a.say = b; a.steps = a.steps.filter(function (s) { return s.began && s.tick; });
-    function finish() { clearInterval(a.typing); a.talking = false; tx.textContent = text; if (!a.leaving && !a.steps.length) play(a, a.peek ? "idle" : rest(a)); a.after = setTimeout(function () { a.after = 0; if (done) done(); else hush(a); }, 1400 + text.length * 36); }
+    function finish() { clearInterval(a.typing); a.talking = false; tx.textContent = text; if (!a.leaving && !a.steps.length) play(a, a.peek ? "idle" : rest(a)); if (opt.pick) { answers(a, b, opt.pick, done); return; } a.after = setTimeout(function () { a.after = 0; if (done) done(); else hush(a); }, 1400 + text.length * 36); }
     if (text === "...") { tx.textContent = "..."; play(a, a.on === "floor" ? "look" : "sitlook"); a.after = setTimeout(function () { a.after = 0; if (done) done(); }, 1500); return; }
     live.textContent = c.name + ": " + text; if (CALM) { finish(); return; } a.talking = true; play(a, a.on === "floor" ? "talk" : "sittalk"); var n = 0; tx.textContent = ""; a.typing = setInterval(function () { tx.textContent = text.slice(0, ++n); if (n >= text.length) finish(); }, c.speed);
   }
+  function answers(a, b, list, done) { // up to four things you can say back
+    if (b.querySelector(".cw-a")) return; var row = el("div", "cw-a"); list.forEach(function (o) { var q = el("button", "", edited(o[0])); q.type = "button"; q.addEventListener("click", function () { hush(a); done(o); }); row.appendChild(q); }); b.appendChild(row); a.till = Date.now() + 45000;
+    a.after = setTimeout(function () { a.after = 0; if (chat && chat.tree) chat = null; hush(a); leave(a); }, 40000);
+  }
+  // ---------- question trees: somebody asks, you pick, it goes somewhere ----------
+  var asked = {}, lastAsk = 0; try { asked = JSON.parse(store("vamp-asked") || "{}") || {}; } catch (e) {}
+  function treeFor(moment, who) { var f = facts(), on = present(), me = window.VAMPS && VAMPS.facts ? VAMPS.facts() : {}, k; for (k in me) f[k] = me[k]; f[moment] = 1; return (K.TREES || []).filter(function (t) { return (!who || t.who === who) && (who || on[t.who] != null) && t.when.split("+").every(function (q) { return q.charAt(0) === "!" ? !f[q.slice(1)] : f[q]; }) && Date.now() - (asked[t.id] || 0) > (t.again || 2) * 3600000; }); }
+  function ask(t, way, a) {
+    if (!t) return false; asked[t.id] = lastAsk = Date.now(); store("vamp-asked", JSON.stringify(asked)); a = a || enter(t.who, way || pick(["walk", "pop"]), 60000); if (!a) return false; var me = chat = { a: a, b: null, tree: t };
+    function node(id) { var n = t.nodes[id]; if (!n || a.dead) { if (chat === me) chat = null; return; } a.till = Date.now() + 60000;
+      speak(a, n.say, function (o) { if (chat !== me) return; if (!o) { if (n.then) { setTimeout(function () { node(n.then); }, 350); return; } chat = null; hush(a); a.till = Date.now() + 3500; return; }
+        if (window.VAMPS && VAMPS.told) VAMPS.told(t.id, id, o[0]); if (o[2]) act(o[2]); if (o[1]) setTimeout(function () { node(o[1]); }, 250); else { chat = null; a.till = Date.now() + 2500; } }, { mood: n.mood, pick: n.pick }); }
+    whenReady(a, function () { node("start"); }); return a;
+  }
+  function act(d) { if (d.charAt(0) === "#") { location.hash = d; return; } if (window.VAMPS && VAMPS.act) VAMPS.act(d); }
+  // Javi's edits from the dialogue page sit on top of the words in crew-lines.js
+  function edited(s) { return K.EDITS && K.EDITS[s] != null ? K.EDITS[s] : s; }
   function whenReady(a, f) { (function q() { if (a.dead || a.leaving) return; if (a.steps.some(function (s) { return s.tick || s.keep; }) || a.air) { setTimeout(q, 120); return; } a.steps = []; f(); })(); }
 
   // ---------- two people talking: single chats, and stories that pick up where they left off ----------
@@ -201,7 +236,7 @@
       if (chat !== me) return; if (a.on === "floor" && b.on === "floor") { var gap = Math.max(120, 58 * (a.s + b.s)), l = a.x < b.x ? a : b, r = l === a ? b : a; if (r.x - l.x > gap * 1.5) l.steps = [walk(Math.max(L + 50, r.x - gap))]; }
       whenReady(a, function () { whenReady(b, function () { if (a.on !== "swing") a.dir = b.x > a.x ? 1 : -1; if (b.on !== "swing") b.dir = a.x > b.x ? 1 : -1;
         (function next() { if (chat !== me || a.dead || b.dead) { hush(a); hush(b); return; } if (i >= c.talk.length) { chat = null; a.after = setTimeout(function () { hush(a); hush(b); }, 700); a.till = Date.now() + rnd(5000, 9000); b.till = a.till + rnd(1500, 5000); return; }
-          var t = c.talk[i++], s = by[t[0]], o = s === a ? b : a; hush(o); play(o, rest(o)); speak(s, fill(t[1], x), function () { setTimeout(next, c.talk[i] && c.talk[i][2] === "cut" ? 40 : rnd(260, 700)); }); })();
+          var t = c.talk[i++], s = by[t[0]], o = s === a ? b : a; hush(o); play(o, rest(o)); speak(s, fill(edited(t[1]), x), function () { setTimeout(next, c.talk[i] && c.talk[i][2] === "cut" ? 40 : rnd(260, 700)); }); })();
       }); });
     }); }); return true;
   }
@@ -209,7 +244,7 @@
   // =====================================================================
   //  THE DIRECTOR
   // =====================================================================
-  var BIG = { sent: 1 }; // rare moments that matter: whoever is on screen steps out, no waiting, and they show on chill too
+  var BIG = { sent: 1, toolong: 1, win: 1 }; // rare moments that matter: whoever is on screen steps out, no waiting, and they show on chill too
   var CHANCE = { play: .8, end: .6, light: .85, vamp: .85, replay: .9, color: .6, mode: .9, sent: 1, studios: .7, people: .55, missions: .65, back: 1, handover: 1 };
   var seen = Date.now(), nextPeek = Date.now() + 14000, nextOut = 0, lastMoment = 0;
   ["pointermove", "pointerdown", "keydown", "wheel", "touchstart", "scroll"].forEach(function (e) { window.addEventListener(e, function () { seen = Date.now(); }, { passive: true, capture: true }); });
@@ -220,11 +255,11 @@
     edge(); var a = Actor(who), seat = null, r = Math.random(); a.till = Date.now() + (till || rnd(16000, 26000));
     if (!way) way = r < .34 ? "walk" : r < .6 ? "pop" : r < .72 ? "drop" : r < .88 ? "ledge" : "swing"; if (who === "king" && (way === "swing" || way === "drop")) way = "walk";
     if (way === "ledge") { seat = seatOn(); if (!seat || cast.some(function (q) { return q !== a && q.on === "ledge"; })) way = "pop"; } if (way === "swing" && W < 700) way = "pop"; if (CALM && way !== "ledge") way = "still";
-    if (way === "still") { a.x = spotX(); settle(a); } else ENTER[way](a, way === "swing" ? L + (W - L) * pick([.3, .7, .8]) : spotX(), seat); a.way = way; return a;
+    lane(a); if (way === "still") { a.x = spotX(a.s); settle(a); } else ENTER[way](a, way === "swing" ? L + (W - L) * pick([.3, .7, .8]) : spotX(a.s), seat); a.way = way; return a;
   }
   function visit(moment, x, who, way) { // somebody comes out because of something
     if (!ok()) return false; var l = lineFor(moment, x, who); if (!l || cast.some(function (a) { return a.who === l[0] && !a.peek; })) return false;
-    cast.slice().forEach(function (a) { if (a.peek) gone(a); }); var a = enter(l[0], way); whenReady(a, function () { speak(a, fill(l[2], x) || "...", function () { hush(a); maybeSecond(a, x); }); }); return a;
+    cast.slice().forEach(function (a) { if (a.peek) gone(a); }); var a = enter(l[0], way); whenReady(a, function () { speak(a, fill(edited(l[2]), x) || "...", function () { hush(a); maybeSecond(a, x); }, { when: l[1], mood: l[3] }); }); return a;
   }
   function maybeSecond(a, x) { if (mode !== "on" || cast.length > 1 || Math.random() > .75) return; second(a, x); }
   function second(a, x) { // someone they work with walks in, does their own thing, then the two of them get talking
@@ -232,38 +267,38 @@
     setTimeout(function () { if (!a.dead && !b.dead && !a.leaving && !b.leaving && ok()) { if (!talk(a, b, x)) a.till = b.till = Date.now() + 5000; } }, rnd(5200, 8200)); return b;
   }
   function peek() { // easter eggs: half a face or just a hand. Catch them and they come out.
-    var f = free(); if (!f.length || CALM) return false; edge(); var a = Actor(pick(f)), k = Math.random(), x = spotX(); a.peek = true; a.till = Infinity; a.x = x; settle(a); a.s = Math.max(a.s, W < 700 ? 1 : 1.5); a.air = true; a.hit.classList.add("egg"); a.hit.setAttribute("aria-label", "Somebody's hiding here. Tap to bring them out");
+    var f = free(); if (!f.length || CALM) return false; edge(); var a = Actor(pick(f)), k = Math.random(), x = spotX(); a.peek = true; a.till = Infinity; a.x = x; lane(a, 1); a.y = H; a.air = true; a.hit.classList.add("egg"); a.hit.setAttribute("aria-label", "Somebody's hiding here. Tap to bring them out");
     if (k < .3) { a.hand = true; play(a, "hand"); a.y = H + 50 * a.s; a.steps = [{ tick: function (q, dt, t) { q.y = H + 50 * q.s * (1 - Math.min(1, t / 160)); return t > 160; } }, wait(2600)]; }
     else if (k < .55) { a.side = 1; a.dir = -1; a.y = H + 34 * a.s; a.x = W + 40 * a.s; play(a, "look"); var tx = W + 2 * a.s; a.steps = [{ tick: function (q, dt, t) { q.x = W + 40 * q.s + (tx - W - 40 * q.s) * Math.min(1, t / 190); return t > 190; } }, wait(1500, "look"), wait(1700, "blink")]; a.rot = .12; }
     else { var up = a.who === "king" ? 104 : 92; play(a, "idle"); a.y = H + 150 * a.s; a.steps = [{ tick: function (q, dt, t) { q.y = H + (150 - up * Math.min(1, t / 170)) * q.s; return t > 170; } }, wait(900, "idle"), { ms: 700, go: function (q) { q.dir = -q.dir; play(q, "look"); } }, { ms: 800, go: function (q) { q.dir = -q.dir; play(q, "look"); } }, wait(700, "idle")]; }
     a.steps.push({ ms: 0, end: function (q) { q.steps = [duck(q), { ms: 0, end: gone }]; } }); return a;
   }
   function poked(a) {
-    if (a.leaving || chat && (chat.a === a || chat.b === a)) return;
-    if (a.peek) { var w = a.who, x = Math.max(L + 60, Math.min(W - 60, a.x)); gone(a); var b = Actor(w); b.till = Date.now() + 18000; b.x = x; b.s = scaleAt(x); b.y = H + 60 * b.s; b.steps = hop(x, floorAt(x), scaleAt(x), 440, "floor", 60 * b.s).concat([wait(500, "wave")]); whenReady(b, function () { var l = lineFor("caught", null, w) || lineFor("poke", null, w); speak(b, l ? l[2] : "Hm?", function () { hush(b); maybeSecond(b); }); }); return; }
-    if (a.talking || a.after) return; var l = lineFor(a.doing && Math.random() < .6 ? a.doing : "poke", null, a.who) || lineFor("poke", null, a.who); a.till = Math.max(a.till, Date.now() + 9000); a.steps = a.steps.filter(function (s) { return s.tick; }); whenReady(a, function () { speak(a, l ? l[2] : "Hm?", function () { hush(a); }); });
+    if (a.leaving || chat && (chat.a === a || chat.b === a)) return; if (a.quiet) return;
+    if (a.peek) { var w = a.who, x = Math.max(L + 60, Math.min(W - 60, a.x)); gone(a); var b = Actor(w); b.till = Date.now() + 18000; b.x = x; lane(b, 1); b.y = H + 100 * b.s; b.steps = hop(x, floorOf(b), b.s, 440, "floor", 40 * b.s).concat([wait(500, "wave")]); whenReady(b, function () { var l = lineFor("caught", null, w) || lineFor("poke", null, w); speak(b, l ? l[2] : "Hm?", function () { hush(b); maybeSecond(b); }, { when: "caught" }); }); window.dispatchEvent(new CustomEvent("vamp:caught", { detail: w })); return; }
+    if (a.talking || a.after) return; var l = lineFor(a.doing && Math.random() < .6 ? a.doing : "poke", null, a.who) || lineFor("poke", null, a.who); a.till = Math.max(a.till, Date.now() + 9000); a.steps = a.steps.filter(function (s) { return s.tick; }); var t = Math.random() < .55 ? pick(treeFor("poke", a.who).concat(treeFor("idle", a.who))) : null; if (t) { ask(t, null, a); return; } whenReady(a, function () { speak(a, l ? l[2] : "Hm?", function () { hush(a); }, { when: l ? l[1] : "poke" }); });
   }
   setInterval(function () { // once a second: is it time for somebody?
     if (!ok()) { if (window.VAMPY.busy() || document.querySelector("dialog[open]")) { seen = Date.now(); nextPeek = Math.max(nextPeek, seen + 9000); } // give it a beat after a tour or a box closes
       if (cast.length && mode !== "off" && (window.VAMPY.busy() || document.querySelector("dialog[open]"))) clear(); return; }
-    var now = Date.now(), still = now - seen, on = cast.filter(function (a) { return !a.leaving; }), chill = mode === "chill";
+    if (chat && chat.tree) return; var now = Date.now(), still = now - seen, on = cast.filter(function (a) { return !a.leaving; }), chill = mode === "chill";
     if (!on.length) {
-      if (still > (chill ? 45000 : 13000) && now - lastLeft > (chill ? 60000 : 5000)) { var l = pick(song && song.on ? ["play", song.type || "idle", shift()] : ["idle", shift(), facts().late ? "late" : "idle", facts().morning ? "morning" : "idle"]); if (Math.random() < .45) { var f = free(); if (f.length) { var a = enter(pick(f)); if (!chill) setTimeout(function () { maybeSecond(a); }, 5200); } } else if (!visit(l)) visit("idle"); }
+      if (still > (chill ? 45000 : 13000) && now - lastLeft > (chill ? 60000 : 5000)) { var tr = now - lastAsk > (chill ? 900000 : 150000) ? pick(treeFor("idle")) : null; if (tr) { ask(tr); return; } var l = pick(song && song.on ? ["play", song.type || "idle", shift()] : ["idle", shift(), facts().late ? "late" : "idle", facts().morning ? "morning" : "idle"]); if (Math.random() < .45) { var f = free(); if (f.length) { var a = enter(pick(f)); if (!chill) setTimeout(function () { maybeSecond(a); }, 5200); } } else if (!visit(l)) visit("idle"); }
       else if (now > nextPeek) { nextPeek = now + rnd(chill ? 90000 : 22000, chill ? 160000 : 44000); peek(); }
     } else { nextPeek = Math.max(nextPeek, now + 9000); if (!chill && on.length === 1 && !on[0].peek && still > 16000 && !on[0].steps.length === false && now - on[0].born > 12000 && !on[0].asked) { on[0].asked = true; second(on[0]); } }
   }, 1000);
   function clear() { chat = null; cast.slice().forEach(function (a) { if (a.peek) gone(a); else leave(a); }); }
   function moment(type, d) {
     d = d || {}; if (type === "play" && d.song) { song = d.song; song.on = true; } if (type === "end" || type === "stop") { if (song) song.on = false; } if (type === "stop") return;
-    if (type === "vote") { if (chat) { chat = null; cast.forEach(function (a) { hush(a); a.till = Date.now() + 1500; }); } return; }
+    if (type === "vote") { if (chat && !chat.tree) { chat = null; cast.forEach(function (a) { hush(a); a.till = Date.now() + 1500; }); } return; }
     state = {}; state[type] = 1; setTimeout(function () { delete state[type]; }, 20000);
     if (BIG[type]) { setTimeout(function () { hold(type, d, Date.now() + 90000); }, 700); return; }
     if (mode === "chill" || cast.some(function (a) { return !a.peek; }) || Date.now() - lastMoment < 12000) return;
     if (Math.random() < (CHANCE[type] || .5)) { lastMoment = Date.now(); setTimeout(function () { visit(type, d); }, type === "play" ? 2400 : 500); }
   }
-  function hold(type, d, until) { if (document.querySelector("dialog[open]")) { if (Date.now() < until) setTimeout(function () { hold(type, d, until); }, 500); return; } state[type] = 1; var w = cast.length ? 1100 : 0; if (w) clear(); setTimeout(function () { visit(type, d, null, pick(["pop", "walk"])); }, w); }
+  function hold(type, d, until) { if (chat && chat.tree && Date.now() < until) { setTimeout(function () { hold(type, d, until); }, 1000); return; } if (document.querySelector("dialog[open]")) { if (Date.now() < until) setTimeout(function () { hold(type, d, until); }, 500); return; } state[type] = 1; var w = cast.length ? 1100 : 0; if (w) clear(); setTimeout(function () { var t = pick(treeFor(type)); if (t && ok()) ask(t); else visit(type, d, null, pick(["pop", "walk"])); }, w); }
   window.addEventListener("vamp:moment", function (e) { moment(e.detail.type, e.detail); });
-  window.addEventListener("hashchange", function () { var h = location.hash.slice(1), m = { studios: "studios", missions: "missions", artists: "people", producers: "people", members: "people" }[h]; cast.forEach(function (a) { if (a.on === "ledge") leave(a); }); if (m) moment(m); });
+  window.addEventListener("hashchange", function () { var h = location.hash.slice(1), m = { shop: "shop", studios: "studios", missions: "missions", artists: "people", producers: "people", members: "people" }[h]; if (chat && chat.tree && chat.tree.when.split("+")[0] !== m && /shop|people|studios/.test(chat.tree.when)) clear(); cast.forEach(function (a) { if (a.on === "ledge") leave(a); }); if (m) { var t = Date.now() - lastAsk > 60000 && !cast.length && ok() ? pick(treeFor(m)) : null; if (t && mode === "on") setTimeout(function () { if (ok() && !cast.length) ask(t); }, 2600); else moment(m); } });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && cast.length) clear(); });
   window.addEventListener("resize", size); size(); art();
   var been = Number(store("vamp-last") || 0); store("vamp-last", String(Date.now()));
@@ -277,9 +312,9 @@
   function hours(w, day) { return plan(day).filter(function (b) { return b.who === w; }).map(function (b) { return clock(b.a) + " to " + clock(b.b); }); }
   function fillPanel() {
     var on = present(), sh = shift(), n = miami(), boss = BOSS[sh], later = WHO.filter(function (w) { return on[w] == null; }).map(function (w) { return [w, nextIn(w)]; }).filter(function (q) { return q[1] != null; }).sort(function (p, q) { return p[1] - q[1]; }); panel.textContent = ""; panel.dataset.shift = sh;
-    var hd = el("div", "tm-h"); hd.appendChild(el("span", "", "current shift")); hd.appendChild(el("b", "", sh)); hd.appendChild(el("small", "", K.CAST[boss].name + " runs it till " + (sh === "day" ? "8 PM" : "8 AM"))); panel.appendChild(hd);
+    var hd = el("div", "tm-h"); hd.appendChild(el("span", "", "current shift")); hd.appendChild(el("b", "", sh)); hd.appendChild(el("small", "", K.CAST[boss].name + " is running it till " + (sh === "day" ? "8 PM" : "8 AM"))); panel.appendChild(hd);
     var row = el("div", "tm-f"); WHO.slice().sort(function (p, q) { return (on[q] != null) - (on[p] != null) || (q === boss) - (p === boss); }).forEach(function (w) { var b = el("button", on[w] != null ? "in" : ""); b.type = "button"; b.appendChild(faceOf(w)); var nx = nextIn(w), t = K.CAST[w].name + (on[w] != null ? ", here till " + clock(n.min + on[w]) : ", back at " + clock(nx)); b.title = t; b.setAttribute("aria-label", t + (on[w] != null ? ". Tap to call them over" : "")); if (w === boss) b.classList.add("boss");
-      b.addEventListener("click", function () { if (on[w] == null) { note.textContent = K.CAST[w].name + " is off. Back at " + clock(nx) + "."; return; } var m = document.getElementById("side"); if (m && m.classList.contains("open")) document.getElementById("menu").click(); if (mode === "off" || cast.some(function (a) { return a.who === w; })) return; quietTo = 0; var a = enter(w, pick(["walk", "pop", "pop"])); whenReady(a, function () { var l = lineFor("called", null, w) || lineFor("poke", null, w); speak(a, l ? l[2] : "Yeah?", function () { hush(a); maybeSecond(a); }); }); }); row.appendChild(b); }); panel.appendChild(row);
+      b.addEventListener("click", function () { if (on[w] == null) { note.textContent = K.CAST[w].name + " is off. Back at " + clock(nx) + "."; return; } var m = document.getElementById("side"); if (m && m.classList.contains("open")) document.getElementById("menu").click(); if (mode === "off" || cast.some(function (a) { return a.who === w; })) return; quietTo = 0; var a = enter(w, pick(["walk", "pop", "pop"])); whenReady(a, function () { var l = lineFor("called", null, w) || lineFor("poke", null, w); speak(a, l ? l[2] : "Yeah?", function () { hush(a); maybeSecond(a); }, { when: "called" }); }); }); row.appendChild(b); }); panel.appendChild(row);
     var note = el("p", "tm-n", later.length ? "Next in: " + K.CAST[later[0][0]].name + " at " + clock(later[0][1]) : "Everybody's here"); note.setAttribute("aria-live", "polite"); panel.appendChild(note);
     var tg = el("button", "fold", "schedule"); tg.type = "button"; tg.setAttribute("aria-expanded", sched ? "true" : "false"); tg.setAttribute("aria-controls", "tm-s"); var ul = el("ul", "tm-s"); ul.id = "tm-s"; ul.hidden = !sched;
     tg.addEventListener("click", function () { sched = !sched; store("vamp-sched", sched ? "1" : "0"); ul.hidden = !sched; tg.setAttribute("aria-expanded", sched ? "true" : "false"); if (sched) ul.scrollIntoView({ block: "nearest" }); });
@@ -296,7 +331,26 @@
   if (mode === "off") setTimeout(function () { window.VAMPY.rest(true); }, 1200);
   K.mode = function (m) { if (m) setMode(m); return mode; };
   K.panel = function () { if (!panel) { panel = el("section", "team"); panel.setAttribute("aria-label", "Who's on shift"); fillPanel(); onNow = ""; } return panel; };
-  K.shift = shift; K.present = present;
+  K.shift = shift; K.present = present; K.ask = function (id) { var t = (K.TREES || []).filter(function (q) { return q.id === id; })[0]; if (cast.length) clear(); quietTo = 0; return ask(t); }; K.moment = moment; K.FX = FX; K.AN = AN;
+  K.say = function (who, text, mood) { if (mode === "off" || !ok()) return; if (cast.length) clear(); setTimeout(function () { if (!ok()) return; var a = enter(who, "pop", 12000); whenReady(a, function () { speak(a, text, function () { hush(a); }, { mood: mood }); }); }, cast.length ? 1000 : 0); };
+  // ---------- outfits: recolors one row of the crew sheet. tint: black ice blood gold, or null for normal ----------
+  var skins = {}, base = null, TINT = { black: function (l, h, s) { return s > .35 && l > .45 ? null : [l * .5, l * .48, l * .56]; }, ice: function (l) { return [l * .55 + .02, l * .82 + .05, Math.min(1, l * 1.1 + .12)]; }, blood: function (l, h, s) { return h > 215 && h < 345 && s > .25 ? [Math.min(1, l * 1.5 + .12), l * .22, l * .3] : null; }, gold: function (l) { return [Math.min(1, l * 1.55 + .06), Math.min(1, l * 1.12 + .02), l * .32]; } };
+  function dye(x, row, tint) { var d = x.getImageData(0, row * FH, FW * COLS, FH), a = d.data, f = TINT[tint]; for (var i = 0; i < a.length; i += 4) { if (a[i + 3] < 200) continue; var R = a[i] / 255, G = a[i + 1] / 255, B = a[i + 2] / 255, mx = Math.max(R, G, B), mn = Math.min(R, G, B), l = (mx + mn) / 2, s = mx === mn ? 0 : (mx - mn) / (1 - Math.abs(2 * l - 1)), h = 0; if (l < .07) continue; if (mx !== mn) { h = mx === R ? (G - B) / (mx - mn) : mx === G ? 2 + (B - R) / (mx - mn) : 4 + (R - G) / (mx - mn); h = (h * 60 + 360) % 360; }
+      if (who_skin(h, s, l)) continue; var o = f(l, h, s); if (!o) continue; a[i] = o[0] * 255; a[i + 1] = o[1] * 255; a[i + 2] = o[2] * 255; } x.putImageData(d, 0, row * FH); }
+  function who_skin(h, s, l) { return h > 8 && h < 32 && s > .2 && s < .75 && l > .2 && l < .75; } // leave faces and hands alone
+  function whole() { var c = el("canvas"); c.width = FW * COLS; c.height = FH * WHO.length; return c; }
+  K.skin = function (who, tint) { var s = art(); function go() { if (!base) base = s.img; skins[who] = tint; if (!tint) delete skins[who]; var c = whole(), x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(base, 0, 0); for (var w in skins) dye(x, ROW[w], skins[w]); s.img = c; } if (s.ok) go(); else s.wait.push(go); };
+  var tried = {}; function wearing(who, tint) { var k = who + tint; if (tried[k]) return tried[k]; var c = el("canvas"); c.width = FW * COLS; c.height = FH; var x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(base || art().img, 0, ROW[who] * FH, FW * COLS, FH, 0, 0, FW * COLS, FH); dye(x, 0, tint); return tried[k] = c; }
+  // ---------- a looping crew picture: chat emotes, the shop counter, the crowning ----------
+  // o: { who, anim, fx, size (css px), full (whole body), shadow (black shape), tint }
+  K.pic = function (o) {
+    var c = el("canvas", "cpic " + (o.cls || "")), full = o.full, w = full ? 120 : 76, h = full ? 144 : 76, x = c.getContext("2d"), s = art(), i = 0, tm = 0; c.width = w; c.height = h; if (o.size) { c.style.width = o.size + "px"; c.style.height = Math.round(o.size * h / w) + "px"; }
+    if (o.label) { c.setAttribute("role", "img"); c.setAttribute("aria-label", o.label); } else c.setAttribute("aria-hidden", "true");
+    function draw() { var an = AN[o.anim || "idle"], f = an[0] + (CALM ? 0 : Math.floor(i * 150 / an[2]) % an[1]); x.clearRect(0, 0, w, h); x.imageSmoothingEnabled = false; x.drawImage(o.skin ? wearing(o.who, o.skin) : s.img, f * FW + (full ? 0 : 20), (o.skin ? 0 : ROW[o.who] * FH) + (full ? 0 : o.who === "king" ? 0 : 12), w, h, 0, 0, w, h);
+      if (o.shadow) { x.globalCompositeOperation = "source-in"; x.fillStyle = o.shadow; x.fillRect(0, 0, w, h); x.globalCompositeOperation = "source-over"; }
+      if (o.fx && fxok) { var n = FX.indexOf(o.fx), top = o.fx === "gloom" || o.fx === "steam", z = 30; if (n > -1) x.drawImage(fxi, n * 32, CALM ? 0 : (i >> 1) % 2 * 32, 32, 32, full ? 78 : top ? 23 : w - z, full ? 6 : top ? -4 : 0, z, z); } }
+    function go() { draw(); if (!CALM) tm = setInterval(function () { if (!c.isConnected && i > 20) { clearInterval(tm); return; } i++; if (c.offsetParent) draw(); }, 150); } if (s.ok) go(); else s.wait.push(go); c.stop = function () { clearInterval(tm); }; return c;
+  };
   K.spark = function (x, y) { // bits of music TEMPO leaves behind it
     if (CALM) return; var c = window.VAMPT.get(), n = Math.random() < .3; dust.push({ x: x, y: y, vx: rnd(-8, 8), vy: rnd(6, 26), a: 1, z: n ? 3 : 2, c: window.VAMPT.rgb(Math.random() < .5 ? c.wl : c.wv).join(","), d: .9, sway: 10, note: n }); wake();
   };

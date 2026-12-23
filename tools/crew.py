@@ -171,20 +171,21 @@ def dino_head(f,t=2,blink=0,talk=0,mood='',lag=0,part='front'):
     for a,b in((-12,-2),(8,17)): f.put(f.P([(a,-6),(b,-6),(b-1,-1),(a+1,-1)]),'c247c2',0,0,0); blink or f.put(f.P([(a+1,-6),(a+4,-6),(a+2,-1),(a+1,-1)]),'ffc4f4',0,0,0)
 # ---------------------------------------------------------------- clothes and bodies
 def shoe(f,x,y,c,side=1,sole='fff6ea'):
-    f.put(f.P([(x-6,y-8),(x+3,y-8),(x+6,y-4),(x+10,y-3),(x+10,y+1),(x-6,y+1)] if side else [(x-6,y-6),(x-3,y-9),(x+3,y-9),(x+6,y-6),(x+7,y+1),(x-7,y+1)]),c)
-    f.box(sole,x-6,y,x+(9 if side else 6),y+1); f.box('ffffff',x+(1 if side else -2),y-6,x+(3 if side else 2),y-6)
+    f.put(f.P([(x-7,y-9),(x+3,y-10),(x+6,y-6),(x+11,y-4),(x+12,y),(x-7,y)] if side else [(x-7,y-6),(x-4,y-10),(x+4,y-10),(x+7,y-6),(x+8,y),(x-8,y)]),c)
+    f.put(f.P([(x-8,y-1),(x+(12 if side else 8),y-1),(x+(12 if side else 9),y+1),(x-8,y+1)]),sole,1,0,0)
+    f.ln('ffffff',[(x-(2 if side else 3),y-7),(x+(4 if side else 3),y-7)],1); f.ln(mul(c,.6),[(x-5,y-4),(x+(3 if side else -4),y-3)],1)
 def chain(f,w,y,n=3,c='ffc02e'):
     for i in range(-w,w+1,2): yy=y+n-abs(i)*n/w*1.0*abs(i)/w; f.box('k',i-1,yy-1,i+1,yy+1); 
     for i in range(-w,w+1,2): yy=y+n-abs(i)*n/w*1.0*abs(i)/w; f.box(c if (i//2)%2 else 'ffe28a',i-1,yy-1,i,yy)
 def bat(f,x,y,c='eef0f8'): f.map(["w...w...w","ww.www.ww","wwwwwwwww",".w.www.w.","....w...."],dict(w=c),x-4,y)
 C=dict( # sw shoulder half width, hw hip half width, lw leg width, aw arm width
- girl=dict(sw=11,hw=8,lw=8,aw=7,top='1d1b26',sleeve='1d1b26',leg='2a2636',shoe='f3f0fa',sole='ff5f9e',skin='d98a66',rim='ff7ac0',legL=39),
+ girl=dict(sw=12,hw=8,lw=8,aw=7,top='1d1b26',sleeve='1d1b26',leg='2a2636',shoe='f3f0fa',sole='ff5f9e',skin='d98a66',rim='ff7ac0',legL=39),
  king=dict(sw=23,hw=21,lw=15,aw=13,top='7a3aa6',sleeve='1b2140',leg='241f3c',shoe='2b2745',sole='ffb52e',skin='434093',rim='ff9a2e',legL=36,coat='1b2140'),
  rex=dict(sw=19,hw=16,lw=13,aw=11,top='1a1822',sleeve='15131b',leg='201d2c',shoe='15131b',sole='eef0f8',skin='9440bc',rim='d9b8ff',legL=37,coat='15131b'),
- fang=dict(sw=14,hw=11,lw=11,aw=9,top='ded6f2',sleeve='29306c',leg='1c2250',shoe='ff8a3d',sole='fff6ea',skin='96505e',rim='ff8a3d',legL=39,coat='29306c'),
- silver=dict(sw=14,hw=12,lw=11,aw=10,top='2b2560',sleeve='2b2560',leg='1c1a3e',shoe='3a3466',sole='ff9a3d',skin='b06650',rim='ff5f9e',legL=39),
- dreads=dict(sw=14,hw=11,lw=11,aw=10,top='5a2a80',sleeve='1e2146',leg='1a1c3a',shoe='ff9a3d',sole='fff6ea',skin='80493a',rim='ff7a4d',legL=39,coat='1e2146'),
- dino=dict(sw=16,hw=13,lw=13,aw=11,top='5a1f6e',sleeve='e6e0f2',leg='2a3270',shoe='8a2a7a',sole='fff6ea',skin='f2a33a',rim='ff9ae0',legL=36,coat='e6e0f2'),
+ fang=dict(sw=17,hw=11,lw=11,aw=9,top='ded6f2',sleeve='29306c',leg='1c2250',shoe='ff8a3d',sole='fff6ea',skin='96505e',rim='ff8a3d',legL=39,coat='29306c'),
+ silver=dict(sw=17,hw=12,lw=11,aw=10,top='2b2560',sleeve='2b2560',leg='1c1a3e',shoe='3a3466',sole='ff9a3d',skin='b06650',rim='ff5f9e',legL=39),
+ dreads=dict(sw=17,hw=11,lw=11,aw=10,top='5a2a80',sleeve='1e2146',leg='1a1c3a',shoe='ff9a3d',sole='fff6ea',skin='80493a',rim='ff7a4d',legL=39,coat='1e2146'),
+ dino=dict(sw=18,hw=13,lw=13,aw=11,top='5a1f6e',sleeve='e6e0f2',leg='2a3270',shoe='8a2a7a',sole='fff6ea',skin='f2a33a',rim='ff9ae0',legL=36,coat='e6e0f2'),
  spirit=dict(sw=12,hw=11,lw=9,aw=8,top='f3eeff',sleeve='f3eeff',leg='f3eeff',shoe='f3eeff',sole='d9ccff',skin='f3eeff',rim='ffffff',legL=36))
 HEAD=dict(girl=girl_head,king=king_head,rex=rex_head,fang=fang_head,silver=silver_head,dreads=dreads_head,dino=dino_head)
 def guitar(f,ch,P):
@@ -202,12 +203,17 @@ def body(ch,P):
     HX,HY=CX+ox,hy; f.o=[HX,HY]; LT=g('legs',((-hw*.5,leg*.5),(-hw*.6,leg),(hw*.5,leg*.5),(hw*.6,leg)))
     SX=CX+ox+lean
     def leg_(i,k,ft):
-        f.o=[HX,HY]; f.put(f.L([(i*hw*.5,-1),k,(ft[0],ft[1]-4)],[c['lw']+1,c['lw'],c['lw']-(1 if ch!='fang' else 0)]),c['leg'])
+        f.o=[HX,HY]; lw=c['lw']; f.put(f.L([(i*hw*.5,-1),k,(ft[0],ft[1]-5)],[lw+2,lw+1,lw+5] if ch=='girl' else [lw+2,lw+4,lw+2]),c['leg'])
+        lo,hi_=mul(c['leg'],.55),up(c['leg'],.2); w=lw/2
+        f.ln(lo,[(k[0]-w,k[1]-1),(k[0]+1,k[1]+1)],1); f.ln(lo,[(k[0]+w,k[1]+4),(k[0]-1,k[1]+5)],1); f.ln(hi_,[(k[0]-w+1,k[1]-6),(k[0]-w+1,k[1]-2)],1)
+        if ch!='girl': f.ln(lo,[(ft[0]-w,ft[1]-11),(ft[0]+w-2,ft[1]-10)],1); f.ln(lo,[(ft[0]-w+2,ft[1]-8),(ft[0]+w,ft[1]-7)],1)
         if ch=='dino': f.put(f.L([(ft[0]-4,ft[1]-8),(ft[0]+4,ft[1]-8)],4),'7a86d6',1,0,1)
         if ch in('girl','silver'): f.ln('ff5f9e' if ch=='girl' else 'ff9a3d',[(k[0]+c['lw']/2-2,k[1]-5),(ft[0]+c['lw']/2-2,ft[1]-9)],1)
         shoe(f,ft[0],ft[1],c['shoe'],1 if sd or g('feet') else 0,c['sole'])
     def arm(i,e,h,near):
-        f.o=[SX,sy]; s=(i*(sw-1),4); a=c['aw']; f.put(f.L([s,(s[0]+e[0],s[1]+e[1]),(s[0]+h[0],s[1]+h[1])],[a+1,a,a-2]),c['sleeve'])
+        f.o=[SX,sy]; s=(i*(sw-1),4); a=c['aw']; f.put(f.L([s,(s[0]+e[0],s[1]+e[1]),(s[0]+h[0],s[1]+h[1])],[a+2,a+2,a-1]),c['sleeve'])
+        ex,ey=s[0]+e[0],s[1]+e[1]; lo=mul(c['sleeve'],.55); f.ln(lo,[(ex-a/2,ey-1),(ex,ey+1)],1); f.ln(lo,[(ex-a/2+1,ey+3),(ex+1,ey+4)],1); f.ln(up(c['sleeve'],.3),[(s[0]-a/2+2,s[1]+1),(ex-a/2+1,ey-5)],1)
+        if ch not in('rex',): cx_,cy_=s[0]+h[0],s[1]+h[1]; f.box(c['rim'] if ch!='dino' else 'c9bfe0',cx_-a/2+1,cy_-1,cx_+a/2-2,cy_)
         if ch=='dreads': f.ln('ff5f9e',[(s[0]-i*0+i*(a/2-2),s[1]+3),(s[0]+e[0]+i*(a/2-2),s[1]+e[1])],1)
         if ch=='rex': [f.put(f.P([(s[0]+d-2,s[1]-4),(s[0]+d,s[1]-10),(s[0]+d+2,s[1]-4)]),'eef0f8',1,0,0) for d in((-5,0) if i<0 else (0,5))]
         dx,dy=h[0]-e[0],h[1]-e[1]; n=math.hypot(dx,dy) or 1; q=(s[0]+h[0]+dx/n*3,s[1]+h[1]+dy/n*3); r=3 if ch in('girl','spirit') else 5 if ch in('king','rex') else 4
@@ -236,7 +242,7 @@ def body(ch,P):
         f.ln('ffffff',[(-11,17),(13,17)],1)
         cw=g('coat',0); 
         for i in(-1,1): f.put(f.P([(i*(sw+3),0),(i*13,-2),(i*14,16),(i*(20)+cw*.5,46),(i*(sw+11)+cw,48),(i*(sw+10)+cw,24)]),c['coat'])
-        f.box('ff5f9e',-sw-3,18,-sw+1,21); f.box('ff9a2e',sw+1,14,sw+3,16)
+        [f.ln('ffb52e',[(i*14,18),(i*20+cw*.5,45)],1) for i in(-1,1)]; f.box('ff5f9e',-sw-3,18,-sw+1,21); f.box('ff9a2e',sw+1,14,sw+3,16)
     if ch=='rex':
         f.put(f.P([(-9,-4),(9,-4),(10,4),(-10,4)]),'2a2835'); f.ln('8a8698',[(x,2),(x,16)],1); bat(f,x,5)
         for i in range(5): f.ln('ffffff',[(-9+i*4,14),(-8+i*4,19)],1)
@@ -245,11 +251,13 @@ def body(ch,P):
         for i in(-1,1): f.put(f.P([(i*sw,3),(i*7,-1),(i*7,14),(i*8,hd+4),(i*(hw+4),hd+4)]),c['coat'])
         f.ln('4a1a30',[(-4,1),(-2,4)],1); chain(f,6,5,7)
         for i in(-1,1): f.put(f.E(i*9-4,-4,i*9+4,7),'ff2f8a'); f.box('ffc93d',i*9-1,0,i*9+1,3)
+        for i in(-1,1): f.ln('ff8a3d',[(i*8,15),(i*9,hd+3)],1); f.ln(mul(c['coat'],.55),[(i*13,17),(i*(hw+3),19)],1)
+        bat(f,14,9,'ffc93d')
     if ch=='silver':
-        f.put(f.P([(-13,-2),(0,4),(13,-2),(15,6),(0,11),(-15,6)]),'3a3380'); f.put(f.P([(-9,18),(9,18),(11,26),(-11,26)]),'231e52',1,0,1); chain(f,6,5,9); f.ln('ffc02e',[(-4,6),(0,19),(4,6)],1)
+        f.put(f.P([(-13,-2),(0,4),(13,-2),(15,6),(0,11),(-15,6)]),'3a3380'); f.put(f.P([(-10,18),(10,18),(12,27),(-12,27)]),'231e52',1,0,1); f.ln('ff9a3d',[(-14,12),(14,12)],1); f.ln('ff5f9e',[(-14,14),(14,14)],1); chain(f,6,5,9); f.ln('ffc02e',[(-4,6),(0,19),(4,6)],1)
     if ch=='dreads':
         for i in(-1,1): f.put(f.P([(i*sw,3),(i*7,-2),(i*6,14),(i*8,hd+4),(i*(hw+4),hd+4)]),c['coat']); f.ln('ff5f9e',[(i*7,0),(i*6,14),(i*8,hd+3)],1)
-        f.ln('e4e4f0',[(-4,0),(0,12),(4,0)],1); glow=g('glow',0); f.put(f.E(-3,10,3,17),'ff9a2e'); f.box('fff2b0' if glow else 'ffd23d',-1,12,1,14)
+        bat(f,-14,9,'ff9a3d'); f.ln(mul(c['coat'],.5),[(11,17),(15,18)],1); f.ln('e4e4f0',[(-4,0),(0,12),(4,0)],1); glow=g('glow',0); f.put(f.E(-3,10,3,17),'ff9a2e'); f.box('fff2b0' if glow else 'ffd23d',-1,12,1,14)
     if ch=='dino':
         for i in(-1,1): f.put(f.P([(i*sw,3),(i*8,-2),(i*8,14),(i*10,hd+6),(i*(hw+5),hd+6)]),c['coat']); f.put(f.P([(i*13,-3),(i*6,-2),(i*9,10),(i*14,4)]),'ffffff')
         f.ln('ffc02e',[(-4,0),(1,11),(5,0)],1); f.box('ffc02e',0,10,2,14); f.box('8a5cff',10,8,13,9)
@@ -370,13 +378,13 @@ def frames(ch):
     mk=(lambda **P:ghost(P)) if gh else (lambda **P:body(ch,P)); F=[]; idx={}
     def add(name,l): idx[name]=[len(F),len(l)]; F.extend(l)
     gtr=ch in('dino','spirit'); GA=((-6,10),(3,14),(7,9),(12,3)) if ch=='dino' else ((-7,8),(2,17),(9,4),(15,-1))
-    base=dict(arms=GA) if gtr else dict(arms=((-3,12),(-1,23),(3,12),(1,23)) if not big else ((-5,13),(-3,24),(5,13),(3,24)))
+    base=dict(arms=GA) if gtr else dict(arms=((-7,11),(1,20),(6,12),(5,24)) if not big else ((-5,13),(-3,24),(5,13),(3,24)))
     if ch=='king': base=dict(arms=((-6,13),(4,20),(6,13),(-4,20)))
     lg=lambda a,b: ((-hw*.5-a*.3,L*.5),(-hw*.6,L-b),(hw*.5+a*.3,L*.5),(hw*.6,L-b))
     def st(k,**x):
         d=dict(base); 
         if ch=='girl': d.update(arms=((-7,9),(-1,17),(3,12),(2,23)),lean=1,hx=-1)
-        d.update(oy=[0,1,1,0][k] if not gh else [0,-1,-2,-1][k],legs=((-hw*.5-[0,1,1,0][k],L*.48),(-hw*.6,L-[0,1,1,0][k]),(hw*.5+[0,1,1,0][k],L*.48),(hw*.6,L-[0,1,1,0][k])),lag=[0,0,1,1][k],wisp=k,tail=[0,1,2,1][k]); d.update(x); return d
+        d.update(oy=[0,1,1,0][k] if not gh else [0,-1,-2,-1][k],legs=((-hw*.55-1,L*.5),(-hw*.6-1,L-[0,1,1,0][k]),(hw*.7+4+[0,1,1,0][k],L*.44),(hw*.8+6,L-[0,1,1,0][k])),lag=[0,0,1,1][k],wisp=k,tail=[0,1,2,1][k]); d.update(x); return d
     add('idle',[mk(**st(k)) for k in range(4)]); add('blink',[mk(**st(0,blink=1))])
     ta=[None,((-5,10),(-12,6),(3,12),(1,23)),((-5,11),(-10,12),(4,11),(9,9)),None] if not gtr else [None]*4
     add('talk',[mk(**st(k,talk=[1,0,2,0][k] if ch=='girl' else [1,0,1,0][k],t=[2,3,2,1][k],**(dict(arms=ta[k]) if ta[k] else {}))) for k in range(4)])

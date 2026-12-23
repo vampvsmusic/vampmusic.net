@@ -6,17 +6,24 @@
 (function () {
   "use strict";
   // say = his line. go = channel he opens. hit = what he flies to and points at (first one on screen). mood = how he acts
+  // only = this stop shows up only when that part of the site is on
   var TOUR = [
-    { say: "Yo. You woke me up. I'm Vampy, I work the door. Want the quick tour?", mood: "wave" },
-    { go: "missions", hit: [".side .next", "#menu"], say: "Missions is where the money's at. Win cash in an Open Verse or a Beat-Off, and run quests in between." },
-    { go: "feed", hit: [".wv-pad"], say: "Tap any spot on the wave and the song jumps there. Top half is LIGHT, bottom half is VAMP. Spam the part you love." },
-    { go: "feed", hit: ["#up"], say: "Got something? Upload your song or beat right here. We check every one before it goes up." },
-    { hit: ["#color"], say: "Not your colors? Switch the whole site up. You can make your own too." },
-    { hit: ["#grip"], say: "Drag this to move the sidebar out the way. Tap it and it's gone." },
-    { go: "news", say: "That's the whole crib. Tap me if you get lost. I'm going back to sleep.", mood: "cape" }
-  ];
+    { say: "Yo. You woke me up. I'm Vampy, shift lead. That means I'm in charge of being awake. Want the quick tour?", mood: "wave" },
+    { go: "missions", hit: [".side .next", "#menu"], say: "Missions is where the money's at. Win cash in an Open Verse or a Beat-Off. King Vamp crowns the winner himself." },
+    { go: "missions", hit: [".mq"], only: "social", say: "Don't make music? These are for you. Vote, comment, talk to people. You get paid in gems." },
+    { go: "feed", hit: [".wv-pad"], say: "Tap the wave and the song goes there. Top is LIGHT, bottom is VAMP. Keep tapping and your votes land on whatever part is playing." },
+    { go: "explore", hit: [".exg"], only: "social", say: "This is everything anybody posted. Tap one and keep scrolling. It doesn't end. I checked." },
+    { go: "groups", hit: [".gr-s"], only: "social", say: "Groups. Text rooms, voice rooms, and a board for when you need a singer by Friday." },
+    { go: "shop", hit: [".shoph"], only: "social", say: "The shop. Colors, frames, outfits for the staff. You can't buy the coffins. You earn those." },
+    { hit: [".blip"], only: "social", say: "Your messages live in this circle. Blue dot means somebody wrote you. Write back, it's rude." },
+    { hit: ["#up"], say: "Got something? Upload your song or beat right here. We check every one before it goes up." },
+    { hit: ["#mode"], say: "Too dark in here? Flip the lights. The button next to it changes the colors." },
+    { hit: [".team", "#menu"], say: "That's who's working right now. Chief Rex runs days, King Vamp runs nights, me and Spirit lead the shifts. Tap somebody and they'll come talk." },
+    { hit: [".orb"], say: "That's TEMPO. Follow the light if you get bored. It knows where everything is." },
+    { go: "news", say: "That's the whole stu. Tap me if you get lost. I'm going back to sleep.", mood: "cape" }
+  ].filter(function (t) { return !t.only || (window.VAMPNET || {})[t.only]; });
   var QUESTS = [
-    { who: "vampy", mood: "wave", name: "VAMPY", say: "Yo. This is how quests work. Takes like 20 seconds." },
+    { who: "vampy", mood: "wave", name: "VAMPY", role: "shift lead", say: "Yo. This is how quests work. Takes like 20 seconds." },
     { who: "girl", name: "VAMP GIRL", say: "First, claim your page. You get a code, you DM it to us from your Instagram. That's how you get your check.", demo: "claim" },
     { who: "rex", name: "CHIEF REX", say: "Artists. Drop your first song, then 3, then 5. Get one collab in there. One song counts a day, so don't dump them all at once.", demo: "songs" },
     { who: "king", name: "KING VAMP", say: "Producers. One beat a day counts. Five days in a week clears Night Shift. You get two days off. King's orders.", demo: "week" },
@@ -50,7 +57,7 @@
     if (sheets[name]) return sheets[name];
     var s = sheets[name] = { img: new Image(), ok: false, w: w, h: h, cols: cols, wait: [] };
     s.img.onload = function () { s.ok = true; s.wait.forEach(function (f) { f(); }); s.wait = []; };
-    s.img.src = "art/" + name + ".png?v=20261229"; return s;
+    s.img.src = "art/" + name + ".png?v=20261230"; return s;
   }
   var S1 = sheet("vampy", 176, 96, 12);
   function castSheet() { return sheet("crew", 120, 144, CASTCOLS); }
@@ -96,7 +103,7 @@
   // ---------- logo intro ----------
   function sting(done) {
     var d = el("dialog", "stage sting"), s = Sprite("sting-pic", 300, 176), ended = false;
-    d.setAttribute("aria-label", "VAMP MUSIC"); var st = el("img", "sting-star"); st.alt = ""; st.src = "art/star.png?v=20261229"; var bx = el("div", "sting-box"), sq = el("div", "sting-crew"); bx.appendChild(st); bx.appendChild(s.el); d.appendChild(bx); d.appendChild(sq);
+    d.setAttribute("aria-label", "VAMP MUSIC"); var st = el("img", "sting-star"); st.alt = ""; st.src = "art/star.png?v=20261230"; var bx = el("div", "sting-box"), sq = el("div", "sting-crew"); bx.appendChild(st); bx.appendChild(s.el); d.appendChild(bx); d.appendChild(sq);
     var on = window.VAMPCREW && VAMPCREW.present ? Object.keys(VAMPCREW.present()) : ["girl", "king", "rex", "fang"], men = on.slice(0, innerWidth < 700 ? 3 : 5).map(function (w, i) { var c = Sprite("sting-man", 120, 144); c.el.style.animationDelay = .35 + i * .16 + "s"; sq.appendChild(c.el); c.cast(w, "idle"); return c; });
     function end() { if (ended) return; ended = true; s.stop(); men.forEach(function (c) { c.stop(); }); d.classList.add("out"); setTimeout(function () { d.close(); d.remove(); if (done) done(); }, calm ? 0 : 380); }
     d.addEventListener("click", end); d.addEventListener("cancel", function (e) { e.preventDefault(); end(); }); d.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); end(); } });
@@ -131,7 +138,7 @@
       sp = bat ? Sprite("cut-bat", 176, 96) : Sprite("cut-cast", 120, 144);
       pic.textContent = ""; side.textContent = ""; pic.className = "cut-pic " + ["from-left", "from-right", "from-top"][Math.floor(Math.random() * 3)]; pic.appendChild(sp.el);
       d.dataset.who = q.who; if (q.demo) side.appendChild(demo(q.demo)); set.classList.toggle("solo", !q.demo);
-      name.textContent = q.name; live.textContent = q.name + ": " + q.say; line.textContent = "";
+      name.textContent = q.name + " "; name.appendChild(el("i", "", q.role || ((window.VAMPCREW || {}).CAST || {})[q.who] && VAMPCREW.CAST[q.who].role || "shift lead")); live.textContent = q.name + ": " + q.say; line.textContent = "";
       if (bat) sp.play(q.mood || "talk"); else sp.cast(q.who, "talk");
       Array.prototype.forEach.call(dots.children, function (x, j) { x.className = j <= i ? "on" : ""; });
       back.disabled = i === 0; next.textContent = i === QUESTS.length - 1 ? "LET'S GO" : "NEXT";
@@ -159,10 +166,10 @@
   if (store("vampy-toured")) hint.hidden = true;
   var spot = el("div", "vspot"), bat = el("div", "vbat"), sp = Sprite("vbat-pic", 176, 96), hit = btn("vbat-hit", "", function () { tapped(); });
   spot.setAttribute("aria-hidden", "true"); bat.hidden = true; bat.appendChild(sp.el); bat.appendChild(hit);
-  var box = el("div", "vsay"), line = el("p"), live = el("span", "sr"), row = el("div"), cue = btn("vcue", "", function () { tapped(); }), dots = el("span", "vdots"), bye = btn("vbye", "skip", function () { sleep(); });
+  var box = el("div", "vsay"), line = el("p"), live = el("span", "sr"), row = el("div"), nm = el("b", "vname", "VAMPY "), cue = btn("vcue", "", function () { tapped(); }), dots = el("span", "vdots"), bye = btn("vbye", "skip", function () { sleep(); });
   box.hidden = true; box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "Vampy's tour"); line.setAttribute("aria-hidden", "true"); live.setAttribute("aria-live", "polite"); dots.setAttribute("aria-hidden", "true");
   TOUR.forEach(function () { dots.appendChild(el("i")); });
-  row.appendChild(cue); row.appendChild(dots); row.appendChild(bye); box.appendChild(line); box.appendChild(live); box.appendChild(row);
+  row.className = "vrow"; row.appendChild(bye); row.appendChild(dots); row.appendChild(cue); nm.appendChild(el("i", "", "shift lead")); box.appendChild(nm); box.appendChild(line); box.appendChild(live); box.appendChild(row);
   var step = -1, typing = 0, waking = 0, later = 0, raf = 0, from = "", target = null, act = "", flip = false, px = 0, py = 0, waiting = false, trailAt = 0;
   function zoom() { return innerWidth < 700 ? 1.5 : innerWidth >= 1500 && innerHeight >= 850 ? 3 : 2; }
   function onScreen(e) { if (!e) return false; var r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.right > 0 && r.left < innerWidth && getComputedStyle(e).visibility !== "hidden"; }
@@ -251,7 +258,7 @@
       fly(p, function () {
         if (act && !calm) sp.play(act + "_in", function () { if (step === i) settle(typing ? act : act + "_hold"); }); else settle(act || s.mood || "talk");
         box.hidden = false; live.textContent = s.say; line.textContent = calm ? s.say : "";
-        cue.textContent = i === TOUR.length - 1 ? "tap me, I'm out ▸" : i === 0 ? "tap me to start ▸" : "tap me for next ▸";
+        cue.textContent = i === TOUR.length - 1 ? "LATER" : i === 0 ? "LET'S GO" : "NEXT";
         hit.setAttribute("aria-label", i === TOUR.length - 1 ? "Finish the tour" : "Vampy: next stop"); bye.hidden = i === TOUR.length - 1;
         line.style.minHeight = ""; line.textContent = s.say; line.style.minHeight = line.offsetHeight + "px"; if (!calm) line.textContent = ""; // box is full size before he starts talking
         seat(p); hit.focus({ preventScroll: true });
@@ -272,7 +279,7 @@
   function wait() {
     if (step >= 0 || waking || waiting || document.querySelector("dialog[open]")) return;
     waiting = true; var m = middle(); show(m.x, m.y); bat.classList.add("wait"); sp.play("sleep"); hit.setAttribute("aria-label", "Wake Vampy for a tour of the site");
-    line.style.minHeight = ""; line.textContent = "zzz... first time here?"; live.textContent = ""; cue.textContent = "tap me, I'll show you around ▸"; bye.hidden = false; dots.hidden = true; box.hidden = false; seat(m); light(true);
+    line.style.minHeight = ""; line.textContent = "zzz... first time here?"; live.textContent = ""; cue.textContent = "SHOW ME"; bye.hidden = false; dots.hidden = true; box.hidden = false; seat(m); light(true);
   }
   function start() { waiting = false; dots.hidden = false; bat.classList.remove("wait"); box.hidden = true; target = null; light(true); from = location.hash; hint.hidden = true; store("vampy-toured", "1"); waking = 1; }
   function wakeMiddle() { start(); sp.play("wake", function () { sp.play("drop", function () { waking = 0; talk(0); }); }); }
@@ -298,6 +305,7 @@
   window.addEventListener("resize", again); window.addEventListener("scroll", again, { passive: true });
   main.classList.add("has-vampy"); main.insertBefore(nest, main.firstChild); document.body.appendChild(spot); document.body.appendChild(bat); document.body.appendChild(box);
   nsp.play("sleep");
-  window.addEventListener("vampnet:ready", function () { if (!store("vampy-toured")) setTimeout(function go() { if (loader) setTimeout(go, 200); else wait(); }, 300); });
-  window.VAMPY = { busy: function () { return step >= 0 || !!waking || waiting || !!loader; }, sheet: castSheet, rows: CASTROW, cols: CASTCOLS, rest: function (on) { if (step < 0 && !waking && !waiting) { if (on) nsp.stop(); else nsp.play("sleep"); } }, cutscene: cutscene, sting: sting, emote: function (mood) { var s = Sprite("emote", 176, 96); s.play(mood); return s.el; } };
+  function first() { if (!store("vampy-toured")) setTimeout(function go() { if (loader || window.VAMPS && VAMPS.pending || document.querySelector("dialog[open]")) setTimeout(go, 300); else wait(); }, 300); }
+  window.addEventListener("vampnet:ready", function () { if (!(window.VAMPNET || {}).social) { first(); return; } setTimeout(first, 1400); }); // the front desk goes first
+  window.VAMPY = { loading: function () { return !!loader; }, TOUR: TOUR, QUESTS: QUESTS, busy: function () { return step >= 0 || !!waking || waiting || !!loader; }, sheet: castSheet, rows: CASTROW, cols: CASTCOLS, rest: function (on) { if (step < 0 && !waking && !waiting) { if (on) nsp.stop(); else nsp.play("sleep"); } }, cutscene: cutscene, sting: sting, emote: function (mood) { var s = Sprite("emote", 176, 96); s.play(mood); return s.el; } };
 })();

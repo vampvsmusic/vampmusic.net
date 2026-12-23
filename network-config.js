@@ -12,6 +12,9 @@ window.VAMPNET = {
     artists: "artist", members: "member", producers: "producer",
     influencers: "influencer", sponsors: "sponsor", studios: "studio"
   },
+  // Shop, gems, messages, groups, explore, comments. Leave this off until the tables in
+  // supabase/migrations/20261230_social.sql are live and social.js is talking to them.
+  social: false,
   // Re-check the database this often (ms) so edits show up without a refresh
   refreshMs: 120000,
   // The Instagram account artists DM their claim code to

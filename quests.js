@@ -55,5 +55,5 @@
       week: [0, 1, 2, 3, 4, 5, 6].map(function (i) { var x = new Date(wk + "T12:00:00Z"); x.setUTCDate(x.getUTCDate() + i); var d = x.toISOString().slice(0, 10); return { d: d, on: active.indexOf(d) > -1, future: d > today }; }) };
   }
   function done(q, s) { return (s[q.metric] || 0) >= q.goal; }
-  window.VAMPQ = { stats: stats, done: done, DEFAULTS: DEFAULTS, XP: XP, LEVELS: LEVELS };
+  window.VAMPQ = { day: day, week: week, stats: stats, done: done, DEFAULTS: DEFAULTS, XP: XP, LEVELS: LEVELS };
 })();

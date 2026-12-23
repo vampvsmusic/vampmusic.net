@@ -26,7 +26,8 @@
     if (Array.isArray(c)) { c.forEach(function (x) { add(el, x); }); return; }
     el.appendChild(typeof c === "string" || typeof c === "number" ? document.createTextNode(String(c)) : c);
   }
-  function badge(p) { return p && p.verified ? h("span", { class: "vbadge", title: "Verified on VAMP" }, ariaHide("✓"), h("span", { class: "sr", text: " (verified)" })) : null; }
+  function check(p) { return p && p.verified ? h("span", { class: "vbadge", title: "Verified on VAMP" }, ariaHide("✓"), h("span", { class: "sr", text: " (verified)" })) : null; }
+  function badge(p) { return window.VAMPS && p ? [check(p), VAMPS.mark(p)] : check(p); }
   function ariaHide(t) { return h("span", { "aria-hidden": "true", text: t }); }
   function lk(x) { return location.pathname + location.search + "#" + x; } // full in-page link
   function handle(s) { return (s || "").replace(/^@+/, "").replace(/[^A-Za-z0-9._]/g, ""); }
@@ -119,6 +120,7 @@
     if (D.loaded) side.appendChild(h("a", { class: "next", href: lk("missions"), "aria-current": route.folder === "missions" ? "page" : null, on: { click: closeMenu } },
       h("b", { text: "MISSIONS" }), open.length ? h("span", { class: "live", text: "● live" }) : null,
       h("small", { text: open.length ? money(open.reduce(function (n, m) { return n + m.payout_cents; }, 0)) + " up for grabs" : "win cash, level up" })));
+    if (D.loaded && window.VAMPS) add(side, VAMPS.side(route));
     D.folders.forEach(function (f) { if (!MERGED[f.slug] && f.slug !== "missions") (groups[f.section] = groups[f.section] || []).push(f); });
     Object.keys(groups).forEach(function (sec) {
       var shut = foldState()[sec] === 1, id = "fold-" + sec.replace(/\W+/g, "-");
@@ -167,7 +169,7 @@
   function viewAnnouncements(slug, label) {
     var items = D.news.filter(function (n) { return (MERGED[n.folder_slug] || n.folder_slug) === slug; });
     var leads = { news: "What's happening, how it works, and what changed." };
-    var hero = slug === "news" && window.VAMPY ? h("button", { class: "hero", type: "button", "aria-label": "Play the VAMP MUSIC intro", on: { click: function () { VAMPY.sting(); } } }, h("img", { class: "h-star", src: "art/star.png?v=20261229", alt: "", width: 258, height: 179 }), h("img", { class: "h-wing", src: "art/logo.png?v=20261229", alt: "VAMP MUSIC", width: 258, height: 111 })) : null;
+    var hero = slug === "news" && window.VAMPY ? h("button", { class: "hero", type: "button", "aria-label": "Play the VAMP MUSIC intro", on: { click: function () { VAMPY.sting(); } } }, h("img", { class: "h-star", src: "art/star.png?v=20261230", alt: "", width: 258, height: 179 }), h("img", { class: "h-wing", src: "art/logo.png?v=20261230", alt: "VAMP MUSIC", width: 258, height: 111 })) : null;
     return [hero, title(label, leads[slug]),
       items.length ? items.map(function (n) {
         return h("article", { class: "card" },
@@ -195,12 +197,13 @@
     var src = profile && profile.avatar_path ? media(profile.avatar_path) : null;
     return h("span", { class: "fa", "aria-hidden": "true" }, src ? h("img", { src: src, alt: "" }) : (name || "?").charAt(0).toUpperCase());
   }
-  function feedItems() {
+  function picOf(x) { return x.image_url || (x.image_path ? FN + "file?t=p&id=" + encodeURIComponent(x.id) : null); }
+  function feedItems(any) {
     var items = D.posts.map(function (p) { return { k: "post", t: p.created_at, p: p }; })
       .concat(D.uploads.map(function (u) { return { k: u.type_slug === "beat" ? "beat" : "song", t: u.created_at, u: u }; }));
     items.sort(function (a, b) { return Date.parse(b.t) - Date.parse(a.t); });
     return items.filter(function (it) {
-      if (feedTab === "all") return true;
+      if (any || feedTab === "all") return true;
       if (feedTab === "pictures") return it.k === "post" && (it.p.image_path || it.p.image_url);
       if (feedTab === "posts") return it.k === "post";
       return it.k === feedTab.replace(/s$/, "");
@@ -233,7 +236,7 @@
     add(actions, sb);
     var cap = it.p ? (x.image_url || x.image_path ? h("p", { class: "fc" }, h("b", { text: name }), " ", x.body) : null)
                    : h("p", { class: "fc" }, h("b", { text: name }), " ", x.title);
-    return h("article", { class: "fcard" }, head, body, actions, cap);
+    return h("article", { class: "fcard" }, head, body, window.VAMPS ? VAMPS.under(it) : null, cap, actions);
   }
   function gridTile(it) {
     var x = it.p || it.u, img = it.p && (x.image_url || (x.image_path ? FN + "file?t=p&id=" + encodeURIComponent(x.id) : null));
@@ -269,9 +272,10 @@
 
   function viewDirectory(slug, label) {
     var role = (C.roleFolders || {})[slug];
-    var people = D.profiles.filter(function (p) { return p.role === role; });
+    var people = D.profiles.filter(function (p) { return p.role === role; }), S = window.VAMPS && VAMPS.on ? VAMPS : null, only = S && S.onlyWork && /artist|producer/.test(role), some = people.filter(function (p) { return S && S.works(p); }); if (only) people = some;
+    var wb = S && /artist|producer/.test(role) ? h("button", { class: "btn" + (only ? "" : " ghost"), type: "button", "aria-pressed": only ? "true" : "false", on: { click: function () { S.onlyWork = !S.onlyWork; render(true); } }, text: "LOOKING FOR WORK (" + some.length + ")" }) : null;
     return [title(label, people.length + " in ~/vamp/" + slug),
-      h("div", { class: "rowbtns" }, h("button", { class: "btn ghost", type: "button", on: { click: function () { openClaim(null, role); } }, text: "+ CLAIM YOUR PAGE" })),
+      h("div", { class: "rowbtns" }, wb, h("button", { class: "btn ghost", type: "button", on: { click: function () { openClaim(null, role); } }, text: "+ CLAIM YOUR PAGE" })),
       people.length ? h("ul", { class: "ls" }, people.map(function (p) {
         return h("li", null, h("a", { href: lk("p-" + p.id) },
           h("span", { class: "perm", "aria-hidden": "true", text: "drwxr-x" }),
@@ -294,9 +298,10 @@
         h("div", { class: "role", text: p.role.toUpperCase() + (p.city ? " · " + p.city : "") }),
         h("h1", null, p.display_name, badge(p)),
         p.bio ? h("p", { class: "lead", text: p.bio }) : null,
-        p.role === "artist" || p.role === "producer" ? h("div", { class: "plv" }, xpBar(VAMPQ.stats(p, D.uploads, D.posts)), h("a", { href: lk("missions"), on: { click: function () { setMe(p.id); } }, text: "see quests" })) : null,
+        p.role === "artist" || p.role === "producer" ? h("div", { class: "plv" }, window.VAMPS && VAMPS.on ? h("small", { class: "dim", text: "making music" }) : null, xpBar(VAMPQ.stats(p, D.uploads, D.posts)), h("a", { href: lk("missions"), on: { click: function () { setMe(p.id); } }, text: "see quests" })) : null,
+        window.VAMPS ? VAMPS.profile(p) : null,
         h("div", { class: "rowbtns" },
-          ig ? h("a", { class: "btn", href: ig, target: "_blank", rel: "noopener" }, "OPEN INSTAGRAM ", ariaHide("↗"), h("span", { class: "sr", text: "(opens in a new tab)" })) : null,
+          ig ? h("a", { class: "btn" + (window.VAMPS && VAMPS.on ? " ghost" : ""), href: ig, target: "_blank", rel: "noopener" }, "OPEN INSTAGRAM ", ariaHide("↗"), h("span", { class: "sr", text: "(opens in a new tab)" })) : null,
           storyButton({ kicker: p.role.toUpperCase() + (p.city ? " · " + p.city.toUpperCase() : ""), title: p.display_name, sub: p.ig_handle ? "@" + handle(p.ig_handle) : "on THE VAMP NETWORK", seed: p.id }),
           !p.verified ? h("button", { class: "btn ghost", type: "button", on: { click: function () { openClaim(p); } }, text: "IS THIS YOU? CLAIM IT" }) : null))),
       h("h2", { class: "sec", text: "//01 uploads" }), tracks(mine, "No uploads yet."),
@@ -320,6 +325,7 @@
     return [title("missions", "Win cash in an Open Verse or Beat-Off. Level up with quests in between. All free."),
       h("h2", { class: "sec", text: "//01 win cash" }),
       open.length ? missionList(open) : h("p", { class: "empty", text: "No mission open right now. Next one drops soon, check #news." }),
+      window.VAMPS ? VAMPS.quests() : null,
       viewQuests(),
       past.length ? [h("h2", { class: "sec", text: "//05 past missions" }), missionList(past)] : null];
   }
@@ -344,7 +350,7 @@
       : h("button", { class: "btn", type: "button", "aria-disabled": "true", text: st === "soon" ? "> ENTRIES NOT OPEN YET" : "> ENTRIES CLOSED" });
     return [
       h("div", { class: "role", text: (m.kind === "beat_off" ? "BEAT-OFF" : "OPEN VERSE") + " · " + st.toUpperCase() }),
-      h("h1", { text: m.title }),
+      h("h1", { text: m.title }), window.VAMPS ? VAMPS.crowning(m, st) : null,
       h("div", { class: "mbox" },
         h("div", { class: "amt" }, h("span", { text: "$" }), String(Math.round(m.payout_cents / 100))),
         h("div", { class: "dim", text: m.prize_text }),
@@ -624,12 +630,13 @@
     var keepScroll = key === lastKey;
     lastKey = key;
     timers.forEach(clearInterval); timers = [];
-    var v = $("view"), out;
+    var v = $("view"), out, sv;
     if (D.error && !D.loaded) out = [title("offline"), h("p", { class: "empty", text: "Couldn't reach the network. Check your connection and reload." })];
     else if (!D.loaded) out = h("p", { class: "dim", text: "loading ~/vamp …" });
     else if (r.view === "profile") { out = viewProfile(r.id); setPath([r.folder || "people", (profileById(r.id) || {}).display_name || r.id]); }
     else if (r.view === "mission") { out = viewMission(r.id); setPath(["missions", r.id]); }
-    else if (r.view === "search") { out = viewSearch(r.id); setPath(["search"]); }
+    else if (r.view === "search") { out = window.VAMPS && VAMPS.search(r.id) || viewSearch(r.id); setPath(["search"]); }
+    else if (window.VAMPS && (sv = VAMPS.view(r.folder))) { out = sv.out; setPath(sv.path); }
     else {
       var f = D.folders.filter(function (x) { return x.slug === r.folder; })[0];
       setPath([r.folder]);
@@ -647,7 +654,7 @@
   window.addEventListener("hashchange", function () { render(false); var m = $("main"); if (m) m.focus({ preventScroll: true }); });
   var qt;
   $("q").addEventListener("input", function () {
-    clearTimeout(qt);
+    clearTimeout(qt); if (window.VAMPS && VAMPS.on) return; // it has its own search panel
     var q = this.value.trim();
     qt = setTimeout(function () { location.hash = q ? "#search-" + encodeURIComponent(q) : "#news"; }, 250);
   });
@@ -874,6 +881,14 @@
     if (f && !dlg.open) openUpload(f);
   });
 
+  // ---------- what the other files can use ----------
+  window.VAMPN = {
+    h: h, add: add, lk: lk, D: D, badge: badge, avatarFor: avatarFor, cover: cover, feedCard: feedCard, missionList: missionList, shell: shell, seg: seg, setRow: setRow, closeDlg: closeDlg, closeMenu: closeMenu, render: render, money: money, profileById: profileById, picOf: picOf,
+    items: function () { return feedItems(true); }, openPost: openPost, openUpload: openUpload,
+    now: function (id) { return curId === id && au.src ? { on: !au.paused, t: au.currentTime, d: isFinite(au.duration) ? au.duration : 0 } : { on: false, t: 0, d: 0 }; },
+    playing: function () { return curU && !au.paused && !au.ended ? { u: curU, t: au.currentTime, d: au.duration } : null; },
+    playAt: function (u, sec) { var n = this.now(u.id), len = n.d || Number(u.duration_seconds) || 0; if (len) startAt(u, sec / len); else { au.addEventListener("loadedmetadata", function () { au.currentTime = Math.min(sec, au.duration - 1); }, { once: true }); var b = document.querySelector('[data-u="' + String(u.id).replace(/[^\w-]/g, "") + '"]'); if (b) b.click(); } }
+  };
   // ---------- start ----------
   VAMPW.init(API, C.publishableKey);
   render(true);

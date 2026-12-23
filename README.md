@@ -41,3 +41,11 @@ THE VAMP NETWORK, served by GitHub Pages at https://vampmusic.net
 - Art: `tools/crew.py` draws `art/crew.png` (8 rows, 47 columns, 120x144 each). `tools/logo.py` draws the star and small marks.
 - Light and vamp modes live in `theme.js`. Visitors switch in the header or in settings.
 - Private preview: `python3 tools/preview.py ../preview` makes a safe copy with pretend data (needs `preview-mock.js` and `fonts/` in that folder).
+
+## The people part (off until you say go)
+`social: false` in `network-config.js` keeps the shop, gems, messages, groups, explore and comments hidden on the real site. The preview turns them on with pretend people.
+- `social-data.js`: prices, items, coffin odds, badges, ranks, member quests. Edit this one.
+- `social.js`: how it all works. It keeps everything on the visitor's device for now.
+- `supabase/migrations/20261230_social.sql`: the real tables. Not run. Tested: nobody can mint gems, open somebody else's coffin or read somebody else's messages.
+- `tools/dialogue.js`: the page where every crew line can be edited (preview only).
+Before it can go live: sign-in, `social.js` talking to those tables, somebody watching reports, and a payment company for cash gifts.
