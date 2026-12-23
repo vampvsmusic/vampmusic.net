@@ -151,7 +151,7 @@
       b.appendChild(p);
       box.appendChild(b);
       (function next() {
-        if (!box.isConnected || i >= t.length || document.querySelector(".cine.on")) {
+        if (!box.isConnected || i >= t.length || hush()) {
           talk = null;
           b.remove();
           return;
@@ -168,13 +168,21 @@
         setTimeout(next, 1700 + q[1].length * 48);
       })();
     }
+    function hush() {
+      // nobody argues over a conversation, or over TEMPO getting blown up
+      return !!(
+        document.querySelector(".cine.on") ||
+        (window.VAMPFX && VAMPFX.busy()) ||
+        (window.VAMPORB && VAMPORB.mode() === "hit")
+      );
+    }
     function tick() {
       if (box.isConnected) born = true;
       else if (born) return;
       if (seen && document.visibilityState === "visible") {
         n++;
         draw();
-        if (chat && !CALM && !talk && n > nextTalk && !document.querySelector(".cine.on")) argue();
+        if (chat && !CALM && !talk && n > nextTalk && !hush()) argue();
       }
       tm = setTimeout(tick, CALM ? 1200 : 125);
       if (CALM && n > 6) clearTimeout(tm);
