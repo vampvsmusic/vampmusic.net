@@ -10,7 +10,7 @@ nm={k:v['name'] for k,v in C.items()}; nm.update(halo=K['HALO']['name'],vampy=K[
 CREW=['rex','silver','dino','girl','king','fang','dreads','spirit']; WHO=[nm[x] for x in CREW]+['HALO','VAMPY','SHIFT LEAD','TEMPO']
 MOODS=['heart','vein','sweat','spark','q','ex','dots','note','moon','steam','gloom','fire','crown','gem']
 STAT=['In the game','New','Change this','Cut']
-EV={'visit':'Visit pages','song':'Play different songs','beat':'Play different beats','light':'Vote LIGHT','vamp':'Vote VAMP','comment':'Comment on songs','react':'React to posts','follow':'Follow people','group':'Talk in groups','open':'Open posts in explore','lights':'Flip light / vamp mode','hider':'Catch people hiding','tempo':'Catch TEMPO','late':'Show up 11 PM to 5 AM'}
+EV={'visit':'Visit pages','song':'Play different songs','beat':'Play different beats','light':'Vote LIGHT','vamp':'Vote VAMP','voted':'Vote on different songs','comment':'Comment on songs','react':'React to posts','follow':'Follow people','group':'Talk in groups','open':'Open posts in explore','lights':'Flip light / vamp mode','hider':'Catch people hiding','tempo':'Catch TEMPO','late':'Show up 11 PM to 5 AM'}
 wb=Workbook(); wb.remove(wb.active); n=0
 def tab(name,heads,rows,widths,drops={},spare=12,stat=True):
     global n; ws=wb.create_sheet(name); n+=1
