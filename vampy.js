@@ -1,7 +1,7 @@
 // =====================================================================
 //  VAMPY and the cast: loading screen, tour guide, quest cutscene, logo intro.
 //  To change what anybody says, edit TOUR and QUESTS below.
-//  The art is in /art, and /tools holds the scripts that draw it.
+//  The art is in /art, and /tools holds the scripts that draw it (site_art.py).
 // =====================================================================
 (function () {
   "use strict";
@@ -13,7 +13,7 @@
     { go: "feed", hit: ["#up"], say: "Got something? Upload your song or beat right here. We check every one before it goes up." },
     { hit: ["#color"], say: "Not your colors? Switch the whole site up. You can make your own too." },
     { hit: ["#grip"], say: "Drag this to move the sidebar out the way. Tap it and it's gone." },
-    { go: "news", say: "That's the whole crib. Tap me if you get lost. I'm going back to sleep.", mood: "hype" }
+    { go: "news", say: "That's the whole crib. Tap me if you get lost. I'm going back to sleep.", mood: "cape" }
   ];
   var QUESTS = [
     { who: "vampy", mood: "wave", name: "VAMPY", say: "Yo. This is how quests work. Takes like 20 seconds." },
@@ -24,16 +24,15 @@
     { who: "vampy", mood: "money", name: "VAMPY", say: "Win a mission and you take the cash. That's it. Now go cook." }
   ];
   // each frame is [picture number, milliseconds]
-  var OLD = {"bar":[[0,90],[1,90],[2,90],[3,90],[4,90],[5,90],[6,90],[7,90],[8,90],[9,90],[10,90],[11,90],[12,90],[13,90],[14,90],[15,90],[16,90],[17,90],[18,90],[19,90],[20,90],[21,160],[22,160],[23,160],[24,160],[25,160]],"fly":[[26,70],[27,70],[28,70],[29,70],[30,70],[31,70],[32,70],[33,70],[34,70],[35,70],[36,70],[37,70]],"burst":[[38,90],[39,90],[40,90],[41,90],[42,90],[38,90],[43,70],[44,260],[45,100],[46,160],[47,100],[48,160],[49,110],[50,110],[49,110],[50,110],[51,480],[52,500],[53,80],[54,80],[55,80]],"sleep":[[56,130],[57,130],[58,130],[59,130],[60,130],[61,130],[62,130],[63,130],[64,130],[65,130],[66,130],[67,130],[68,130],[69,130],[70,130],[71,130]],"wake":[[72,260],[73,200],[74,160],[75,180],[76,90],[77,90],[78,90],[79,120],[43,70],[44,260],[45,100],[46,160],[47,100],[48,160],[49,110],[50,110],[49,110],[50,110],[51,480],[80,120],[81,120],[82,300],[83,240]],"idle":[[84,140],[85,140],[86,140],[87,140],[86,140],[85,140],[83,140],[88,140],[89,140],[90,140],[91,140],[92,140]],"talk":[[93,110],[94,110],[95,110],[96,110],[97,110],[98,110],[93,110],[99,110]],"point":[[100,130],[101,130],[102,130],[103,130],[104,130],[103,130]],"nod":[[105,160],[106,220],[107,200],[108,240],[109,200],[38,260]]};
-  var NEW = {"side_jab":[[0,90],[1,110],[2,90],[3,110],[4,150],[5,150],[6,150],[7,150]],"side_tap":[[8,90],[9,90],[10,90],[9,90],[11,200],[12,220],[13,160],[14,120]],"side_sweep":[[15,110],[16,110],[17,110],[18,110],[19,110],[20,110],[21,110],[22,110]],"up_jab":[[23,90],[24,110],[25,90],[26,110],[27,150],[28,150],[29,150],[30,150]],"up_tap":[[31,90],[32,90],[33,90],[32,90],[34,200],[35,220],[36,160],[37,120]],"up_sweep":[[38,110],[39,110],[40,110],[41,110],[42,110],[43,110],[44,110],[45,110]],"down_jab":[[46,90],[47,110],[48,90],[49,110],[50,150],[51,150],[52,150],[53,150]],"down_tap":[[54,90],[55,90],[56,90],[55,90],[57,200],[58,220],[59,160],[60,120]],"down_sweep":[[61,110],[62,110],[63,110],[64,110],[65,110],[66,110],[67,110],[68,110]],"hover_a":[[69,100],[70,100],[71,100],[70,100],[69,100],[70,100],[71,100],[70,100],[69,100],[72,100],[71,100],[70,100]],"hover_b":[[73,110],[74,110],[75,110],[74,110],[69,110],[70,110],[76,110],[77,110],[78,110],[77,110],[79,110],[80,110]],"hover_c":[[81,110],[82,110],[83,110],[82,110],[81,110],[84,110],[85,110],[84,110],[86,110],[87,110],[88,110],[87,110]],"talk_a":[[89,100],[70,100],[90,100],[91,100],[92,100],[91,100],[93,100],[94,100]],"talk_b":[[95,110],[96,110],[97,110],[98,110],[99,110],[100,110],[101,110],[102,110]],"talk_c":[[103,110],[104,110],[105,110],[106,110],[107,110],[108,110],[109,110],[110,110]],"hype":[[111,80],[112,80],[113,80],[114,80],[115,80],[116,80],[117,80],[118,80],[119,80],[120,80],[121,80],[122,80]],"money":[[123,90],[124,90],[125,90],[126,90],[127,90],[128,90],[129,90],[130,90],[131,90],[132,90],[133,90],[134,90]],"shock":[[135,70],[136,70],[137,70],[138,70],[139,70],[140,70],[141,110],[142,110],[143,110],[142,110]],"wave":[[144,100],[145,100],[146,100],[145,100],[147,100],[148,100],[149,100],[148,100]]};
-  var TIPS = {"side_jab":[27,48],"side_tap":[29,48],"side_sweep":[28,46],"up_jab":[45,18],"up_tap":[46,18],"up_sweep":[47,16],"down_jab":[38,86],"down_tap":[39,85],"down_sweep":[37,85]}; // where his fingertip is in each pointing pose
-  var STING = {"slam":[[0,200],[1,70],[2,70],[1,70],[2,70],[3,70],[4,110],[5,90],[6,90],[7,45],[8,65],[9,45],[10,65],[11,45],[12,65],[13,45],[14,65],[15,45],[16,65],[17,45],[18,65],[19,45],[20,65],[21,45],[22,65],[23,45],[24,65],[25,70],[26,140],[27,70],[28,70],[29,70],[30,70],[31,70],[32,70],[33,70],[27,70],[27,70],[27,1100]],"blood":[[0,200],[1,70],[2,70],[1,70],[2,70],[3,70],[4,110],[5,90],[6,90],[34,200],[35,90],[36,90],[37,90],[38,90],[39,90],[40,90],[41,90],[42,90],[43,90],[44,90],[45,90],[46,90],[47,160],[25,70],[26,140],[27,70],[28,70],[29,70],[30,70],[31,70],[32,70],[33,70],[27,70],[27,70],[27,1100]],"squad":[[48,60],[49,60],[50,60],[51,60],[52,60],[53,60],[54,60],[55,60],[56,60],[57,60],[58,60],[59,60],[60,110],[61,110],[60,110],[3,70],[62,110],[63,110],[64,110],[65,110],[66,110],[67,140],[68,70],[69,70],[70,70],[71,70],[72,70],[73,70],[74,70],[68,70],[68,70],[68,1100]]};
+  var FR = {"go":[[0,60],[1,60],[2,60],[3,60],[4,60],[5,60],[6,60],[1,60]],"drop":[[7,90],[8,90],[9,70],[10,70],[11,110],[12,80],[13,80]],"perch":[[14,80],[15,70],[16,70],[17,90],[18,200]],"hover_a":[[19,105],[20,105],[21,105],[22,105],[23,105],[24,105],[19,105],[20,105],[25,105],[22,105],[23,105],[24,105]],"hover_b":[[19,105],[20,105],[21,105],[22,105],[26,105],[27,105],[28,105],[29,105],[30,105],[31,105],[32,105],[33,105]],"hover_c":[[19,105],[20,105],[34,105],[35,105],[23,105],[36,105],[37,105],[38,105],[39,105],[22,105],[23,105],[24,105]],"talk_a":[[40,105],[41,105],[42,105],[43,105],[44,105],[45,105],[40,105],[46,105],[42,105],[43,105],[44,105],[45,105]],"talk_b":[[47,105],[48,105],[49,105],[50,105],[51,105],[52,105],[47,105],[48,105],[49,105],[50,105],[51,105],[52,105]],"talk_c":[[53,105],[54,105],[42,105],[55,105],[56,105],[57,105],[58,105],[59,105],[60,105],[61,105],[62,105],[63,105]],"side_in":[[64,90],[65,60],[66,70],[67,70]],"side_jab":[[68,115],[69,115],[68,115],[70,115],[68,115],[71,115],[72,115],[70,115]],"side_tap":[[73,90],[74,70],[75,90],[74,70],[72,170],[68,130],[68,130],[76,130]],"side_sweep":[[77,120],[78,120],[79,120],[80,120],[77,120],[78,120],[79,120],[80,120]],"side_hold":[[81,260],[82,260],[81,260],[83,340]],"up_in":[[64,90],[84,60],[85,70],[86,70]],"up_jab":[[87,115],[88,115],[87,115],[89,115],[87,115],[90,115],[91,115],[89,115]],"up_tap":[[92,90],[93,70],[94,90],[93,70],[91,170],[87,130],[87,130],[95,130]],"up_sweep":[[96,120],[97,120],[98,120],[99,120],[96,120],[97,120],[98,120],[99,120]],"up_hold":[[100,260],[101,260],[100,260],[102,340]],"down_in":[[64,90],[103,60],[104,70],[105,70]],"down_jab":[[106,115],[107,115],[106,115],[108,115],[106,115],[109,115],[110,115],[108,115]],"down_tap":[[111,90],[112,70],[113,90],[112,70],[110,170],[106,130],[106,130],[114,130]],"down_sweep":[[115,120],[116,120],[117,120],[118,120],[115,120],[116,120],[117,120],[118,120]],"down_hold":[[119,260],[120,260],[119,260],[121,340]],"wave":[[122,110],[123,110],[122,110],[123,110],[124,110],[125,110],[124,110],[125,110]],"hype":[[126,105],[127,105],[128,105],[129,105],[127,105],[128,105],[126,105],[128,105],[126,105],[127,105],[128,105],[129,105],[126,105],[126,105],[127,105],[128,105]],"money":[[130,95],[131,95],[132,95],[133,95],[134,95],[135,95],[136,95],[137,95]],"cape":[[19,320],[138,100],[139,60],[140,70],[141,500],[142,420],[143,260],[144,260],[145,200],[146,50],[147,70],[148,70],[149,120],[150,90],[149,560],[151,240],[152,100]],"bite":[[19,260],[153,200],[154,160],[155,70],[156,70],[157,60],[158,50],[159,50],[159,240],[160,60],[161,60],[159,160],[162,60],[163,60],[164,120],[165,120],[166,520]],"shock":[[167,70],[168,70],[167,70],[168,70],[169,200],[170,200]],"wake":[[171,220],[172,110],[173,260],[174,120],[175,320],[176,60],[177,60],[176,60],[177,60],[178,60],[179,70],[180,80],[181,90],[182,80],[183,90],[184,70],[181,130],[182,80],[183,90],[184,70],[181,130],[185,620],[186,420],[187,110],[18,110]],"bar":[[188,95],[189,95],[190,95],[191,95],[192,95],[193,95],[194,95],[195,95],[196,95],[197,95],[198,95],[199,95],[200,95],[201,95],[202,95],[178,60],[203,80],[181,420],[186,300]],"fly":[[204,75],[205,75],[206,75],[207,75],[208,75],[209,75],[210,75],[211,75],[212,75],[213,75],[214,75],[215,75],[216,75],[217,75],[218,75],[219,75]],"burst":[[171,240],[176,60],[177,60],[176,60],[177,60],[178,60],[179,70],[180,80],[181,90],[181,260],[185,520],[187,100],[220,500]],"sleep":[[221,170],[222,170],[223,170],[224,170],[225,170],[226,170],[227,170],[224,170],[228,170],[229,170],[230,170],[231,170]],"nod":[[232,260],[233,320],[234,130],[235,110],[236,110],[174,260]],"idle":[[237,140],[238,140],[220,140],[220,140],[239,90],[238,140],[220,140],[220,140],[240,140],[241,140],[242,140],[243,140],[237,140],[238,140],[220,140],[220,140]],"tap":[[244,70],[245,80]]};
+  var TIPS = {"side":[6,46],"up":[19,3],"down":[20,83]}; // where his claw tip is in each pointing pose
+  var STING = {"slam":[[0,200],[1,70],[2,70],[1,70],[2,70],[3,70],[4,110],[5,90],[6,90],[7,45],[8,75],[9,45],[10,75],[11,45],[12,75],[13,45],[14,75],[15,45],[16,75],[17,45],[18,75],[19,45],[20,75],[21,45],[22,75],[23,45],[24,75],[25,70],[26,140],[26,55],[26,55],[27,55],[28,55],[29,55],[30,55],[31,55],[32,55],[33,55],[34,55],[26,55],[35,420],[26,800]],"blood":[[0,200],[1,70],[2,70],[1,70],[2,70],[3,70],[4,110],[5,90],[6,90],[36,180],[36,80],[37,80],[38,80],[39,80],[40,80],[41,80],[42,80],[43,80],[44,80],[45,80],[46,80],[47,80],[47,80],[47,170],[25,70],[26,140],[26,55],[26,55],[27,55],[28,55],[29,55],[30,55],[31,55],[32,55],[33,55],[34,55],[26,55],[35,420],[26,800]],"squad":[[48,65],[49,65],[50,65],[51,65],[52,65],[53,65],[54,65],[55,65],[56,65],[57,65],[58,65],[59,65],[60,80],[61,80],[60,80],[62,70],[63,100],[64,100],[65,100],[66,100],[67,100],[68,70],[69,140],[70,60],[71,60],[72,60],[73,60],[74,60],[75,60],[76,60],[77,60],[78,420],[70,800]]};
   var CASTROW = { girl: 0, humpy: 1, rex: 2, fang: 3, silver: 4, spirit: 5, dino: 6, dreads: 7 }, CASTCOLS = 19;
   var CASTANIM = { // 0 rest, 1 bob, 2 blink, 3 talk, 4 talk low, 5 shine, 6 hop
     c_idle: [[[0, 420], [1, 420], [0, 420], [1, 300], [2, 120]], [[0, 500], [5, 160], [0, 300], [1, 420], [2, 110], [0, 300]], [[1, 340], [0, 340], [1, 340], [5, 140], [0, 120], [5, 140], [0, 400]]],
     c_talk: [[[3, 110], [0, 90], [4, 110], [1, 90]], [[3, 90], [4, 90], [0, 80], [6, 130], [0, 90]], [[4, 120], [1, 80], [3, 100], [0, 70], [3, 100], [2, 90]]]
   };
-  var ONCE = { wake: 1, nod: 1, slam: 1, blood: 1, squad: 1 };
+  var ONCE = { wake: 1, nod: 1, drop: 1, perch: 1, tap: 1, side_in: 1, up_in: 1, down_in: 1, slam: 1, blood: 1, squad: 1 };
   var VARY = { hover: ["hover_a", "hover_b", "hover_c"], talk: ["talk_a", "talk_b", "talk_c"], side: ["side_jab", "side_tap", "side_sweep"], up: ["up_jab", "up_tap", "up_sweep"], down: ["down_jab", "down_tap", "down_sweep"], sting: ["squad", "slam", "blood"], load: ["bar", "fly", "burst"] };
 
   var main = document.getElementById("main"), bar = document.querySelector(".top");
@@ -51,9 +50,9 @@
     if (sheets[name]) return sheets[name];
     var s = sheets[name] = { img: new Image(), ok: false, w: w, h: h, cols: cols, wait: [] };
     s.img.onload = function () { s.ok = true; s.wait.forEach(function (f) { f(); }); s.wait = []; };
-    s.img.src = "art/" + name + ".png?v=20261226"; return s;
+    s.img.src = "art/" + name + ".png?v=20261227"; return s;
   }
-  var S1 = sheet("vampy", 176, 96, 12), S2 = sheet("vampy2", 176, 96, 12);
+  var S1 = sheet("vampy", 176, 96, 12);
   function castSheet() { return sheet("cast", 72, 72, CASTCOLS); }
   function stingSheet() { return sheet("sting", 300, 176, 8); }
   function Sprite(cls, w, h) {
@@ -72,8 +71,8 @@
     return {
       el: c, stop: function () { clearTimeout(t); run++; },
       play: function (name, done) {
-        if (VARY[name] && name !== "sting" && name !== "load") { frames(S2, NEW[vary(name)], false, null, function () { return NEW[vary(name)]; }); return; }
-        if (NEW[name]) frames(S2, NEW[name], false, done); else frames(S1, OLD[name], !!ONCE[name], done);
+        if (VARY[name] && name !== "sting" && name !== "load") { frames(S1, FR[vary(name)], false, null, function () { return FR[vary(name)]; }); return; }
+        frames(S1, FR[name], !!ONCE[name], done);
       },
       sting: function (name, done) { frames(stingSheet(), STING[name], true, done); },
       cast: function (who, mood) { var row = CASTROW[who] * CASTCOLS, map = function () { return vary("c_" + mood).map(function (f) { return [f[0] + row, f[1]]; }); }; frames(castSheet(), map(), false, null, map); }
@@ -147,78 +146,157 @@
   }
   function auto() { // the first time somebody opens Missions
     var h = location.hash.replace("#", "");
-    if (ready && !loader && step < 0 && !waking && (h === "missions" || h === "quests") && !store("vamp-quests-seen")) cutscene();
+    if (ready && !loader && step < 0 && !waking && !waiting && (h === "missions" || h === "quests") && !store("vamp-quests-seen")) cutscene();
   }
   window.addEventListener("hashchange", function () { setTimeout(auto, 250); });
 
-  // ---------- tour guide: sleeps top right, then flies to whatever he's talking about ----------
+  // ---------- tour guide ----------
+  // First visit he waits in the middle of the screen. After that he sleeps top right. Tap him and he flies out from the
+  // middle to whatever he's talking about, points at it, and every tap on him moves the tour along.
   var nest = el("button", "vampy"), nsp = Sprite("vampy-pic", 176, 96), hint = el("span", "vampy-hint", "new here? tap me");
   nest.type = "button"; nest.setAttribute("aria-label", "Wake Vampy for a tour of the site"); nest.appendChild(nsp.el); nest.appendChild(hint);
   if (store("vampy-toured")) hint.hidden = true;
-  var bat = el("div", "vbat"), sp = Sprite("vbat-pic", 176, 96); bat.hidden = true; bat.setAttribute("aria-hidden", "true"); bat.appendChild(sp.el);
-  var box = el("div", "vsay"), line = el("p"), live = el("span", "sr"), row = el("div"), next = btn("btn", "NEXT", function () { var n = step + 1; while (n < TOUR.length && TOUR[n].hit && !TOUR[n].go && !find(TOUR[n])) n++; if (n < TOUR.length) talk(n); else sleep(); }), bye = btn("btn ghost", "LET HIM SLEEP", sleep);
-  box.hidden = true; box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "Vampy's tour"); line.setAttribute("aria-hidden", "true"); live.setAttribute("aria-live", "polite");
-  row.appendChild(next); row.appendChild(bye); box.appendChild(line); box.appendChild(live); box.appendChild(row);
-  var step = -1, typing = 0, waking = 0, moving = 0, from = "", target = null, act = "talk";
-  function zoom() { return innerWidth < 700 ? 1.5 : 2; }
+  var spot = el("div", "vspot"), bat = el("div", "vbat"), sp = Sprite("vbat-pic", 176, 96), hit = btn("vbat-hit", "", function () { tapped(); });
+  spot.setAttribute("aria-hidden", "true"); bat.hidden = true; bat.appendChild(sp.el); bat.appendChild(hit);
+  var box = el("div", "vsay"), line = el("p"), live = el("span", "sr"), row = el("div"), cue = btn("vcue", "", function () { tapped(); }), dots = el("span", "vdots"), bye = btn("vbye", "skip", function () { sleep(); });
+  box.hidden = true; box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "Vampy's tour"); line.setAttribute("aria-hidden", "true"); live.setAttribute("aria-live", "polite"); dots.setAttribute("aria-hidden", "true");
+  TOUR.forEach(function () { dots.appendChild(el("i")); });
+  row.appendChild(cue); row.appendChild(dots); row.appendChild(bye); box.appendChild(line); box.appendChild(live); box.appendChild(row);
+  var step = -1, typing = 0, waking = 0, later = 0, raf = 0, from = "", target = null, act = "", flip = false, px = 0, py = 0, waiting = false, trailAt = 0;
+  function zoom() { return innerWidth < 700 ? 1.5 : innerWidth >= 1500 && innerHeight >= 850 ? 3 : 2; }
   function onScreen(e) { if (!e) return false; var r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.right > 0 && r.left < innerWidth && getComputedStyle(e).visibility !== "hidden"; }
-  function clearHit() { document.querySelectorAll(".vhit").forEach(function (e) { e.classList.remove("vhit"); }); }
   function find(s) { var l = (s && s.hit) || []; for (var i = 0; i < l.length; i++) { var e = document.querySelector(l[i]); if (onScreen(e)) return e; } return null; }
-  function place() { // puts his fingertip on the target and his speech box where it covers neither
-    var z = zoom(), W = 176 * z, H = 96 * z, x, y, flip = false, small = innerWidth < 700, r = target && target.isConnected ? target.getBoundingClientRect() : null;
-    if (r) {
-      var top = bar.contains(target), tall = r.height > innerHeight * .6, room = innerWidth - r.right > 150 * z, kind = top ? "up" : "side", tip;
-      flip = !room && r.left > innerWidth - r.right; act = kind; tip = TIPS[kind + "_jab"];
-      var ax = top ? (flip ? r.left + r.width * .35 : r.left + r.width * .65) : room ? r.right + 6 : flip ? r.left - 6 : r.left + r.width * .6, ay = top ? r.bottom + 6 : tall ? innerHeight * .45 : r.top + Math.min(r.height / 2, 90);
-      if (!top && !room && !flip) { act = "down"; tip = TIPS.down_jab; ay = r.top + 24; }
-      if (!top && flip && r.left < 150 * z) { act = "down"; flip = false; tip = TIPS.down_jab; ax = r.left + r.width * .55; ay = r.top + 24; }
-      x = ax - (flip ? 176 - tip[0] : tip[0]) * z; y = ay - tip[1] * z;
-      y = Math.max(small ? bar.getBoundingClientRect().bottom - 30 * z : 0, Math.min(innerHeight - H, y));
-    } else { act = "talk"; x = small ? (innerWidth - W) / 2 : innerWidth * .74 - W / 2; y = small ? innerHeight * .28 : innerHeight * .34; }
-    x = Math.max(-40 * z, Math.min(innerWidth - W + 40 * z, x));
-    bat.style.transform = "translate(" + Math.round(x) + "px," + Math.round(y) + "px)"; bat.classList.toggle("flip", flip);
-    if (!small) {
-      var bw = 352, bh = box.offsetHeight || 170, bx = x + W / 2 - bw / 2 + (r ? (flip ? -90 : 90) : 0), by = y + H * .9;
-      if (by + bh > innerHeight - 12) by = y - bh + 20;
-      box.style.left = Math.max(12, Math.min(innerWidth - bw - 12, bx)) + "px"; box.style.top = Math.max(12, by) + "px";
-    } else box.style.left = box.style.top = "";
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function over(a, b) { return Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y)); }
+  function put(x, y) { var z = zoom(); px = x; py = y; bat.style.transform = "translate(" + Math.round(x / z) * z + "px," + Math.round(y / z) * z + "px)"; } // stays on the pixel grid
+  function face(f) { flip = f; bat.classList.toggle("flip", f); }
+  function middle() { var z = zoom(); return { x: (innerWidth - 176 * z) / 2, y: innerHeight * .42 - 48 * z, flip: false, act: "" }; }
+  function rect(e) { // the part of it you can see
+    var r = e.getBoundingClientRect(), t = Math.max(4, r.top), b = Math.min(innerHeight - 4, r.bottom), l = Math.max(4, r.left), q = Math.min(innerWidth - 4, r.right);
+    return { x: l, y: t, w: Math.max(8, q - l), h: Math.max(8, b - t) };
   }
+  // tries every pointing pose both ways round and keeps the one closest to the middle that fits and doesn't cover the thing
+  function plan() {
+    if (!target || !target.isConnected) return middle();
+    var z = zoom(), r = rect(target), best = null, home = middle();
+    ["side", "up", "down"].forEach(function (k) {
+      [false, true].forEach(function (f) {
+        var tip = TIPS[k], tx = (f ? 176 - tip[0] : tip[0]) * z, ty = tip[1] * z, ax, ay, i, spots = [];
+        if (k === "side") { ax = f ? r.x - 7 : r.x + r.w + 7; [.5, .3, .7].forEach(function (q) { spots.push([ax, r.y + Math.min(r.h * q, r.h - 6)]); }); }
+        else { ay = k === "up" ? r.y + r.h + 7 : r.y - 7; [.5, .25, .75, .1, .9].forEach(function (q) { spots.push([r.x + r.w * q, ay]); }); }
+        if (r.w > innerWidth * .4 || r.h > innerHeight * .5) spots.push([clamp(innerWidth / 2 + (f ? 60 : -60) * z, r.x + 10, r.x + r.w - 10), clamp(innerHeight * .4, r.y + 10, r.y + r.h - 10), 9000]); // huge things: point inside
+        for (i = 0; i < spots.length; i++) {
+          var x = spots[i][0] - tx, y = spots[i][1] - ty, body = { x: x + 62 * z, y: y + 14 * z, w: 52 * z, h: 62 * z }, all = { x: x + (f ? 10 : 30) * z, y: y + 10 * z, w: 136 * z, h: 70 * z }, view = { x: 0, y: 0, w: innerWidth, h: innerHeight };
+          var out = body.w * body.h - over(body, view), clip = all.w * all.h - over(all, view), cover = over(body, r), dx = x - home.x, dy = y - home.y;
+          var cost = out * 9 + clip * .6 + cover * (spots[i][2] ? .5 : 4) + (spots[i][2] || 0) + Math.sqrt(dx * dx + dy * dy) * 14;
+          if (!best || cost < best.cost) best = { x: x, y: y, flip: f, act: k, cost: cost };
+        }
+      });
+    });
+    return best;
+  }
+  function seat(p) { // speech box goes beside him, never over the thing or his face
+    var z = zoom(), g = 12, bw = Math.min(352, innerWidth - 2 * g), bh, r = target && target.isConnected ? rect(target) : null, b = { x: p.x + 58 * z, y: p.y + 14 * z, w: 60 * z, h: 62 * z }, best = null;
+    box.style.width = bw + "px"; bh = box.offsetHeight || 150;
+    var claw = p.act ? { x: p.x + (p.flip ? 118 : 0) * z, y: p.y + (p.act === "down" ? 44 : 0) * z, w: 58 * z, h: 52 * z } : null, cx = b.x + b.w / 2 - bw / 2;
+    [[cx, b.y + b.h + 16], [cx, b.y - bh - 16], [b.x + b.w + 30 * z, b.y + 10], [b.x - bw - 30 * z, b.y + 10], [cx + bw * .4, b.y + b.h + 16], [cx - bw * .4, b.y + b.h + 16], [b.x - bw - 24 * z, r ? r.y - bh - 18 : b.y], [b.x + b.w + 24 * z, r ? r.y - bh - 18 : b.y], [g, innerHeight - bh - g], [g, g]].forEach(function (c, i) {
+      var q = { x: clamp(c[0], g, innerWidth - bw - g), y: clamp(c[1], g, innerHeight - bh - g), w: bw, h: bh }, cost = over(q, b) * 6 + (r ? over(q, r) * (r.w * r.h > innerWidth * innerHeight * .25 ? .15 : 5) : 0) + (claw ? over(q, claw) * 3 : 0) + i * 200 + Math.sqrt(Math.pow(q.x + bw / 2 - b.x - b.w / 2, 2) + Math.pow(q.y + bh / 2 - b.y - b.h / 2, 2)) * 24;
+      if (!best || cost < best.cost) best = { x: q.x, y: q.y, cost: cost };
+    });
+    box.style.left = Math.round(best.x) + "px"; box.style.top = Math.round(best.y) + "px";
+    var mx = b.x + b.w / 2, my = b.y + b.h / 2, side = best.y >= b.y + b.h - 8 ? "t" : best.y + bh <= b.y + 8 ? "b" : best.x > mx ? "l" : "r";
+    box.dataset.tail = side; box.style.setProperty("--tail", (side === "t" || side === "b" ? clamp(mx - best.x, 24, bw - 24) : clamp(my - best.y, 24, bh - 24)) + "px");
+  }
+  function light(on) { // everything else goes dark and the light slides to the next thing with him
+    if (!on) { spot.classList.remove("on"); return; }
+    var none = !target || !target.isConnected, m = middle(), z = zoom(), r = none ? { x: m.x + 88 * z, y: m.y + 48 * z, w: -10, h: -10 } : rect(target), s = spot.style, fresh = !spot.classList.contains("on");
+    spot.classList.toggle("dot", none); // nothing to point at: the whole page dims and he's the only thing lit
+    if (fresh) spot.style.transition = "opacity .3s steps(4)";
+    s.left = r.x - 5 + "px"; s.top = r.y - 5 + "px"; s.width = r.w + 10 + "px"; s.height = r.h + 10 + "px";
+    if (fresh) { spot.getBoundingClientRect(); setTimeout(function () { spot.style.transition = ""; }, 320); } spot.classList.add("on");
+  }
+  var NOTE = ["♪", "♫"], TINT = ["var(--vamp)", "var(--light)", "#ff608c", "#f7b532"];
+  function drop() { // a couple of notes fall off behind him
+    var z = zoom(), n = el("i", "vnote", NOTE[Math.random() * 2 | 0]); n.style.color = TINT[Math.random() * 4 | 0];
+    n.style.left = Math.round(px + (74 + Math.random() * 28) * z) + "px"; n.style.top = Math.round(py + (50 + Math.random() * 20) * z) + "px";
+    document.body.appendChild(n); setTimeout(function () { n.remove(); }, 900);
+  }
+  // one unbroken curve from wherever he is, swinging through the middle, to the new spot. easing in and out, no stops
+  function fly(to, done) {
+    cancelAnimationFrame(raf); var z = zoom(), m = middle(), ax = px, ay = py, dx = to.x - ax, dy = to.y - ay, far = Math.sqrt(dx * dx + dy * dy);
+    if (calm) { face(to.flip); put(to.x, to.y); done(); return; }
+    var pull = far < 60 ? 0 : .55, qx = ax + dx / 2 + (m.x - (ax + dx / 2)) * pull, qy = ay + dy / 2 + (m.y - (ay + dy / 2)) * pull - Math.min(70, 24 + far * .12);
+    var ms = clamp(420 + far * .85, 560, 1150), t0 = performance.now(), turned = false; trailAt = 0;
+    if (Math.abs(dx) > 40) face(dx > 0); // the flying pose looks where he's headed
+    sp.play("go");
+    (function tick(now) {
+      var t = Math.min(1, Math.max(0, (now - t0) / ms)), e = t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2, u = 1 - e;
+      put(u * u * ax + 2 * u * e * qx + e * e * to.x, u * u * ay + 2 * u * e * qy + e * e * to.y + Math.sin(t * Math.PI * 4) * 3 * z * (1 - t));
+      if (!turned && t > .8) { turned = true; face(to.flip); }
+      if (far > 160 && now - trailAt > 130 && t > .1 && t < .85) { trailAt = now; drop(); }
+      if (t < 1) raf = requestAnimationFrame(tick); else { put(to.x, to.y); done(); }
+    })(t0);
+  }
+  function nextStep() { var n = step + 1; while (n < TOUR.length && TOUR[n].hit && !TOUR[n].go && !find(TOUR[n])) n++; return n; }
+  function settle(k) { if (k) sp.play(k); else sp.play("talk"); }
   function talk(i) {
-    var s = TOUR[i], n = 0; step = i; clearInterval(typing); clearTimeout(moving); clearHit(); box.hidden = true;
+    var s = TOUR[i], n = 0; step = i; clearInterval(typing); clearTimeout(later); box.hidden = true; target = null;
+    Array.prototype.forEach.call(dots.children, function (d, j) { d.className = j <= i ? "on" : ""; });
     if (s.go && location.hash !== "#" + s.go) location.hash = "#" + s.go;
     if (s.hit || s.go) window.scrollTo(0, 0);
-    sp.play("fly");
-    moving = setTimeout(function () {
-      target = find(s); if (target) { var q = target.getBoundingClientRect(); if (q.top > innerHeight * .55 || q.bottom < 0) target.scrollIntoView({ block: "center" }); target.classList.add("vhit"); }
-      place();
-      moving = setTimeout(function () {
+    later = setTimeout(function () { // the page has switched by now, so he already knows where he's going when he takes off
+      target = find(s); if (target) { var q = target.getBoundingClientRect(); if (q.top > innerHeight * .5 || q.bottom < 0) window.scrollBy(0, q.top - innerHeight * .3); }
+      light(true); var p = plan(); act = p.act;
+      fly(p, function () {
+        if (act && !calm) sp.play(act + "_in", function () { if (step === i) settle(typing ? act : act + "_hold"); }); else settle(act || s.mood || "talk");
         box.hidden = false; live.textContent = s.say; line.textContent = calm ? s.say : "";
-        next.textContent = i === 0 ? "SHOW ME" : i === TOUR.length - 1 ? "BET" : "NEXT"; bye.hidden = i === TOUR.length - 1; place();
-        sp.play(s.mood || act); next.focus({ preventScroll: true });
-        if (!calm) typing = setInterval(function () { line.textContent = s.say.slice(0, ++n); if (n >= s.say.length) { clearInterval(typing); if (!target && s.mood !== "hype") sp.play("hover"); } }, 24);
-      }, calm ? 0 : 620);
-    }, 90);
+        cue.textContent = i === TOUR.length - 1 ? "tap me, I'm out ▸" : i === 0 ? "tap me to start ▸" : "tap me for next ▸";
+        hit.setAttribute("aria-label", i === TOUR.length - 1 ? "Finish the tour" : "Vampy: next stop"); bye.hidden = i === TOUR.length - 1;
+        line.style.minHeight = ""; line.textContent = s.say; line.style.minHeight = line.offsetHeight + "px"; if (!calm) line.textContent = ""; // box is full size before he starts talking
+        seat(p); hit.focus({ preventScroll: true });
+        if (!calm) typing = setInterval(function () { line.textContent = s.say.slice(0, ++n); if (n >= s.say.length) { clearInterval(typing); typing = 0; sp.play(act ? act + "_hold" : s.mood === "cape" ? "cape" : "hover"); } }, 22);
+      });
+    }, 70);
   }
+  function tapped() {
+    if (waiting) { wakeMiddle(); return; }
+    if (step < 0 || waking) return;
+    var n = nextStep(); clearInterval(typing); typing = 0; box.hidden = true;
+    if (n >= TOUR.length) { sleep(); return; }
+    if (calm) { talk(n); return; }
+    cancelAnimationFrame(raf); clearTimeout(later); step = n; sp.play("tap", function () { if (step === n) talk(n); }); // quick hop so the tap feels like something
+  }
+  function show(x, y) { face(false); put(x, y); bat.hidden = false; nest.classList.add("away"); }
+  // first visit: hanging out asleep in the middle until somebody taps him
+  function wait() {
+    if (step >= 0 || waking || waiting || document.querySelector("dialog[open]")) return;
+    waiting = true; var m = middle(); show(m.x, m.y); bat.classList.add("wait"); sp.play("sleep"); hit.setAttribute("aria-label", "Wake Vampy for a tour of the site");
+    line.style.minHeight = ""; line.textContent = "zzz... first time here?"; live.textContent = ""; cue.textContent = "tap me, I'll show you around ▸"; bye.hidden = false; dots.hidden = true; box.hidden = false; seat(m); light(true);
+  }
+  function start() { waiting = false; dots.hidden = false; bat.classList.remove("wait"); box.hidden = true; target = null; light(true); from = location.hash; hint.hidden = true; store("vampy-toured", "1"); waking = 1; }
+  function wakeMiddle() { start(); sp.play("wake", function () { sp.play("drop", function () { waking = 0; talk(0); }); }); }
   function wake() {
     if (step >= 0 || waking) return;
-    waking = 1; from = location.hash; hint.hidden = true; store("vampy-toured", "1"); nest.classList.add("show");
-    nsp.play("wake", function () {
-      waking = 0; var r = nsp.el.getBoundingClientRect(); nest.classList.remove("show"); nest.classList.add("away");
-      bat.style.transition = "none"; bat.style.transform = "translate(" + r.left + "px," + r.top + "px)"; bat.hidden = false; bat.getBoundingClientRect(); bat.style.transition = ""; talk(0);
-    });
+    if (waiting) { wakeMiddle(); return; }
+    start(); var r = nsp.el.getBoundingClientRect(), m = middle(); window.scrollTo(0, 0); show(r.left, r.top); nsp.stop();
+    sp.play("drop", function () { waking = 0; talk(0); });
   }
   function sleep() {
-    if (step < 0) return;
-    var home = step > 0 && location.hash !== from; step = -1; target = null; clearInterval(typing); clearTimeout(moving); clearHit(); box.hidden = true;
-    if (home) location.hash = from || "#news"; window.scrollTo(0, 0); sp.play("fly"); bat.classList.remove("flip");
-    var r = nsp.el.getBoundingClientRect(); bat.style.transform = "translate(" + r.left + "px," + r.top + "px)";
-    moving = setTimeout(function () { bat.hidden = true; sp.stop(); nest.classList.remove("away"); nsp.play("nod", function () { nsp.play("sleep"); }); nest.focus({ preventScroll: true }); }, calm ? 0 : 650);
+    if (step < 0 && !waiting) return;
+    var home = !waiting && step > 0 && location.hash !== from && from; if (waiting) store("vampy-toured", "1");
+    waiting = false; waking = 1; step = -1; target = null; act = ""; dots.hidden = false; bat.classList.remove("wait"); clearInterval(typing); typing = 0; clearTimeout(later); light(false); box.hidden = true;
+    if (home) location.hash = from; window.scrollTo(0, 0);
+    later = setTimeout(function () {
+      var r = nsp.el.getBoundingClientRect();
+      fly({ x: r.left, y: r.top, flip: false }, function () { sp.play("perch", function () { sp.play("nod", function () { nsp.play("sleep"); bat.hidden = true; sp.stop(); nest.classList.remove("away"); waking = 0; nest.focus({ preventScroll: true }); }); }); });
+    }, 70);
   }
   nest.addEventListener("click", wake);
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && step >= 0) sleep(); });
-  var again = function () { if (step >= 0 && !box.hidden) place(); };
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && (step >= 0 || waiting)) sleep(); });
+  var again = function () { if (waiting) { var m = middle(); put(m.x, m.y); seat(m); } else if (step >= 0 && !box.hidden) { var p = plan(); face(p.flip); if (p.act !== act) { act = p.act; sp.play(act ? act + "_hold" : "hover"); } put(p.x, p.y); light(true); seat(p); } };
   window.addEventListener("resize", again); window.addEventListener("scroll", again, { passive: true });
-  main.classList.add("has-vampy"); main.insertBefore(nest, main.firstChild); document.body.appendChild(bat); document.body.appendChild(box);
+  main.classList.add("has-vampy"); main.insertBefore(nest, main.firstChild); document.body.appendChild(spot); document.body.appendChild(bat); document.body.appendChild(box);
   nsp.play("sleep");
-  window.VAMPY = { busy: function () { return step >= 0 || waking || !!loader; }, sheet: castSheet, rows: CASTROW, cols: CASTCOLS, rest: function (on) { if (step < 0 && !waking) { if (on) nsp.stop(); else nsp.play("sleep"); } }, cutscene: cutscene, sting: sting, emote: function (mood) { var s = Sprite("emote", 176, 96); s.play(mood); return s.el; } };
+  window.addEventListener("vampnet:ready", function () { if (!store("vampy-toured")) setTimeout(function go() { if (loader) setTimeout(go, 200); else wait(); }, 300); });
+  window.VAMPY = { busy: function () { return step >= 0 || !!waking || waiting || !!loader; }, sheet: castSheet, rows: CASTROW, cols: CASTCOLS, rest: function (on) { if (step < 0 && !waking && !waiting) { if (on) nsp.stop(); else nsp.play("sleep"); } }, cutscene: cutscene, sting: sting, emote: function (mood) { var s = Sprite("emote", 176, 96); s.play(mood); return s.el; } };
 })();

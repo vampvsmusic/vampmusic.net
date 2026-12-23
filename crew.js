@@ -84,6 +84,7 @@
     here.push(p);
     if (here.length === 2 && innerWidth < 700) { // two bottom people on a phone: scoot to the corners so nobody's on top of anybody
       var o = ["humpy", "silver", "dino", "girl"], d = here.filter(function (q) { return o.indexOf(q.who) > -1; }).sort(function (a, b) { return o.indexOf(a.who) - o.indexOf(b.who); });
+      here.forEach(function (q) { if (q.who === "fang" && here.some(function (z) { return z.who === "spirit"; })) q.box.classList.add("duo-low"); });
       if (d.length === 2) { d[0].box.classList.add("duo-l"); d[1].box.classList.add("duo-r"); }
     }
     lastAt = Date.now(); visits++; loop(); return p;
