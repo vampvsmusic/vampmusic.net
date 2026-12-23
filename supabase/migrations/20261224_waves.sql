@@ -1,9 +1,9 @@
--- VAMP Network: waveform votes (LIGHT / VAMP, 24 sections per song).
+-- VAMP Network: waveform votes (LIGHT / VAMP, 96 spots per song).
 -- Anyone can tap, so this is a vibe meter. It never decides who wins a competition.
 create table waves (
   upload_id uuid primary key references uploads(id) on delete cascade,
-  light int[] not null default array_fill(0, array[24]),
-  vamp int[] not null default array_fill(0, array[24]),
+  light int[] not null default array_fill(0, array[96]),
+  vamp int[] not null default array_fill(0, array[96]),
   updated_at timestamptz not null default now()
 );
 create table private.wave_rate (k text, slot timestamptz, n int not null default 0, primary key (k, slot));
@@ -12,12 +12,12 @@ create policy "public waves" on waves for select using (true);
 revoke all on waves from anon, authenticated;
 grant select on waves to anon, authenticated;
 
--- adds one bundle of taps. Limits: 60 per section per bundle, 900 taps a minute per connection.
+-- adds one bundle of taps. Limits: 60 per spot per bundle, 900 taps a minute per connection.
 create function wave_tap(p_upload uuid, p_light int[], p_vamp int[]) returns void
 language plpgsql security definer set search_path = '' as $$
 declare h json := nullif(current_setting('request.headers', true), '')::json; key text; total int; used int; l int[]; v int[];
 begin
-  if array_length(p_light, 1) is distinct from 24 or array_length(p_vamp, 1) is distinct from 24
+  if array_length(p_light, 1) is distinct from 96 or array_length(p_vamp, 1) is distinct from 96
      or array_ndims(p_light) <> 1 or array_ndims(p_vamp) <> 1 then return; end if;
   if not exists (select 1 from public.uploads where id = p_upload and status = 'approved') then return; end if;
   select array_agg(least(greatest(coalesce(x, 0), 0), 60) order by i) into l from unnest(p_light) with ordinality t(x, i);

@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  var ALL = ".fcard,.card,.mbox,.hud,.daily,.studios li,.fpost,.empty,.win,.next,.btn.ghost,.how,.wk li,.q-n,.gt,.av,.search input", BOTTOM = ".ls li,.trk,.top,.ftabs,.ring", TOP = ".foot,.facts div,.steps li", RIGHT = ".side";
+  var ALL = ".fcard,.card,.mbox,.hud,.daily,.studios li,.fpost,.empty,.win,.next,.btn.ghost,.how,.wk li,.q-n,.hero,.gt,.av,.search input", BOTTOM = ".ls li,.trk,.top,.ftabs,.ring", TOP = ".foot,.facts div,.steps li", RIGHT = ".side";
   var SEG = 26, REACH = 150, COOL = .55; // px per piece, px around the pointer, cooling speed (lower = slower)
   var cv = document.createElement("canvas"), c = cv.getContext("2d"), W, H, els = [], hot = new Map(), px = -999, py = -999, ax = -999, ay = -999, glow = 0, on = false, raf = 0, last = 0, stale = true;
   cv.className = "aura"; cv.setAttribute("aria-hidden", "true"); document.body.appendChild(cv);

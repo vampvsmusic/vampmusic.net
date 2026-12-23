@@ -142,7 +142,8 @@
   function viewAnnouncements(slug, label) {
     var items = D.news.filter(function (n) { return (MERGED[n.folder_slug] || n.folder_slug) === slug; });
     var leads = { news: "What's happening, how it works, and what changed." };
-    return [title(label, leads[slug]),
+    var hero = slug === "news" && window.VAMPY ? h("button", { class: "hero", type: "button", "aria-label": "Play the VAMP MUSIC intro", on: { click: function () { VAMPY.sting(); } } }, h("img", { src: "art/logo.png?v=20261225", alt: "VAMP MUSIC", width: 251, height: 114 })) : null;
+    return [hero, title(label, leads[slug]),
       items.length ? items.map(function (n) {
         return h("article", { class: "card" },
           h("h2", { class: "sr", text: n.title }),
@@ -477,8 +478,9 @@
     var qs = D.quests.filter(function (q) { return q.role === role && q.metric !== "win"; });
     var board = players.map(function (x) { return { p: x, s: VAMPQ.stats(x, D.uploads, D.posts) }; }).filter(function (x) { return x.s.weekXp > 0; })
       .sort(function (a, b) { return b.s.weekXp - a.s.weekXp; }).slice(0, 10);
-    return [h("h2", { class: "sec", text: "//02 level up · " + (prod ? "producer" : "artist") + " quests" }),
-      h("p", { class: "lead", text: "Post music, clear quests, get studio time for less." }), hud, daily, tabs,
+    return [h("h2", { class: "sec", id: "quests-start", text: "//02 level up · " + (prod ? "producer" : "artist") + " quests" }),
+      h("p", { class: "lead", text: "Post music, clear quests, get studio time for less." }),
+      window.VAMPY ? h("div", { class: "rowbtns" }, h("button", { class: "btn ghost", type: "button", on: { click: function () { VAMPY.cutscene(); } }, text: "▶ HOW QUESTS WORK" })) : null, hud, daily, tabs,
       h("ol", { class: "qs" }, qs.map(function (q, i) { return questCard(q, s, p, i + 1); })),
       useIt(),
       h("h2", { class: "sec", text: "//04 this week's board" }),
@@ -599,7 +601,7 @@
     else {
       var f = D.folders.filter(function (x) { return x.slug === r.folder; })[0];
       setPath([r.folder]);
-      if (!f) out = [title("not found"), h("p", { class: "empty", text: "That channel doesn't exist." })];
+      if (!f) out = [title("not found"), emote("shock"), h("p", { class: "empty", text: "That channel doesn't exist." })];
       else if (r.folder === "missions") out = viewMissions();
       else if (r.folder === "feed") out = viewFeed();
       else if (C.roleFolders[r.folder]) out = viewDirectory(r.folder, f.name);
@@ -729,7 +731,8 @@
       x.send(file);
     });
   }
-  function done(msg) { shell("got it", [h("p", { text: msg }), h("button", { class: "btn", type: "button", on: { click: closeDlg }, text: "> BACK TO THE NETWORK" })]); }
+  function emote(m) { return window.VAMPY ? VAMPY.emote(m) : null; }
+  function done(msg) { shell("got it", [emote(Math.random() < .5 ? "hype" : "money"), h("p", { text: msg }), h("button", { class: "btn", type: "button", on: { click: closeDlg }, text: "> BACK TO THE NETWORK" })]); }
 
   function openUpload(file, mission, kind, who) {
     if (!D.loaded) return;
@@ -841,7 +844,7 @@
   // ---------- start ----------
   VAMPW.init(API, C.publishableKey);
   render(true);
-  load().then(function () { render(true); VAMPW.pull(); });
+  load().then(function () { render(true); VAMPW.pull(); window.dispatchEvent(new CustomEvent("vampnet:ready", { detail: { studio: (D.quests || []).some(function (q) { return q.reward_kind === "studio" && q.reward_live; }) } })); });
   function refresh() { if (document.visibilityState === "visible" && !dlg.open) { load().then(function (changed) { if (changed) render(true); }); VAMPW.pull(); } }
   setInterval(refresh, C.refreshMs || 120000);
   document.addEventListener("visibilitychange", refresh);

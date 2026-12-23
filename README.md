@@ -19,8 +19,9 @@ THE VAMP NETWORK, served by GitHub Pages at https://vampmusic.net
 - **Terms:** `terms_versions`. Uploads and posts stay closed until one row has `is_current` = true.
 
 ## Look and voting
+- `vampy.js` / `vampy.css`: Vampy, the tour, the quest cutscene and the logo intro. Edit `TOUR` and `QUESTS` to change lines. Art is in `art/`, drawn by the scripts in `tools/`.
 - `theme.js`: colourways (two colours each). Add one to `LIST`.
-- `wave.js`: waveform voting, 24 sections per song, LIGHT on top and VAMP below. Totals live in the `waves` table. Anyone can spam it, so never use it to pick a winner.
+- `wave.js`: waveform voting, 96 exact spots per song, LIGHT on top and VAMP below, a tap also jumps the song there. Totals live in the `waves` table. Anyone can spam it, so never use it to pick a winner.
 - `aura.js`: the glow on lines near the mouse. `COOL` lower = slower fade.
 
 ## Behind the scenes
