@@ -7,6 +7,7 @@
   function f(o, k) { return [function () { return o[k]; }, function (v) { o[k] = v; }]; }
   function put(section, w, where, o, k, extra) { var g = f(o, k); row(section, w, where, g[0], g[1], extra); }
   Object.keys(K.CAST).forEach(function (w) { put("names", w, "name", K.CAST[w], "name"); put("names", w, "role", K.CAST[w], "role"); });
+  if (K.ABOUT) put("front desk", "girl", "sign on the desk", K, "ABOUT");
   K.WELCOME.forEach(function (n) { put("front desk", "girl", n.id, n, "say"); (n.pick || []).forEach(function (p) { put("front desk", "you", n.id + ", your answer", p, 1); }); }); put("front desk", "girl", "you're in", K, "WELCOMED");
   K.TREES.forEach(function (t) { Object.keys(t.nodes).forEach(function (k) { var n = t.nodes[k]; put("questions", t.who, t.id + " / " + k, n, "say", { tree: t.id }); (n.pick || []).forEach(function (p) { put("questions", "you", t.id + " / " + k + ", your answer" + (p[1] ? ", goes to " + p[1] : ""), p, 0, { tree: t.id }); }); }); });
   K.LINES.forEach(function (l) { put("one-liners", l[0], l[1], l, 2); });

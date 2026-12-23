@@ -118,7 +118,7 @@
     if (!on && ok && here && open_() < MAXS) box.appendChild(btn("btn", "GO TALK TO " + who.name, function () { if (K.locked && K.locked()) return; S.side.last = Date.now(); save(); K.askTree(offerTree(q)); })); else if (!on && !ok) box.appendChild(btn("btn ghost", "WHAT DO THEY LIKE?", function () { VAMPB.open(q.from); })); return box;
   }
   // things the rest of the site tells us about
-  window.addEventListener("vamp:vote", function (e) { if (!ON || !S.me) return; var id = e.detail.id; count("vote", id); side(e.detail.up ? "light" : "vamp"); S.voted[id] = (S.voted[id] || 0) + 1; if (e.detail.all) badge("bloodthirsty"); if (Object.keys(S.voted).length === 10) badge("critic"); save(); });
+  window.addEventListener("vamp:vote", function (e) { if (!ON || !S.me) return; var id = e.detail.id; count("vote", id); side("voted", id); side(e.detail.up ? "light" : "vamp"); S.voted[id] = (S.voted[id] || 0) + 1; if (e.detail.all) badge("bloodthirsty"); if (Object.keys(S.voted).length === 10) badge("critic"); save(); });
   window.addEventListener("vamp:caught", function (e) { if (!ON) return; if (S.caught.indexOf(e.detail) < 0) S.caught.push(e.detail); side("hider"); if (S.caught.length === 3) badge("found-you"); save(); });
 
   // =====================================================================
@@ -151,6 +151,7 @@
     function say(text, mood, then) { clearInterval(typing); who.talk(true, mood); var p = box.querySelector(".desk-say p"), n = 0; box.querySelector(".sr.lv").textContent = text; if (CALM) { p.textContent = text; who.talk(false); then(); return; } p.textContent = ""; typing = setInterval(function () { p.textContent = text.slice(0, ++n); if (n >= text.length) { clearInterval(typing); who.talk(false); then(); } }, 20); }
     function show(n) {
       var L = steps(); if (n >= L.length) return finish(); i = n; var q = L[n], ans = h("div", { class: "desk-a" }); box.textContent = ""; dots.textContent = ""; L.forEach(function (_, j) { dots.appendChild(h("i", { class: j <= n ? "on" : "" })); });
+      if (!n && K.ABOUT) box.appendChild(h("p", { class: "desk-what", text: edit(K.ABOUT) }));
       box.appendChild(h("div", { class: "desk-say" }, h("b", null, "VAMP GIRL ", h("i", { text: "front desk" })), h("p", { "aria-hidden": "true" }), h("span", { class: "sr lv", "aria-live": "polite" }))); box.appendChild(ans); var nav = h("div", { class: "desk-nav" }); box.appendChild(nav);
       var next = btn("btn", n === L.length - 1 ? "LET ME IN" : "NEXT", go), skip = btn("btn ghost", n ? "BACK" : "JUST LOOKING", function () { if (n) show(n - 1); else { S.day.skipped = 1; save(); close(); } });
       function go() { if (q.type === "text") { var v = inp.value.trim(); if (!v && !q.optional) { inp.focus(); err.textContent = "I need something to write down."; return; } a[q.id] = v; } show(i + 1); }

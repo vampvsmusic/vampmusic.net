@@ -341,6 +341,7 @@ window.VAMPCREW = {
     { id: "want", type: "many", say: "What are you here for? Pick as many as you want, I'm not paid per question.", mood: "spark", pick: [["beats", "Beats for my songs"], ["collab", "People to work with"], ["win", "Win some money"], ["studio", "Studio time"], ["listen", "New music"], ["friends", "Somebody to talk to"]] },
     { id: "city", type: "text", say: "Last thing. Where are you coming from? Leave it empty if that's your business.", mood: "heart", hint: "city", max: 40, optional: true }
   ],
+  ABOUT: "Put your songs up, vote on the good parts, and win cash. Free to join.",
   WELCOMED: "You're on the list. Here's something to get you started. Don't spend it on Fangs.",
 
   CHATS: [

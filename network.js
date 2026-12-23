@@ -153,7 +153,7 @@
     shell("settings", [h("div", { class: "set" },
       window.VAMPS && VAMPS.on && VAMPS.S.me ? setRow("Taking work", "Puts a tag next to your name so people can find you for features, hooks, mixing, whatever you do.", tog("Taking work", VAMPS.work(), function (v) { VAMPS.work(v); })) : null,
       window.VAMPS && VAMPS.on && VAMPS.S.me ? setRow("Your page", "Your name, your city, what you do, and how you look.", h("a", { class: "btn ghost", href: lk("me"), on: { click: closeDlg }, text: "OPEN IT" })) : null,
-      setRow("Mode", "Auto follows the shift: light while Chief Rex is on, vamp when King Vamp takes over.", seg("Mode", [["light", "light"], ["vamp", "vamp"], ["auto", "auto"]], VAMPT.mode(), function (m) { VAMPT.mode(m); })),
+      setRow("Mode", "Auto follows the shift: light by day with HALO, vamp by night with VAMPY.", seg("Mode", [["light", "light"], ["vamp", "vamp"], ["auto", "auto"]], VAMPT.mode(), function (m) { VAMPT.mode(m); })),
       K ? setRow("Staff", "Chill means fewer visits, no conversations and nobody gets abducted. Off means nobody.", seg("The crew", [["on", "on"], ["chill", "chill"], ["off", "off"]], K.mode(), function (m) { K.mode(m); })) : null,
       O ? setRow(O.name, "The planet in the corner. Tap it to let it out, tap again to put it back.", seg(O.name, [["on", "on"], ["off", "off"]], O.on() ? "on" : "off", function (m) { O.on(m === "on"); })) : null,
       window.VAMPSKY ? setRow("Shooting stars", "Catch one and there's something in it. Turn them off and the day's prize waits in the shop.", tog("Shooting stars", VAMPSKY.on(), function (v) { VAMPSKY.on(v); })) : null,
@@ -172,7 +172,7 @@
 
   function viewAnnouncements(slug, label) {
     var items = D.news.filter(function (n) { return (MERGED[n.folder_slug] || n.folder_slug) === slug; });
-    var leads = { news: "What's happening, how it works, and what changed." };
+    var leads = { news: "Put your songs up, vote on the good parts, and win cash. Free to join." };
     var hero = slug === "news" && window.VAMPY ? h("button", { class: "hero", type: "button", "aria-label": "Play the VAMP MUSIC intro", on: { click: function () { VAMPY.sting(); } } }, VAMPY.mark(), h("b", { class: "h-w", text: "VAMP MUSIC" })) : null;
     return [hero, title(label, leads[slug]),
       items.length ? items.map(function (n) {
