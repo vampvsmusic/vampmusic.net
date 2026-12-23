@@ -208,7 +208,7 @@ window.VAMPCREW = {
     { with: ["rex", "dino"], talk: [["dino", "Boss, am I on time?"], ["rex", "You're an hour early."], ["dino", "I was excited."], ["rex", "Get in here."]] },
     { with: ["rex", "dino"], talk: [["dino", "What do you do all day?"], ["rex", "This."], ["dino", "I want to do that."]] },
     { with: ["rex", "dreads"], when: "morning", talk: [["rex", "You been here all night?"], ["dreads", "I left once."], ["rex", "For how long?"], ["dreads", "To get coffee."]] },
-    { with: ["rex", "dreads"], talk: [["dreads", "Is it still my shift?"], ["rex", "It's Thursday."], ["dreads", "That's not what I asked."]] },
+    { with: ["rex", "dreads"], talk: [["dreads", "Is it still my shift?"], ["rex", "The sun's up."], ["dreads", "Which one?"]] },
     { with: ["rex", "girl"], talk: [["rex", "What time did you get in last night?"], ["girl", "Which one?"], ["rex", "Eat something."]] },
     { with: ["king", "dreads"], talk: [["king", "Why does the day crew have a fridge?"], ["dreads", "They bought one."], ["king", "Buy me one."], ["dreads", "You're holding my last twenty."]] },
     { with: ["king", "dreads"], talk: [["king", "How long till the beat's done?"], ["dreads", "Forty minutes."], ["king", "It was forty minutes yesterday."], ["dreads", "I'm consistent."]] },
