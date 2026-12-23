@@ -7,8 +7,9 @@
   var CALM = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   // every character has one spot on the screen that's theirs
   var SPOT = { girl: "b r", humpy: "b l", silver: "b m", dino: "b n", rex: "l", fang: "r", dreads: "t", spirit: "f" };
-  var GAP = 55000, FIRST = 9000, STAY = 5200, JOIN = 6500, CHATAT = 4500, MAX = 14; // ms between surprise visits, first visit, how long they hang, second person, chat, visits per page load
+  var GAP = 70000, FIRST = 9000, STAY = 5200, JOIN = 6500, CHATAT = 4500, MAX = 10; // ms between surprise visits, first visit, how long they hang, second person, chat, visits per page load
   var CHANCE = { play: .75, end: .6, light: .8, vamp: .8, replay: .9, color: .55, sent: 1, studios: .7, people: .5, missions: .6, back: 1 };
+  var BIG = { sent: 1 }; // rare moments that matter: whoever is on screen steps out, no waiting, and they show on chill too
   var stage = document.createElement("div"); stage.className = "crew"; document.body.appendChild(stage);
   var here = [], state = {}, lastAt = 0, visits = 0, chat = null, song = null, tick = 0, quietTo = 0, mode = store("vamp-crew") || "on";
   function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
@@ -139,11 +140,18 @@
     d = d || {};
     if (type === "play" && d.song) { song = d.song; song.on = true; } if (type === "end" || type === "stop") { if (song) song.on = false; }
     if (type === "stop") return;
+    if (type === "vote") { if (chat) quiet(); return; } // a chat drops when you vote. one person hanging out can stay
     state = {}; state[type] = 1; if (song && song.on) state.play = 1; setTimeout(function () { delete state[type]; }, 20000);
-    if (type === "vote") { if (chat) quiet(); return; }
+    if (BIG[type]) { later(function () { when(type, d, Date.now() + 90000); }, 700); return; }
     if (here.length) return;
-    var soon = Date.now() - lastAt < (type === "sent" || type === "replay" ? 6000 : 22000); if (soon || mode === "chill" && type !== "sent") return;
-    if (Math.random() < (CHANCE[type] || .5)) later(function () { visit(type, d); }, type === "play" ? 2600 : 700);
+    var soon = Date.now() - lastAt < (type === "replay" ? 6000 : 22000); if (soon || mode === "chill") return;
+    if (Math.random() < (CHANCE[type] || .5)) later(function () { when(type, d, Date.now() + 90000); }, type === "play" ? 2600 : 700);
+  }
+  function when(type, d, until) { // sending something leaves a "got it" box open, so hold that one until it's closed
+    if (BIG[type] && document.querySelector("dialog[open]")) { if (Date.now() < until) setTimeout(function () { when(type, d, until); }, 500); return; }
+    if (!BIG[type]) { visit(type, d); return; }
+    state[type] = 1; var wait = here.length ? 1000 : 0; if (wait) quiet();
+    later(function () { visits = Math.min(visits, MAX - 1); visit(type, d); }, wait);
   }
   function quiet() { chat = null; here.forEach(function (p) { p.hush(); p.leaveAt = Date.now() + 700; }); }
   window.addEventListener("vamp:moment", function (e) { moment(e.detail.type, e.detail); });

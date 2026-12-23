@@ -142,7 +142,7 @@
   function viewAnnouncements(slug, label) {
     var items = D.news.filter(function (n) { return (MERGED[n.folder_slug] || n.folder_slug) === slug; });
     var leads = { news: "What's happening, how it works, and what changed." };
-    var hero = slug === "news" && window.VAMPY ? h("button", { class: "hero", type: "button", "aria-label": "Play the VAMP MUSIC intro", on: { click: function () { VAMPY.sting(); } } }, h("img", { src: "art/logo.png?v=20261227", alt: "VAMP MUSIC", width: 258, height: 111 })) : null;
+    var hero = slug === "news" && window.VAMPY ? h("button", { class: "hero", type: "button", "aria-label": "Play the VAMP MUSIC intro", on: { click: function () { VAMPY.sting(); } } }, h("img", { src: "art/logo.png?v=20261228", alt: "VAMP MUSIC", width: 258, height: 111 })) : null;
     return [hero, title(label, leads[slug]),
       items.length ? items.map(function (n) {
         return h("article", { class: "card" },
@@ -740,7 +740,7 @@
     });
   }
   function emote(m) { return window.VAMPY ? VAMPY.emote(m) : null; }
-  function done(msg) { moment({ type: "sent" }); shell("got it", [emote(Math.random() < .5 ? "hype" : "money"), h("p", { text: msg }), h("button", { class: "btn", type: "button", on: { click: closeDlg }, text: "> BACK TO THE NETWORK" })]); }
+  function done(msg, music) { if (music) moment({ type: "sent" }); shell("got it", [emote(Math.random() < .5 ? "hype" : "money"), h("p", { text: msg }), h("button", { class: "btn", type: "button", on: { click: closeDlg }, text: "> BACK TO THE NETWORK" })]); }
 
   function openUpload(file, mission, kind, who) {
     if (!D.loaded) return;
@@ -792,7 +792,7 @@
         mission_id: val("u-mission") || null, extra: extra,
         file: { name: state.file.name, size: state.file.size, type: state.file.type } }); })
         .then(function (r) { return putFile(r.upload_url, state.file, bar); })
-        .then(function () { done("Your upload is in. It shows up on the network once it's reviewed, usually within a day."); })
+        .then(function () { done("Your upload is in. It shows up on the network once it's reviewed, usually within a day.", true); })
         .catch(function (e) { err.textContent = e.message; prog.hidden = true; if (tsWidget != null && window.turnstile) window.turnstile.reset(tsWidget); tsToken = ""; ready(); });
     });
     if (!D.terms) { shell("upload to ~/vamp", [h("p", { text: "Uploads open as soon as the terms are published. Check #news." })]); return; }

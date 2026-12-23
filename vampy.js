@@ -50,7 +50,7 @@
     if (sheets[name]) return sheets[name];
     var s = sheets[name] = { img: new Image(), ok: false, w: w, h: h, cols: cols, wait: [] };
     s.img.onload = function () { s.ok = true; s.wait.forEach(function (f) { f(); }); s.wait = []; };
-    s.img.src = "art/" + name + ".png?v=20261227"; return s;
+    s.img.src = "art/" + name + ".png?v=20261228"; return s;
   }
   var S1 = sheet("vampy", 176, 96, 12);
   function castSheet() { return sheet("cast", 72, 72, CASTCOLS); }

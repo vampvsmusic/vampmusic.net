@@ -254,7 +254,7 @@ if __name__=='__main__':
             for k,im in enumerate(ims): o.paste(im,((7+e*4+k)*N,r*N))
     o.save('cast.png',optimize=True); json.dump(names,open('cast.json','w')); print(o.size,names)
     b=Image.new('RGBA',o.size,(58,20,46,255)); b.alpha_composite(o)
-    t=Image.new('RGB',(N*10,N*8))
-    for r in range(8):
+    t=Image.new('RGB',(N*10,N*len(CAST)))
+    for r in range(len(CAST)):
         for i,c in enumerate((0,3,2,5,7,9,11,13,15,17)): t.paste(b.crop((c*N,r*N,c*N+N,r*N+N)).convert('RGB'),(i*N,r*N))
     t.resize((t.width*3,t.height*3),0).save('cast_big.png')
