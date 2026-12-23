@@ -56,7 +56,10 @@ Before it can go live: sign-in, `social.js` talking to those tables, somebody wa
 ## Relationships, the main story and studios
 - `bond-lines.js`: levels, what each person likes to hear, what moves the number, longer talks, the main story (The key to Studio B), events and studio furniture. Words and numbers only.
 - `bond.js`: keeps the number and draws the person's card. It never drops below a level you've reached.
-- `room.js`: your studio and your character. `sky.js`: the shooting stars.
-- Vamp Girl is drawn from Javi's painting by `tools/girl.py`, the front desk by `tools/desk.py`, furniture and the visitor's character by `tools/room.py`.
+- `room.js`: your studio and your character. `sky.js`: the meteors. Their color is the rarity (grey common, blue rare, violet cursed, gold royal, the site's own colors for gems).
+- The whole crew, Vamp Girl included, is drawn by `tools/crew.py`. The front desk is `tools/desk.py`, the logo is `tools/mark.py`, furniture and the visitor's character by `tools/room.py`.
 - `supabase/migrations/20261231_bonds_rooms_votes.sql`: genre on uploads, one vote per part, relationships and studios. Not run. Tested on a pretend copy (16 checks).
 - Javi writes in a sheet called "VAMP characters and dialogue". `tools/sheet.mjs` and `tools/sheet.py` made it. New rows are marked New: put them in exactly as he wrote them, then mark them In the game.
+
+## How often people show up
+`PACE` near the bottom of `crew.js` sets it: somebody walks in 4.5 to 7.5 seconds after a page opens, then another every 14 to 26 seconds, slower on chill. They wait while someone is scrolling, typing or clicking, never because a mouse moved. The two leads argue inside the front page banner (`banner.js`), and nothing flies across the page at shift change.

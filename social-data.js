@@ -7,7 +7,7 @@ window.VAMPSHOP = {
   START: 100, // gems for signing in at the front desk
 
   // rarity: name on the card, its color, and what a double pays back in gems
-  RARITY: { common: ["COMMON", "#A9A2A8", 10], rare: ["RARE", "#FF8A3D", 25], cursed: ["CURSED", "#A06BFF", 60], royal: ["ROYAL", "#FFCF3A", 150] },
+  RARITY: { common: ["COMMON", "#A9A2A8", 10], rare: ["RARE", "#5AA2FF", 25], cursed: ["CURSED", "#A06BFF", 60], royal: ["ROYAL", "#FFCF3A", 150] },
 
   // kind: name, frame, color, skin, emotes, chat, tag, beats, feature
   ITEMS: [

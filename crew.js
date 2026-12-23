@@ -92,7 +92,7 @@
     g.restore();
   }
   // ---------- feelings: anime symbols, vamp versions. art/fx.png is 32x32, two frames each (tools/fx.py) ----------
-  var FX = ["heart", "vein", "sweat", "spark", "q", "ex", "dots", "note", "moon", "steam", "gloom", "fire", "crown", "gem"], fxi = new Image(), fxok = false; fxi.onload = function () { fxok = true; }; fxi.src = "art/fx.png?v=20261232";
+  var FX = ["heart", "vein", "sweat", "spark", "q", "ex", "dots", "note", "moon", "steam", "gloom", "fire", "crown", "gem"], fxi = new Image(), fxok = false; fxi.onload = function () { fxok = true; }; fxi.src = "art/fx.png?v=20261235";
   function feel(a, f, ms) { if (FX.indexOf(f) < 0) return; a.fx = { i: FX.indexOf(f), n: f, t: 0, ms: ms || 2400 }; wake(); }
   function drawFx(a, dt) {
     var f = a.fx; if (!f || !fxok) return; f.t += dt * 1000; if (f.t > f.ms) { a.fx = null; return; }
@@ -159,7 +159,8 @@
   function spotX(s) { // somewhere along the floor that doesn't sit on the song you're using or on somebody else
     var best = null, c = [.09, .2, .34, .5, .66, .8, .91]; c.forEach(function (f) { var x = L + (W - L) * f, z = s || 1.25, box = { l: x - 32 * z, r: x + 32 * z, t: H - 92 * z, b: H }, cost = Math.random() * 1500;
       document.querySelectorAll(".wv-pad,.wv-go,.btn,.fp,.dock,.room-in").forEach(function (e) { var r = e.getBoundingClientRect(); cost += (e.className === "dock" ? 30 : 1) * Math.max(0, Math.min(r.right, box.r) - Math.max(r.left, box.l)) * Math.max(0, Math.min(r.bottom, box.b) - Math.max(r.top, box.t)); });
-      cast.forEach(function (a) { cost += Math.max(0, 230 - Math.abs(a.x - x)) * 60; }); if (!best || cost < best.cost) best = { x: x, cost: cost }; }); return best.x;
+      cast.forEach(function (a) { cost += Math.max(0, 230 - Math.abs(a.x - x)) * 60; }); if (mouse && mouse[1] > H - 170 * z) cost += Math.max(0, 150 - Math.abs(mouse[0] - x)) * 90; // never right under the mouse
+      if (!best || cost < best.cost) best = { x: x, cost: cost }; }); return best.x;
   }
   var ENTER = {
     walk: function (a, x) { var right = x > (L + W) / 2; settle(a); a.x = right ? W + 60 * a.s : L - 60 * a.s; a.clip = right ? "" : "left"; settle(a); a.steps = [walk(x)].concat(lookAround()); },
@@ -258,7 +259,10 @@
   // =====================================================================
   var BIG = { sent: 1, toolong: 1, win: 1 }; // rare moments that matter: whoever is on screen steps out, no waiting, and they show on chill too
   var CHANCE = { play: .8, end: .6, light: .85, vamp: .85, replay: .9, color: .6, mode: .9, sent: 1, studios: .7, people: .55, missions: .65, back: 1, handover: 1 };
-  var seen = Date.now(), nextPeek = Date.now() + 14000, nextOut = 0, lastMoment = 0;
+  // WHEN PEOPLE SHOW UP ON THEIR OWN. Milliseconds, [shortest, longest]. first: after you land. gap: after the last one left.
+  var PACE = { first: [4500, 7500], gap: [14000, 26000], chill: [80000, 140000] };
+  var seen = Date.now(), nextPeek = Date.now() + 45000, nextOut = Date.now() + rnd(PACE.first[0], PACE.first[1]), lastMoment = 0, busyAt = 0, mouse = null;
+  ["wheel", "touchmove", "pointerdown", "keydown"].forEach(function (e) { window.addEventListener(e, function () { busyAt = Date.now(); }, { passive: true, capture: true }); }); window.addEventListener("pointermove", function (e) { if (e.pointerType === "mouse") mouse = [e.clientX, e.clientY]; }, { passive: true });
   ["pointermove", "pointerdown", "keydown", "wheel", "touchstart", "scroll"].forEach(function (e) { window.addEventListener(e, function () { seen = Date.now(); }, { passive: true, capture: true }); });
   // ONE conversation at a time. While somebody is asking you something, or telling you something you're tapping through, nobody else walks in, talks or takes over.
   var event = false; function locked(x) { return !x && event || !!(chat && chat.tree) || cast.some(function (a) { return a.told || a.say && a.say.classList.contains("asks"); }); }
@@ -302,13 +306,13 @@
     var l = lineFor(a.doing && Math.random() < .6 ? a.doing : "poke", null, a.who) || lineFor("poke", null, a.who); whenReady(a, function () { speak(a, l ? l[2] : "Hm?", function () { hush(a); }, { when: l ? l[1] : "poke", solo: true }); });
   }
   setInterval(function () { // once a second: is it time for somebody?
-    if (!ok()) { if (window.VAMPY.busy() || document.querySelector("dialog[open]")) { seen = Date.now(); nextPeek = Math.max(nextPeek, seen + 9000); } // give it a beat after a tour or a box closes
+    if (!ok()) { if (window.VAMPY.busy() || document.querySelector("dialog[open]")) { seen = Date.now(); nextPeek = Math.max(nextPeek, seen + 20000); nextOut = Math.max(nextOut, seen + 3500); } // give it a beat after a tour or a box closes
       if (cast.length && mode !== "off" && !event && !cast.some(function (a) { return a.owes; }) && (window.VAMPY.busy() || document.querySelector("dialog[open]"))) clear(); return; }
     if (locked()) return; var now = Date.now(), still = now - seen, on = cast.filter(function (a) { return !a.leaving; }), chill = mode === "chill";
     if (!on.length) {
-      if (still > (chill ? 45000 : 13000) && now - lastLeft > (chill ? 60000 : 5000)) { var tr = now - lastAsk > (chill ? 900000 : 150000) ? window.VAMPS && VAMPS.offer && Math.random() < .5 && VAMPS.offer(Object.keys(present())) || pick(treeFor("idle")) : null; if (tr) { ask(tr); return; } var l = pick(song && song.on ? ["play", song.type || "idle", shift()] : ["idle", shift(), facts().late ? "late" : "idle", facts().morning ? "morning" : "idle"]); if (Math.random() < .45) { var f = free(); if (f.length) { var a = enter(pick(f)); if (!chill) setTimeout(function () { maybeSecond(a); }, 5200); } } else if (!visit(l)) visit("idle"); }
+      if (now > nextOut && now - busyAt > 1100) { nextOut = now + 7000; var tr = now - lastAsk > (chill ? 900000 : 150000) ? window.VAMPS && VAMPS.offer && Math.random() < .5 && VAMPS.offer(Object.keys(present())) || pick(treeFor("idle")) : null; if (tr) { ask(tr); return; } var l = pick(song && song.on ? ["play", song.type || "idle", shift()] : ["idle", shift(), facts().late ? "late" : "idle", facts().morning ? "morning" : "idle"]); if (Math.random() < .3) { var f = free(); if (f.length) { var a = enter(pick(f)); if (!chill) setTimeout(function () { maybeSecond(a); }, 5200); } } else if (!visit(l)) visit("idle"); }
       else if (now > nextPeek) { nextPeek = now + rnd(chill ? 90000 : 22000, chill ? 160000 : 44000); peek(); }
-    } else { nextPeek = Math.max(nextPeek, now + 9000); if (!chill && on.length === 1 && !on[0].peek && still > 16000 && !on[0].steps.length === false && now - on[0].born > 12000 && !on[0].asked) { on[0].asked = true; second(on[0]); } }
+    } else { nextPeek = Math.max(nextPeek, now + 16000); if (!on.every(function (a) { return a.peek; })) { var gap = chill ? PACE.chill : PACE.gap; nextOut = now + rnd(gap[0], gap[1]); } if (!chill && on.length === 1 && !on[0].peek && now - busyAt > 1500 && !on[0].steps.length === false && now - on[0].born > 12000 && !on[0].asked) { on[0].asked = true; second(on[0]); } }
   }, 1000);
   function clear() { chat = null; cast.slice().forEach(function (a) { if (a.peek) gone(a); else leave(a); }); }
   function moment(type, d) {
@@ -347,7 +351,8 @@
     ul.appendChild(el("li", "tm-x", "Miami time. Hours move around every day.")); panel.appendChild(tg); panel.appendChild(ul);
   }
   function tickPanel() { var k = Object.keys(present()).join() + shift() + (sched ? miami().min : ""); if (panel && k !== onNow && !(panel.contains(document.activeElement) && document.activeElement !== document.body)) { onNow = k; fillPanel(); }
-    var sh = shift(); if (sh !== shiftNow) { shiftNow = sh; if (mode === "on" && ok()) { clear(); setTimeout(function () { var a = enter(BOSS[sh], "walk", 40000), o = BOSS[sh === "day" ? "night" : "day"]; if (present()[o] != null) { var b = enter(o, "walk", 40000); setTimeout(function () { talk(a, b); }, 5200); } }, 1500); } } }
+    shiftNow = shift(); // a shift change is quiet: the next people through the door are just the new shift
+  }
   setInterval(tickPanel, 15000);
 
   // =====================================================================

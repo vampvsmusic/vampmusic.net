@@ -72,13 +72,15 @@
   function free(px2, py2) { var s = N * Z() * .7, bad = 0; document.querySelectorAll(".wv-pad,.btn,.fp,.cw-say,.vampy,.fake-in,.wv-go,h1,.lead,.path,h2,h3,.ls .nm,.hero,.hud,.md p").forEach(function (e) { var r = e.getBoundingClientRect(); bad += Math.max(0, Math.min(r.right, px2 + s / 2) - Math.max(r.left, px2 - s / 2)) * Math.max(0, Math.min(r.bottom, py2 + s / 2) - Math.max(r.top, py2 - s / 2)); }); return bad; }
   // ---------- its spot, bottom right. Tap it and TEMPO comes out. Tap it again and it goes back in ----------
   var out = true, force = false, passes = 0, sc = 0, mode = "in", leaving = false, grab = null; // mode: in, coming, out, going, pass, grab
-  var pod = el("button", "pod"), pcv = el("canvas"), pg = pcv.getContext("2d"), ptx = el("span", "", ""); pod.type = "button"; pcv.width = pcv.height = 52; pcv.setAttribute("aria-hidden", "true"); pod.appendChild(pcv); pod.appendChild(ptx); document.body.appendChild(pod);
+  var pod = el("button", "pod"), pcv = el("canvas"), pg = pcv.getContext("2d"), ptx = el("span", "", ""); pod.type = "button"; pcv.width = pcv.height = N; pcv.setAttribute("aria-hidden", "true"); pod.appendChild(pcv); pod.appendChild(ptx); document.body.appendChild(pod);
   function label() { var o2 = mode !== "in"; pod.classList.toggle("empty", o2); pod.setAttribute("aria-label", o2 ? "Put " + NAME + " back" : "Let " + NAME + " out"); pod.title = o2 ? "put " + NAME + " back" : NAME; ptx.textContent = o2 ? "put back" : ""; }
   function home() { var r = pod.getBoundingClientRect(); return r.width ? [r.left + r.width / 2, r.top + r.height / 2] : [innerWidth - 40, innerHeight - 110]; }
   function roost() { return innerWidth < 700 ? [innerWidth * .62, innerHeight * .4] : [innerWidth * .74, innerHeight * .42]; }
   function goTo(p, d, bend) { from = [x, y, (x + p[0]) / 2 + (bend || 0), Math.min(y, p[1]) - 60 - Math.random() * 60]; to = p; tm = 0; dur = CALM ? .01 : d; }
   function letOut(talk) { if (!on || mode !== "in") return false; var h = home(); x = h[0]; y = h[1]; sc = CALM ? 1 : .12; out = false; mode = "coming"; pop = 4; label(); goTo(roost(), 1.5, -120); after = function () { mode = "out"; label(); if (talk) hello(); }; return true; }
   function putBack() { if (mode === "in") return; shutUp(); grab = null; mode = "going"; var h = home(); goTo(h, 1.1, 60); after = function () { mode = "in"; out = true; sc = 0; label(); }; if (CALM) { mode = "in"; out = true; to = null; label(); } }
+  // it gets bigger and spins up when you reach for it, in its spot or out on the page
+  var near = false; [box, pod].forEach(function (e) { ["pointerenter", "focus"].forEach(function (v) { e.addEventListener(v, function () { near = true; pop = Math.max(pop, 2.2); }); }); ["pointerleave", "blur"].forEach(function (v) { e.addEventListener(v, function () { near = false; }); }); });
   var after = null; pod.addEventListener("click", function () { if (force) return; if (mode === "in") letOut(true); else putBack(); });
   function pass(now) { // now and then it goes for a lap by itself and comes home
     if (!on || mode !== "in" || force || tipOpen || document.hidden || CALM || !now && (window.VAMPY && VAMPY.busy() || document.querySelector("dialog[open]") || window.VAMPCREW && VAMPCREW.locked && VAMPCREW.locked())) return false; var h = home(), W = innerWidth, H = innerHeight; x = h[0]; y = h[1]; sc = .12; out = false; mode = "pass"; passes++; label(); var left = innerWidth < 700 ? -70 : -140;
@@ -93,12 +95,12 @@
   function move(dt) {
     if (to) { tm = Math.min(1, tm + dt / dur); var e = tm < .5 ? 2 * tm * tm : 1 - Math.pow(-2 * tm + 2, 2) / 2, u = 1 - e; x = u * u * from[0] + 2 * u * e * from[2] + e * e * to[0]; y = u * u * from[1] + 2 * u * e * from[3] + e * e * to[1]; trail += dt; if (trail > .07 && window.VAMPCREW && VAMPCREW.spark) { trail = 0; VAMPCREW.spark(x + (Math.random() - .5) * 26, y + (Math.random() - .5) * 26); } if (tm >= 1) { to = null; if (target) arrive(); else if (after) { var f0 = after; after = null; f0(); } } }
     
-    var want = mode === "going" ? .12 : 1; if (mode === "going" && to) sc += (Math.max(.12, 1 - tm * .95) - sc) * Math.min(1, dt * 9); else if (mode === "in") sc = 0; else sc += (want - sc) * Math.min(1, dt * 3.2);
+    var want = mode === "going" ? .12 : near && mode === "out" ? 1.3 : 1; if (mode === "going" && to) sc += (Math.max(.12, 1 - tm * .95) - sc) * Math.min(1, dt * 9); else if (mode === "in") sc = 0; else sc += (want - sc) * Math.min(1, dt * (near ? 9 : 3.2));
     var z2 = Z(), bob = CALM ? 0 : Math.sin(tt * 1.3) * 5; box.style.transform = "translate(" + Math.round(x - N * z2 / 2) + "px," + Math.round(y - N * z2 / 2 + bob) + "px) scale(" + sc.toFixed(3) + ")";
   }
   function frame(now) {
     if (!on) return; requestAnimationFrame(frame); var dt = Math.min(.1, (now - last) / 1000); last = now; if (document.hidden) return; var away = window.VAMPY && VAMPY.busy() || document.querySelector("dialog[open]"); box.classList.toggle("away", !force && (!!away || mode === "in")); if (away && !force) { if (tipOpen) close(); return; }
-    if (mode !== "in" || force) move(CALM ? 1 : dt); acc += dt; if (acc > (mode === "in" && !force ? .14 : innerWidth < 700 ? .06 : .045)) { draw(CALM ? 0 : acc); acc = 0; if (mode === "in" || mode === "going") { pg.clearRect(0, 0, 52, 52); pg.imageSmoothingEnabled = true; pg.drawImage(cv, 0, 0, N, N, -7, -7, 66, 66); } } if (tipOpen) seat();
+    if (mode !== "in" || force) move(CALM ? 1 : dt); acc += dt; if (acc > (mode === "in" && !force ? near ? .05 : .14 : innerWidth < 700 ? .06 : .045)) { draw(CALM ? 0 : acc); acc = 0; if (mode === "in" || mode === "going") { pg.clearRect(0, 0, N, N); pg.drawImage(cv, 0, 0); } } if (tipOpen) seat();
   }
 
   // ---------- pointing things out ----------
@@ -110,7 +112,7 @@
   function shutUp() { if (tipOpen) close(); }
   function hello() { var c = window.VAMPS && VAMPS.tempo ? VAMPS.tempo() : null; if (c) { tell(c.say, c.cta, c.act, c.pick); return; } var p = PILLARS[pil++ % PILLARS.length]; tell(p.say, p.cta, function () { if (p.go) location.hash = "#" + p.go; else document.getElementById(p.act).click(); }); }
   function arrive() { if (!target || !target.isConnected) { close(); return; } ring.hidden = false; pop = 2; tell(target.orbSay, "", null); }
-  function guide(e, text) { if (!on || !e) return false; close(); target = e; e.orbSay = text; var r = e.getBoundingClientRect(), z2 = Z(), a = r.right + 60 * z2 < innerWidth ? r.right + 44 * z2 : r.left - 60 * z2 > 0 ? r.left - 44 * z2 : Math.min(innerWidth - 40 * z2, r.right - 20), b = Math.max(70, Math.min(innerHeight - 60, r.top + Math.min(r.height / 2, 90))); a = Math.max(8, Math.min(innerWidth - w - 8, a)); if (innerWidth < 700) { a = innerWidth - 50; b = Math.min(innerHeight - 190, r.bottom + 44); var v = document.querySelector(".vampy"), vr = v && v.getBoundingClientRect(); if (vr && a > vr.left - 40 && b < vr.bottom + 40) a = 54; } fly(a, b, true); return true; }
+  function guide(e, text) { if (!on || !e) return false; close(); target = e; e.orbSay = text; var r = e.getBoundingClientRect(), z2 = Z(), a = r.right + 60 * z2 < innerWidth ? r.right + 44 * z2 : r.left - 60 * z2 > 0 ? r.left - 44 * z2 : Math.min(innerWidth - 40 * z2, r.right - 20), b = Math.max(70, Math.min(innerHeight - 60, r.top + Math.min(r.height / 2, 90))); if (innerWidth < 700) { a = innerWidth - 50; b = Math.min(innerHeight - 190, r.bottom + 44); var v = document.querySelector(".vampy"), vr = v && v.getBoundingClientRect(); if (vr && a > vr.left - 40 && b < vr.bottom + 40) a = 54; } fly(a, b, true); return true; }
   function told() { try { return JSON.parse(store("vamp-orb-told") || "{}") || {}; } catch (e) { return {}; } }
   function tip() {
     if (!on || target || tipOpen || document.hidden || Date.now() - still < 9000 || window.VAMPY && VAMPY.busy() || document.querySelector("dialog[open],.cw-say") || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || "")) return;

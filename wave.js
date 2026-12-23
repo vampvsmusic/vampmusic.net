@@ -79,7 +79,7 @@
     function cur() { var p = playing(); return p >= 0 ? p : pick; }
     // the header of each zone says what it's for. It's a button too: it votes on whatever part is playing
     function zone(up) {
-      var b = el("button", "wv-go " + (up ? "l" : "v")), i = el("img"), n = up ? "LIGHT" : "VAMP", hint = el("span"), tot = el("em"); b.type = "button"; i.alt = ""; i.width = i.height = 24; i.src = "art/" + (up ? "starmini" : "wingmini") + ".png?v=20261232";
+      var b = el("button", "wv-go " + (up ? "l" : "v")), i = el("img"), n = up ? "LIGHT" : "VAMP", hint = el("span"), tot = el("em"); b.type = "button"; i.alt = ""; i.width = i.height = 24; i.src = "art/" + (up ? "starmini" : "wingmini") + ".png?v=20261235";
       [i, el("b", "", n), hint, tot].forEach(function (e) { b.appendChild(e); }); b.addEventListener("click", function () { cast(cur(), up); });
       b.set = function () { var k = my.filter(function (m) { return up ? m > 0 : m < 0; }).length; hint.textContent = "tap here if it's " + n; tot.textContent = sum(up ? v.L : v.V).toLocaleString(); b.setAttribute("aria-label", "Vote " + n + " on the part that's playing. " + tot.textContent + " " + n + " votes so far, " + k + " from you."); }; return b;
     }

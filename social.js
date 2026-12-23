@@ -1,10 +1,10 @@
 // THE VAMP NETWORK, the people part: front desk, gems, shop, coffins, badges, ranks, explore, search, messages, groups, comments and gifts.
 // OFF until VAMPNET.social is true. In the preview it runs on this browser only (pretend people, nothing sent).
-// The live version swaps `save` and the seed for the tables in supabase/migrations/20261230_social.sql, where the server counts the gems.
+// The live version swaps `save` and the seed for the tables in supabase/migrations/20261235_social.sql, where the server counts the gems.
 (function () {
   "use strict";
   var N = window.VAMPN, P = window.VAMPSHOP, K = window.VAMPCREW, C = window.VAMPNET || {}; if (!N || !P) return;
-  var h = N.h, add = N.add, lk = N.lk, D = N.D, ON = !!C.social, SEED = window.VAMPSEED || {}, CALM = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches, V = "?v=20261232";
+  var h = N.h, add = N.add, lk = N.lk, D = N.D, ON = !!C.social, SEED = window.VAMPSEED || {}, CALM = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches, V = "?v=20261235";
   function $(i) { return document.getElementById(i); }
   function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
   function by(l, id) { return l.filter(function (x) { return x.id === id; })[0]; }
@@ -101,12 +101,16 @@
     if (r > .72) { xp(5); return { say: pick(T.facts) }; } return null; // the rest of the time it tells you what VAMP is about
     if (r > .8) { xp(5); return { say: pick(T.facts) }; } gems(3 + Math.floor(Math.random() * 6), "From TEMPO"); return { say: pick(T.gems) };
   }
-  // catching a shooting star: the first one of the day is always a coffin
-  function star(gold) {
-    if (needName()) return; var d = S.star && S.star.day === today() ? S.star : (S.star = { day: today(), n: 0, cof: 0 }); d.n++; side("star"); var t = gold && d.cof < 2 ? "blood" : d.n === 1 || d.cof < 2 && Math.random() < .3 ? "pine" : null;
-    if (d.n === 1) badge("wish"); if (t) { d.cof++; S.drops.push(t); save(); marks(); prize(t); } else if (d.n <= 8) gems(2 + Math.floor(Math.random() * 5), "It was a little one"); else toast("spark", "Pretty, though", "You've had today's share. They're free to look at"); save();
+  // METEORS. What's inside is picked before it flies, so its color can tell you. Two coffins a day at most, and the first catch of the day always has one.
+  var STAR_ODDS = [["king", 2], ["night", 8], ["blood", 24], ["pine", 66]];
+  function starDay() { return S.star && S.star.day === today() ? S.star : { day: today(), n: 0, cof: 0 }; }
+  function starPlan() { var d = starDay(), r = Math.random() * 100, i; if (!S.me || d.cof >= 2 || d.n > 0 && Math.random() > .4) return "gems"; for (i = 0; i < STAR_ODDS.length; i++) { r -= STAR_ODDS[i][1]; if (r < 0) return STAR_ODDS[i][0]; } return "pine"; }
+  function star(kind) {
+    if (needName()) return; var d = S.star = starDay(), first = !d.n, t = P.COFFINS[kind] && d.cof < 2 ? kind : first ? "pine" : null; d.n++; side("star"); if (first) badge("wish");
+    if (t) { d.cof++; S.drops.push(t); save(); marks(); prize(t); } else if (d.n <= 8) gems(2 + Math.floor(Math.random() * 5), "It was a little one"); else toast("spark", "Pretty, though", "You've had today's share. They're free to look at"); save();
   }
-  function prize(t) { N.shell("you caught it", [h("div", { class: "row2" }, coffinPic(t, 0, 72), h("p", { text: P.COFFINS[t].name + ". It was inside. Don't ask how it breathes in there." })), h("div", { class: "rowbtns" }, btn("btn", "OPEN IT", function () { N.closeDlg(); openCoffin(S.drops.lastIndexOf(t)); }), btn("btn ghost", "SAVE IT", N.closeDlg)), oddsNote()]); }
+  var TIER = { pine: "common", blood: "rare", night: "cursed", king: "royal" };
+  function prize(t) { var r = P.RARITY[TIER[t]]; N.shell("you caught it", [h("div", { class: "row2 prz r-" + TIER[t] }, coffinPic(t, 0, 96), h("div", null, h("span", { class: "rar", text: r[0] }), h("b", { text: P.COFFINS[t].name }), h("p", { text: "It was inside. Don't ask how it breathes in there." }))), h("div", { class: "rowbtns" }, btn("btn", "OPEN IT", function () { N.closeDlg(); openCoffin(S.drops.lastIndexOf(t)); }), btn("btn ghost", "SAVE IT", N.closeDlg)), oddsNote()]); }
   function oddsNote() { return h("p", { class: "dim small" }, "Earned, never sold. ", h("a", { href: lk("shop"), on: { click: N.closeDlg }, text: "See the odds in the shop" }), "."); }
   function sideBox() {
     var box = h("section", { class: "mq sideq", "data-side": "1" }, h("div", { class: "mq-h" }, h("div", null, h("h2", { text: "Side quests" }), h("p", { class: "dim", text: "Favors for people around here. Finish one and go find whoever's paying." })))); var ids = Object.keys(S.side.on);
@@ -141,10 +145,15 @@
   // =====================================================================
   //  FRONT DESK: a few questions before you walk in
   // =====================================================================
-  // her, up close. Seven faces side by side: calm, blink, talk, talk wide, smirk, wink, eyes shut smiling
+  // her behind the counter. Same pictures as everywhere else (art/crew.png, first row), at the same size as the room
   function deskGirl() {
-    var e = h("div", { class: "dk-girl", role: "img", "aria-label": "Vamp Girl" }), fx = h("i", { class: "dk-fx" }), t = 0, on = false, k = 0, rest = 0; e.appendChild(fx); function f(n) { e.style.backgroundPositionX = n / 6 * 100 + "%"; } f(0);
-    e.talk = function (v, mood) { on = v; if (mood) { fx.textContent = ""; fx.appendChild(icon(mood, 64)); fx.classList.remove("go"); void fx.offsetWidth; fx.classList.add("go"); rest = /heart|spark|fire|gem/.test(mood) ? 4 : 0; } if (!v) f(rest); }; if (!CALM) t = setInterval(function () { if (!e.isConnected && k > 20) { clearInterval(t); return; } k++; if (on) f([2, 3, 2, 0, 3, 2, 0][k % 7]); else f(k % 34 === 0 ? 1 : k % 34 === 1 ? 1 : k % 150 === 90 ? 5 : rest); }, 110); e.stop = function () { clearInterval(t); }; return e;
+    var e = h("div", { class: "dk-girl", role: "img", "aria-label": "Vamp Girl" }), cv = h("canvas", { width: 120, height: 144 }), fx = h("i", { class: "dk-fx" }), g = cv.getContext("2d"), pic = new Image(), t = 0, on = false, happy = 0, k = 0; e.appendChild(cv); e.appendChild(fx);
+    function f(n) { g.clearRect(0, 0, 120, 144); if (pic.naturalWidth) g.drawImage(pic, n * 120, 0, 120, 144, 0, 0, 120, 144); }
+    function step() { // talking, a little wave when something's good, and otherwise breathing, blinking and looking around
+      k++; if (happy > 0) { happy--; f([17, 18, 19, 18][k % 4]); } else if (on) f([5, 6, 7, 8][k % 4]); else f(k % 26 === 0 ? 4 : k % 90 > 82 ? 9 : k % 90 > 60 && k % 90 < 66 ? 10 : [0, 1, 2, 3][(k >> 1) % 4]);
+    }
+    pic.onload = function () { f(0); }; pic.src = "art/crew.png?v=20261235"; if (!CALM) t = setInterval(function () { if (!e.isConnected && k > 20) { clearInterval(t); return; } step(); }, 125);
+    e.talk = function (v, mood) { on = v; if (mood) { fx.textContent = ""; fx.appendChild(icon(mood, 48)); fx.classList.remove("go"); void fx.offsetWidth; fx.classList.add("go"); if (/heart|spark|fire|gem/.test(mood)) happy = 12; } if (CALM) f(v ? 5 : 0); }; e.stop = function () { clearInterval(t); }; return e;
   }
   function maker(a) { return /artist|producer|both/.test(a.role || ""); }
   function welcome() {
@@ -205,7 +214,7 @@
     if (d && tab === "all") out.push(h("section", { class: "today r-" + d.r }, look(d, true), h("div", null, h("h2", { text: d.name }), h("p", { text: "Today's pick. " + d.note }), (function () { var b = btn("btn it-b", "", function () { buy(d); }, "Buy " + d.name + " for " + d.cost + " gems"); b.appendChild(img("gem", 20)); b.appendChild(h("span", { text: String(d.cost) })); return b; })())));
     out.push(h("div", { class: "ftabs", role: "group", "aria-label": "Shop sections" }, [["all", "everything"]].concat(KINDS).map(function (t) { var b = btn("", t[1], function () { tab = t[0]; N.render(true); }); b.setAttribute("aria-pressed", tab === t[0] ? "true" : "false"); return b; })));
     KINDS.forEach(function (k) { if (tab !== "all" && tab !== k[0]) return; var l = P.ITEMS.filter(function (i) { return i.kind === k[0]; }); out.push(h("section", { class: "shelf" }, tab === "all" ? h("h2", { text: k[1] }) : null, h("ul", { class: "its" }, l.map(shelf)))); });
-    out.push(h("details", { class: "odds" }, h("summary", { text: "What's in the coffins" }), h("p", { class: "dim", text: "You can't buy a coffin. You earn them from quests and from ranking up. If you already own what comes out, you get gems instead." }), h("table", null, h("thead", null, h("tr", null, ["", "gems", "chance of an item", "common", "rare", "cursed", "royal"].map(function (x) { return h("th", { scope: "col", text: x }); }))), h("tbody", null, Object.keys(P.COFFINS).map(function (t) { var c = P.COFFINS[t]; return h("tr", null, h("th", { scope: "row", text: c.name }), h("td", { text: c.gems.join(" to ") }), h("td", { text: c.item + "%" }), ["common", "rare", "cursed", "royal"].map(function (r) { return h("td", { text: c.odds[r] ? c.odds[r] + "%" : "none" }); })); })))));
+    out.push(h("details", { class: "odds" }, h("summary", { text: "What's in the coffins" }), h("p", { class: "dim", text: "You can't buy a coffin. You earn them from quests and from ranking up. If you already own what comes out, you get gems instead." }), h("p", { class: "dim", text: "Meteors: the color is the rarity. The first one you catch each day always has a coffin: 66% common, 24% rare, 8% cursed, 2% royal. After that, 4 in 10 do, up to two coffins a day." }), h("table", null, h("thead", null, h("tr", null, ["", "gems", "chance of an item", "common", "rare", "cursed", "royal"].map(function (x) { return h("th", { scope: "col", text: x }); }))), h("tbody", null, Object.keys(P.COFFINS).map(function (t) { var c = P.COFFINS[t]; return h("tr", null, h("th", { scope: "row", text: c.name }), h("td", { text: c.gems.join(" to ") }), h("td", { text: c.item + "%" }), ["common", "rare", "cursed", "royal"].map(function (r) { return h("td", { text: c.odds[r] ? c.odds[r] + "%" : "none" }); })); })))));
     return out;
   }
   function shopHead() {
@@ -476,7 +485,7 @@
   // =====================================================================
   function navRow(href, ic, text, n, cur) { return h("li", null, h("a", { href: lk(href), "aria-current": cur ? "page" : null, on: { click: N.closeMenu } }, ic, text, n ? h("i", { class: "dot", "data-n": n, hidden: true }) : null)); }
   window.VAMPS = {
-    on: ON, pending: ON && !S.me && !S.day.skipped, mark: mark, works: works, under: under, profile: profile, crowning: crowning, quests: function () { return ON ? [mainBox(), sideBox(), quests()] : null; }, offer: offer, claimFor: claimFor, leadTap: leadTap, tempo: tempo, star: star, caughtOrb: function () { side("tempo"); badge("sky"); }, toast: toast, gems: gems, badge: badge, save: save, needName: needName, S: S, img: img, icon: icon, work: function (v) { if (v === undefined) return !!(S.me && S.me.work); work(v); }, near: near, side: side, take: takeSide,
+    on: ON, pending: ON && !S.me && !S.day.skipped, mark: mark, works: works, under: under, profile: profile, crowning: crowning, quests: function () { return ON ? [mainBox(), sideBox(), quests()] : null; }, offer: offer, claimFor: claimFor, leadTap: leadTap, tempo: tempo, star: star, starPlan: starPlan, caughtOrb: function () { side("tempo"); badge("sky"); }, toast: toast, gems: gems, badge: badge, save: save, needName: needName, S: S, img: img, icon: icon, work: function (v) { if (v === undefined) return !!(S.me && S.me.work); work(v); }, near: near, side: side, take: takeSide,
     side: function (route) { if (!ON) return null; var f = route.folder || "", ul = h("ul", { class: "mains" }, navRow("explore", svg("grid"), "explore", null, /^explore/.test(f)), navRow("groups", svg("three", 22), "groups", null, /^groups/.test(f)), h("li", null, (function () { var b = h("button", { type: "button" }, svg("chat"), "messages", h("i", { class: "dot", "data-n": "dm", hidden: true })); b.addEventListener("click", function () { N.closeMenu(); show(true); list(); }); return b; })()), navRow("shop", img("gem", 22), "shop", "drops", f === "shop"), navRow("studio", svg("home"), "your studio", null, f === "studio"), navRow("staff", svg("heart"), "staff", null, f === "staff"), navRow("me", S.me ? face("me", "s") : svg("me"), S.me ? S.me.name : "your page", null, f === "me")); setTimeout(marks, 0); return ul; },
     view: function (raw) { stopWatch(); if (!ON) return null; if (raw === "shop") return { path: ["shop"], out: viewShop() }; if (raw === "me") return { path: ["you"], out: viewMe() }; if (raw === "staff" && window.VAMPB) return { path: ["staff"], out: VAMPB.view(N) }; if (raw === "studio" && window.VAMPROOM) return { path: ["your-studio"], out: VAMPROOM.view(N) }; if (/^explore/.test(raw)) return { path: ["explore"], out: viewExplore(raw.slice(8)), keep: true }; if (/^groups/.test(raw)) return { path: ["groups"], out: viewGroups(raw.slice(7)) }; if (/^dm-/.test(raw)) { setTimeout(function () { openThread(raw.slice(3)); }, 0); return { path: ["feed"], out: viewExplore("") }; } if (raw === "dialogue" && window.VAMPD) return { path: ["dialogue"], out: VAMPD.view(N) }; return null; },
     search: function (q) { return ON ? viewSearch(q) : null; }, onlyWork: false,

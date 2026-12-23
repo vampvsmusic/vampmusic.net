@@ -61,19 +61,39 @@ def cans(f,c,t,r=18,top=-23,disc=1,pad='1a1830',y=-1,face=None):
     f.put(f.P([(-r-3,y-6),(-r+1,y-7),(-r+1,y+9),(-r-3,y+8)]),pad,1,0,0); f.put(f.E(-r-6,y-6,-r-1,y+8),c,1,1,1)
     f.put(f.P([(r-1,y-8),(r+3,y-7),(r+3,y+10),(r-1,y+10)]),pad,1,0,0); f.put(f.E(r,y-8,r+9,y+10),c,1,1,1)
     if disc: f.put(f.E(r+3,y-4,r+7,y+6),mul(c,.7),0,0,0); f.box(up(c,.6),r+4,y-3,r+5,y-1)
-import os
-GH=np.array(Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'girl-head.png')).convert('RGBA')); GF=dict(calm=0,blink=1,talk1=2,talk2=3,smirk=4,wink=5,joy=6)
 def girl_head(f,t=2,blink=0,talk=0,mood='half',lag=0,part='front'):
-    """her real face, made from Javi's picture by girl.py. t below 0 turns her the other way, lag swings the loose ends of her hair"""
-    if part=='back': return
-    k='talk%d'%talk if talk in(1,2) else 'smirk' if talk==3 and not blink else 'joy' if mood=='joy' or blink and talk==3 else 'blink' if blink else 'calm'
-    h=GH[:,GF[k]*54:GF[k]*54+54]; flip=t<0; h=h[:,::-1] if flip else h; x0=round(f.o[0])-(25 if flip else 28); y0=round(f.o[1])-35
-    for y in range(90):
-        dx=round(lag*max(0,y-54)/18); Y=y0+y
-        if not 0<=Y<H: continue
-        for x in range(54):
-            X=x0+x+dx
-            if h[y,x,3] and 0<=X<W: f.a[Y,X]=h[y,x]
+    """drawn like the rest of the crew: flat skin, one shade, one light. From the painting: chin up, heavy lids with a flicked lash, thick brows, full lips,
+    wispy bangs, one long lock down the front running purple to pink, a hot orange strand on the other side"""
+    S,S1,S2='db8a66','b5634c','f2ae86'; H0,H1,H2,H3,H4='21164f','3a2690','7436cf','d6249a','ff5fa8'; LK=[(-99,H1),(2,H2),(15,H3),(31,H4)]
+    if part=='back':
+        f.grad(f.P([(-18,-14),(0,-23),(18,-14),(20,6),(20+lag,28),(16+lag,41),(12+lag,34),(-10+lag,33),(-15+lag,42),(-20+lag,30),(-20,6)]),[(-99,H0),(8,'4a1f86'),(20,'8f1f86'),(31,'c22a86')]); neck(f,S); return
+    f.put(f.P([(-15,-13),(-15,2),(-12,9),(-6,15),(-1,18),(4,18),(9,14),(13,8),(15,1),(15,-13),(0,-20)]),S)
+    f.box('e9786f',-12+t,6,-8+t,7); f.box('e9786f',8+t,6,11+t,7)                                 # blush
+    up_=mood=='open'
+    for i,x in((0,-13),(1,3)):                                                                     # eyes: cat-shaped, heavy lid, a lash that flicks out and up. Both look the same way, off to the side
+        q=lambda v,e: (x+t+(9-v if not i else v),e)                                                # v counts from her nose outward
+        P=lambda c,v0,v1,e0,e1=None: [f.box(c,*q(v,e0),*q(v,e0 if e1 is None else e1)) for v in range(v0,v1+1)]
+        if blink and not (talk==3 and i): P('k',1,2,2); P('k',2,7,3); P('k',7,9,2); P('k',9,10,1); P('b0446c',2,7,1); continue
+        P('b0446c',2,8,-4); P('b0446c',1,9,-3)                                                     # shadow on the lid
+        P('k',0,2,-1); P('k',1,9,-2); P('k',6,10,-3); P('k',9,11,-4); P('k',11,11,-5)              # lash line, thicker toward the outside
+        for c,e in((0,-1),(0,0),(0,1))+(((0,2),) if up_ else ()): P('fff4ee',2 if e<1 else 3,8,e)
+        for e in(-1,0,1)+((2,) if up_ else ()): f.box('7a35e0',x+t+5,e,x+t+7,e)
+        f.box('16082e',x+t+6,-1,x+t+6,1); f.box('ffffff',x+t+5,-1,x+t+5,-1); P('k',1,1,0); P('k',9,9,-1,0); e=2 if not up_ else 3; P('k',3,8,e); P(S1,3,7,e+1)
+    y=-3 if up_ or mood=='joy' else 0
+    f.put(f.P([(-14+t,-8+y),(-10+t,-9+y),(-3+t,-6+y),(-3+t,-5+y),(-9+t,-7+y),(-14+t,-7+y)]),'150c38',0,0,0); f.put(f.P([(2+t,-7+y),(9+t,-10+y),(14+t,-9+y),(14+t,-8+y),(9+t,-8+y),(3+t,-5+y)]),'150c38',0,0,0)   # brows: angry on one side, up on the other
+    f.box(S1,t-1,8,t+2,8); f.box(S1,t-2,7,t-2,7); f.box(S2,t,4,t+1,6)                               # nose
+    x=t-4
+    if talk==1: f.map(["..pp.pp..",".ppppppp.","ppkkkkkpp","pkwwwwwkp",".qkmmmkq.","..qqhqq..","...qqq..."],dict(p='a82458',k='3a0a22',m='7a1a44',w='ffffff',q='ff6fa6',h='ffd9e8'),x,10)
+    elif talk==2: f.map(["..pp.pp..","..ppppp..",".pkkkkkp.",".pkmmmkp.",".qqkkkqq.","..qqhqq.."],dict(p='a82458',k='3a0a22',m='7a1a44',q='ff6fa6',h='ffd9e8'),x,10)
+    elif talk==3 or mood=='joy': f.map([".......pp","..pp.pppk",".ppppppk.","kkkkkkkq.",".qqqhqq..","..qqqq..."],dict(p='a82458',k='5a1236',q='ff6fa6',h='ffd9e8'),x,9)
+    else: f.map(["..pp.pp..",".ppppppp.","ppppppppp","kkkkkkkkk",".qqqhhqq.",".qqqqqqq.","..qqqqq.."],dict(p='a82458',k='5a1236',q='ff6fa6',h='ffd9e8'),x,10)
+    f.box('6b2a34',9+t,9,9+t,9)                                                                    # beauty mark
+    # hair: a dark cap, bangs that come apart in points, then the locks
+    f.put(f.P([(-16,3),(-18,-8),(-13,-19),(-3,-24),(8,-23),(16,-15),(17,-3),(14,-12),(10,-17),(7,-12),(5,-17),(2,-10),(0,-17),(-3,-10),(-5,-16),(-8,-12),(-10,-16),(-13,-5),(-14,-10)]),H1,1,1,0)
+    f.ln('5b45c8',[(-11,-15),(-5,-20),(3,-21)],2); f.ln('8f7cf0',[(-8,-18),(-2,-21)],1); f.ln(H0,[(1,-20),(3,-14)],1); f.ln(H0,[(8,-19),(8,-13)],1)
+    f.grad(f.P([(-17,-6),(-14,-4),(-14,10),(-13+lag,26),(-16+lag,38),(-19+lag,24),(-18,6)]),LK); f.ln('ff9a3d',[(-17,-4),(-18,8),(-18+lag,30)],1)
+    cans(f,'ffc02e',t,18,-25)
+    f.grad(f.P([(9,-20),(15,-15),(18,-4),(18,12),(19+lag,28),(15+lag,45),(12+lag,38),(10+lag,47),(8+lag,32),(11,14),(13,0),(12,-9)]),LK); f.ln('a56bff',[(14,-10),(15,6)],1); f.ln('ff8cc8',[(14+lag*.5,18),(13+lag,34)],1)
 def face(f,S,t,jaw=9,w=15,ear=0):
     if ear: f.put(f.P([(-w-3,-3),(-w+1,-3),(-w+1,6),(-w-2,4)]),S)
     f.put(f.P([(-w,-13),(-w,1),(-w+2,9),(-jaw,15),(-3,19),(4,19),(jaw,15),(w-2,9),(w,1),(w,-13),(0,-17)]),S)
@@ -165,7 +185,7 @@ def chain(f,w,y,n=3,c='ffc02e'):
     for i in range(-w,w+1,2): yy=y+n-abs(i)*n/w*1.0*abs(i)/w; f.box(c if (i//2)%2 else 'ffe28a',i-1,yy-1,i,yy)
 def bat(f,x,y,c='eef0f8'): f.map(["w...w...w","ww.www.ww","wwwwwwwww",".w.www.w.","....w...."],dict(w=c),x-4,y)
 C=dict( # sw shoulder half width, hw hip half width, lw leg width, aw arm width
- girl=dict(sw=16,hw=9,lw=11,aw=9,top='17151f',sleeve='17151f',leg='2b2440',shoe='f3f0fa',sole='ff4fa0',skin='e28a63',rim='ffd9ee',legL=39),
+ girl=dict(sw=14,hw=9,lw=10,aw=8,top='1b1926',sleeve='1b1926',leg='2b2440',shoe='f3f0fa',sole='ff4fa0',skin='db8a66',rim='ff8fd0',legL=39),
  king=dict(sw=23,hw=21,lw=15,aw=13,top='7a3aa6',sleeve='1b2140',leg='241f3c',shoe='2b2745',sole='ffb52e',skin='434093',rim='ff9a2e',legL=36,coat='1b2140'),
  rex=dict(sw=19,hw=16,lw=13,aw=11,top='1a1822',sleeve='15131b',leg='201d2c',shoe='15131b',sole='eef0f8',skin='9440bc',rim='d9b8ff',legL=37,coat='15131b'),
  fang=dict(sw=17,hw=11,lw=11,aw=9,top='ded6f2',sleeve='29306c',leg='1c2250',shoe='ff8a3d',sole='fff6ea',skin='96505e',rim='ff8a3d',legL=39,coat='29306c'),
@@ -260,7 +280,6 @@ def body(ch,P):
     if not front:
         if not sd: hands['R']=arm(1,A[2],A[3],0)
         hands['L']=arm(-1,A[0],A[1],1)
-    if ch=='girl': f.rim(c['rim'])
     f.o=list(head); HEAD[ch](f,t,g('blink',0),g('talk',0),g('mood','half') if ch=='girl' else '',lag)
     if ch=='king':
         f.o=[SX,sy]; f.put(f.P([(-21,-3),(-12,3),(0,6),(12,3),(21,-3),(20,8),(0,16),(-20,8)]),'8a48b8'); f.ln('5a2a80',[(-15,5),(0,10),(15,5)],1)
@@ -270,8 +289,7 @@ def body(ch,P):
         hands['L']=arm(-1,A[0],A[1],1)
     f.o=[SX,sy]
     if prop: prop(f,1)
-    if ch!='girl': f.rim(c['rim'])
-    f.o=[0,0]
+    f.rim(c['rim']); f.o=[0,0]
     if g('fx'): f.o=[CX,0]; g('fx')(f)
     return f
 def ghost(P):

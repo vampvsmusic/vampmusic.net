@@ -94,11 +94,3 @@ def cup(day):
 if __name__=='__main__':
     D,N=scene(1),scene(0); D.quantize(64).convert('RGB').save('desk-day.png'); N.quantize(64).convert('RGB').save('desk-night.png'); neon().save('neon.png'); top().save('desk-top.png')
     c=Image.new('RGBA',(60,44)); c.paste(cup(1),(0,0)); c.paste(cup(0),(0,22)); c.save('cups.png')
-    from girl import FACES,pix
-    big={}; pal=None
-    for k,im in FACES.items(): big[k],pal=pix(im,(180,20,980,1000),128,157,44,pal)
-    s=Image.new('RGBA',(128*len(big),157)); [s.paste(v,(i*128,0)) for i,v in enumerate(big.values())]; s.save('girl-desk.png'); print(s.size)
-    look=Image.new('RGB',(W*2*2,H*2+20),(0,0,0))
-    for i,(b,f,dy) in enumerate(((D,'smirk',0),(N,'calm',1))):
-        z=b.convert('RGBA'); z.alpha_composite(neon()); z.alpha_composite(big[f],(118,18)); z.alpha_composite(top(),(0,108)); z.alpha_composite(c.crop((0,0 if i==0 else 22,20,22 if i==0 else 44)),(236,102)); look.paste(z.resize((W*2,H*2),0).convert('RGB'),(i*W*2,0))
-    look.save('desklook.png')

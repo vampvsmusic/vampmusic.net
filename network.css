@@ -349,3 +349,14 @@ body{transition:background .5s}
 .ban+.prof{position:relative;padding:0 1.25rem}.ban+.prof>.av,.ban+.prof>.fa{width:120px;height:120px;margin-top:-44px;border-radius:50%;background:var(--panel);box-shadow:0 0 0 4px var(--bg)}.ban+.prof .info{padding-top:1rem}
 @media (max-width:48rem){.front-r{padding:0 .75rem;gap:.75rem;flex-wrap:wrap}.front-p{width:96px;height:96px;margin-top:-40px}.front-r>div{flex:1 1 100%;padding-top:0}.ban+.prof{padding:0 .75rem}.ban+.prof>.av,.ban+.prof>.fa{width:96px;height:96px;margin-top:-40px}.ban+.prof .info{padding-top:0;flex-basis:100%}}
 @media (max-width:48rem){.wv-go span{font-size:.75rem}}
+.ban-say{position:absolute;max-width:min(16rem,62%);padding:.5rem .75rem;border-radius:4px;background:#f6f0ea;color:#0a0a0c;font-size:.8125rem;line-height:1.35;pointer-events:none}.ban-say b{display:block;font-size:.6875rem;color:#8c0f1f}.ban-say p{margin:0;font-weight:700}
+.ban-say::before{content:"";position:absolute;left:34px;top:-7px;border:7px solid transparent;border-top:0;border-bottom-color:#f6f0ea}.ban-say.r::before{left:auto;right:34px}
+/* ---------- the logo: the star swells with light, and a glint runs down the long point into the wing ---------- */
+.logo .lg{position:relative;display:block;width:48px;height:48px;flex:none}.logo .lg img{width:48px;height:48px;display:block}
+.front-p{position:relative;width:136px;height:136px}.front-p>img{position:relative}
+.shine,.glint{position:absolute;pointer-events:none;mix-blend-mode:screen}.shine{inset:0;border-radius:50%;background:url(art/mark-shine.png?v=20261235) center/100% 100%;opacity:0;animation:shine 8s ease-in-out infinite}
+.glint{left:22%;top:44%;width:34%;height:34%;margin:-17% 0 0 -17%;opacity:0;background:radial-gradient(closest-side,#fff,rgba(255,255,255,0) 26%),radial-gradient(50% 4% at 50% 50%,#fff,rgba(255,255,255,0)),radial-gradient(4% 50% at 50% 50%,#fff,rgba(255,255,255,0));animation:glint 8s cubic-bezier(.4,0,.2,1) infinite}
+@keyframes shine{0%,72%,100%{opacity:0}80%{opacity:.75}90%{opacity:.12}}@keyframes glint{0%,74%{opacity:0;transform:none}78%{opacity:1}86%{opacity:1;transform:translate(170%,-10%) scale(1.5) rotate(20deg)}92%,100%{opacity:0;transform:translate(176%,-11%) scale(.3) rotate(45deg)}}
+.logo .shine{animation-duration:11s;animation-delay:-3s}.logo .glint{animation-duration:11s;animation-delay:-3s;width:46%;height:46%;margin:-23% 0 0 -23%}
+.logo:hover .shine,.front-p:hover .shine{animation-duration:1.8s;animation-delay:-1.1s}.logo:hover .glint,.front-p:hover .glint{animation-duration:1.8s;animation-delay:-1.1s}
+@media (prefers-reduced-motion:reduce){.shine,.glint{animation:none}}

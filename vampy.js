@@ -64,7 +64,7 @@
     if (sheets[name]) return sheets[name];
     var s = sheets[name] = { img: new Image(), ok: false, w: w, h: h, cols: cols, wait: [] };
     s.img.onload = function () { s.ok = true; s.wait.forEach(function (f) { f(); }); s.wait = []; };
-    s.img.src = "art/" + name + ".png?v=20261232"; return s;
+    s.img.src = "art/" + name + ".png?v=20261235"; return s;
   }
   // Two shift leads, one job. HALO from 8 to 8, VAMPY the rest. Whoever's on naps at the top, runs the tour and points at things.
   var HF = window.VAMPHALO, TEST = null;
@@ -112,7 +112,7 @@
   });
 
   // ---------- logo intro ----------
-  function mark(cls) { var b = el("div", "mark " + (cls || "")); ["disc", "wing", "star"].forEach(function (n) { var i = el("img", "m-" + n); i.alt = ""; i.src = "art/mark-" + n + ".png?v=20261232"; b.appendChild(i); }); b.appendChild(el("i", "m-hit")); return b; }
+  function mark(cls) { var b = el("div", "mark " + (cls || "")); ["disc", "wing", "star"].forEach(function (n) { var i = el("img", "m-" + n); i.alt = ""; i.src = "art/mark-" + n + ".png?v=20261235"; b.appendChild(i); }); b.appendChild(el("i", "m-hit")); return b; }
   function sting(done) {
     var d = el("dialog", "stage sting"), ended = false, tm = 0;
     d.setAttribute("aria-label", "VAMP MUSIC"); var bx = el("div", "sting-box"), sq = el("div", "sting-crew"); bx.appendChild(mark("slam")); bx.appendChild(el("b", "sting-w", "VAMP MUSIC")); d.appendChild(bx); d.appendChild(sq);
@@ -333,22 +333,9 @@
   function tooLoud(force) { // chill: he opens an eye, says one thing, nods along a second, goes back to sleep
     if (!idleNow() || !LD() || !inView(nest) || !force && Date.now() - lastLoud < 240000) return false; lastLoud = Date.now(); dozing = true; hint.hidden = true; var w = LEAD, b = bubble(w, fresh(LD().LOUD[w], "l" + w));
     nsp.play("wake", function () { nsp.play("idle"); }); var a = setTimeout(function () { hang(b, nest); live2.textContent = who(w).name + ": " + b.querySelector("p").textContent; }, calm ? 0 : 1500);
-    setTimeout(function () { clearTimeout(a); b.remove(); if (Math.random() < .4) { dozing = false; if (talks("loud")) return; } nsp.play("nod", function () { nsp.play("sleep"); dozing = false; }); if (calm) dozing = false; }, 6800); return true;
+    setTimeout(function () { clearTimeout(a); b.remove(); nsp.play("nod", function () { nsp.play("sleep"); dozing = false; }); if (calm) dozing = false; }, 6800); return true;
   }
   var live2 = el("div", "sr"); live2.setAttribute("aria-live", "polite"); document.body.appendChild(live2);
-  function talks(when, one) { // the off-duty one flies in from the left and they get into it
-    if (!idleNow() || !LD() || !HF) return false; var w = LEAD, o = w === "halo" ? "vampy" : "halo", z = innerWidth < 700 ? 1 : 1.5, list = LD().TALKS.filter(function (t) { return t.when === when || when === "any" && t.when === (w === "halo" ? "day" : "night"); }); if (!list.length) return false; var t = one || fresh(list, "t" + when), b = null, ph = 0;
-    var A = Sprite("ld-pic", 176, 96, w), B = Sprite("ld-pic", 176, 96, o), me = duo = {}, top = Math.round(bar.getBoundingClientRect().bottom), side = document.getElementById("side"), L = innerWidth > 768 && side ? Math.max(0, side.getBoundingClientRect().right) : 0;
-    var ax = innerWidth < 700 ? innerWidth - 66 : innerWidth - 150, bx = innerWidth < 700 ? 66 : Math.max(L + 150, ax - 380); [A, B].forEach(function (s) { s.el.style.width = 176 * z + "px"; s.el.style.height = 96 * z + "px"; s.el.style.top = top + "px"; document.body.appendChild(s.el); });
-    function at(s, x, ms) { s.el.style.transition = ms ? "transform " + ms + "ms cubic-bezier(.3,.7,.2,1)" : "none"; s.el.style.transform = "translate(" + Math.round(x - 88 * z) + "px,0)" + (s.flip ? " scaleX(-1)" : ""); }
-    nest.style.visibility = "hidden"; nsp.stop(); at(A, ax); at(B, -130); B.flip = true; at(B, -130); B.el.getBoundingClientRect(); A.play("wake", function () { A.play("hover"); }); B.play("go"); at(B, bx, calm ? 0 : 1300);
-    ph = setTimeout(function () { B.flip = o === "vampy"; at(B, bx); B.play("hover"); next(0); }, calm ? 60 : 1900);
-    function next(i) { if (duo !== me) return; if (b) b.remove(); if (i >= t.talk.length || !stage()) { end(); return; } var ln = t.talk[i], s = ln[0] === w ? A : B; s.play("talk"); (s === A ? B : A).play("hover"); b = bubble(ln[0], ln[1]); var bxx = { getBoundingClientRect: function () { var r = s.el.getBoundingClientRect(); return { left: r.left + r.width / 2 - 30, width: 60, bottom: r.top + 84 * z }; } }; hang(b, bxx); live2.textContent = who(ln[0]).name + ": " + ln[1]; ph = setTimeout(function () { next(i + 1); }, 1500 + ln[1].length * 44); }
-    function stage() { return document.visibilityState === "visible" && !document.querySelector("dialog[open]"); }
-    function end() { if (duo !== me) return; clearTimeout(ph); if (b) b.remove(); lastDuo = Date.now(); B.flip = false; B.play("go"); at(B, bx); B.el.getBoundingClientRect(); at(B, -140, calm ? 0 : 1100); A.play("perch", function () { A.play("nod", function () { off(); }); }); setTimeout(off, calm ? 50 : 2600); }
-    function off() { if (duo !== me) return; duo = null; A.stop(); B.stop(); A.el.remove(); B.el.remove(); nest.style.visibility = ""; nsp.play("sleep"); }
-    me.end = end; return true;
-  }
   // comes down on the wing, takes somebody by the collar, goes back up. held(pos) is called when it has them; pos() says where they hang
   function scoop(p, text, held, done) {
     if (calm || duo || dozing || loader || step >= 0 || waking || waiting) return false; var z = innerWidth < 700 ? 1 : 1.5, S = Sprite("ld-pic", 176, 96, LEAD), me = duo = {}, b = null, w2 = 176 * z, h2 = 96 * z, side = p.x > innerWidth / 2 ? 1 : -1, sx = clamp(p.x + side * 420, -w2, innerWidth), sy = -h2 - 20, tx = p.x - w2 / 2, ty = p.y - h2 * .74, t0 = 0, ph = 0, X = sx, Y = sy, ended = false; S.el.style.width = w2 + "px"; S.el.style.height = h2 + "px"; S.el.style.top = "0"; document.body.appendChild(S.el); S.play("go"); nest.style.visibility = "hidden"; nsp.stop();
@@ -364,10 +351,7 @@
   document.addEventListener("pointerdown", function (e) { if (duo && duo.end && e.target.closest && e.target.closest(".ld-pic,.ld-say")) duo.end(); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && duo && duo.end) duo.end(); });
   window.addEventListener("vamp:moment", function (e) { if (e.detail.type === "play" && e.detail.song && e.detail.song.type === "beat" && (Math.random() < .55 || !lastLoud)) setTimeout(tooLoud, 2600); });
-  setInterval(function () { // shift change, and now and then for no reason
-    var now = onDuty(); if (now !== LEAD) { if (!idleNow()) return; if (talks("change")) { setTimeout(function () { swap(now); }, 1500); } else swap(now); return; }
-    var chill = window.VAMPCREW && VAMPCREW.mode && VAMPCREW.mode() === "chill"; if (Date.now() - lastDuo > (chill ? 1500000 : 420000) && idleNow() && !document.querySelector(".cw-say,.dmp:not([hidden])") && !(window.VAMPN && VAMPN.playing && VAMPN.playing())) { lastDuo = Date.now(); talks("any"); }
-  }, 5000);
+  setInterval(function () { var now = onDuty(); if (now !== LEAD && idleNow()) swap(now); }, 5000); // 8 AM and 8 PM: one is asleep up there and then it's the other one. The two of them argue in the banner (banner.js)
   function swap(w) { (function go() { if (duo) { setTimeout(go, 400); return; } LEAD = w; tag(); nest.setAttribute("aria-label", "Wake " + who().name + " for a tour of the site"); nsp.play("sleep"); })(); }
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && (step >= 0 || waiting)) sleep(); });
   var again = function () { if (waiting) { var m = middle(); put(m.x, m.y); seat(m); } else if (step >= 0 && !box.hidden) { var p = plan(); face(p.flip); if (p.act !== act) { act = p.act; sp.play(act ? act + "_hold" : "hover"); } put(p.x, p.y); light(true); seat(p); } };
@@ -376,5 +360,5 @@
   nsp.play("sleep");
   function first() { if (!store("vampy-toured")) setTimeout(function go() { if (loader || window.VAMPS && VAMPS.pending || document.querySelector("dialog[open]")) setTimeout(go, 300); else wait(); }, 300); }
   window.addEventListener("vampnet:ready", function () { if (!(window.VAMPNET || {}).social) { first(); return; } setTimeout(first, 1400); }); // the front desk goes first
-  window.VAMPY = { FR: FR, lead: function (w) { if (w) { TEST = w; swap(w); } return LEAD; }, leadName: function () { return who().name; }, loud: tooLoud, talks: talks, speak: function (text, then) { if (!idleNow()) return false; dozing = true; var b = bubble(LEAD, text); nsp.play("wake", function () { nsp.play("idle"); }); setTimeout(function () { hang(b, nest); live2.textContent = text; }, calm ? 0 : 900); setTimeout(function () { b.remove(); dozing = false; nsp.play("nod", function () { nsp.play("sleep"); }); if (then) then(); }, 2600 + text.length * 48); return true; }, mark: mark, loading: function () { return !!loader; }, TOUR: TOUR, QUESTS: QUESTS, busy: function () { return !!duo || step >= 0 || !!waking || waiting || !!loader; }, sheet: castSheet, rows: CASTROW, cols: CASTCOLS, rest: function (on) { if (step < 0 && !waking && !waiting) { if (on) nsp.stop(); else nsp.play("sleep"); } }, cutscene: cutscene, sting: sting, scoop: scoop, emote: function (mood, w) { var s = Sprite("emote", 176, 96, w); s.play(mood); return s.el; } };
+  window.VAMPY = { FR: FR, lead: function (w) { if (w) { TEST = w; swap(w); } return LEAD; }, leadName: function () { return who().name; }, loud: tooLoud, speak: function (text, then) { if (!idleNow()) return false; dozing = true; var b = bubble(LEAD, text); nsp.play("wake", function () { nsp.play("idle"); }); setTimeout(function () { hang(b, nest); live2.textContent = text; }, calm ? 0 : 900); setTimeout(function () { b.remove(); dozing = false; nsp.play("nod", function () { nsp.play("sleep"); }); if (then) then(); }, 2600 + text.length * 48); return true; }, mark: mark, loading: function () { return !!loader; }, TOUR: TOUR, QUESTS: QUESTS, busy: function () { return !!duo || step >= 0 || !!waking || waiting || !!loader; }, sheet: castSheet, rows: CASTROW, cols: CASTCOLS, rest: function (on) { if (step < 0 && !waking && !waiting) { if (on) nsp.stop(); else nsp.play("sleep"); } }, cutscene: cutscene, sting: sting, scoop: scoop, emote: function (mood, w) { var s = Sprite("emote", 176, 96, w); s.play(mood); return s.el; } };
 })();

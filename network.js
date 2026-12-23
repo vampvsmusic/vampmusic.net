@@ -173,8 +173,8 @@
   function viewAnnouncements(slug, label) {
     var items = D.news.filter(function (n) { return (MERGED[n.folder_slug] || n.folder_slug) === slug; });
     var leads = { news: "Put your songs up, vote on the good parts, and win cash. Free to join." };
-    var hero = slug === "news" && window.VAMPY ? h("header", { class: "front" }, window.VAMPBAN ? VAMPBAN.make() : null, h("div", { class: "front-r" },
-      h("button", { class: "front-p", type: "button", "aria-label": "Play the VAMP MUSIC intro", on: { click: function () { VAMPY.sting(); } } }, h("img", { src: "art/mark.png?v=20261234", alt: "", width: 128, height: 128 })),
+    var hero = slug === "news" && window.VAMPY ? h("header", { class: "front" }, window.VAMPBAN ? VAMPBAN.make(true) : null, h("div", { class: "front-r" },
+      h("button", { class: "front-p", type: "button", "aria-label": "Play the VAMP MUSIC intro", on: { click: function () { VAMPY.sting(); } } }, h("img", { src: "art/mark.png?v=20261235", alt: "", width: 136, height: 136 }), h("i", { class: "shine", "aria-hidden": "true" }), h("i", { class: "glint", "aria-hidden": "true" })),
       h("div", null, h("b", { class: "h-w", text: "VAMP MUSIC" }), h("p", { text: leads.news })))) : null;
     return [hero, title(label, hero ? null : leads[slug]),
       items.length ? items.map(function (n) {
