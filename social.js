@@ -15,7 +15,7 @@
     ON = !!C.social,
     SEED = window.VAMPSEED || {},
     CALM = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches,
-    V = "?v=20261236";
+    V = "?v=20261237";
   function $(i) {
     return document.getElementById(i);
   }
@@ -391,6 +391,11 @@
     });
   }
   function redraw() {
+    var jb = document.querySelector("[data-job]");
+    if (jb) {
+      var nj = jobBox();
+      if (nj) jb.replaceWith(nj);
+    }
     var tb = document.querySelector("[data-train]");
     var mb = document.querySelector("[data-main]");
     if (mb) {
@@ -534,7 +539,201 @@
     // everybody's in: the crew you've helped remembers it
     if (S.side.count === 12) coffin("night", "for twelve side quests");
     save();
+    promote();
     redraw();
+  }
+  // ---------- your job. You start as the intern and the staff moves you up (job-lines.js) ----------
+  var JB = K.JOBS || [];
+  function jobPts() {
+    var big = SQ.filter(function (q) {
+      return q.ch && S.side.done[q.id];
+    }).length;
+    return (S.side.count || 0) + big * 2;
+  }
+  function jobNo() {
+    var n = 0,
+      p = jobPts();
+    JB.forEach(function (j, i) {
+      if (p >= j.at) n = i;
+    });
+    return n;
+  }
+  function titles() {
+    // everything you've earned the right to be called
+    var l = JB.slice(0, jobNo() + 1).map(function (j) {
+      return j.title;
+    });
+    if (S.badges.heir) l.push("The Heir");
+    if (S.badges.champion) l.push("Champion");
+    return l;
+  }
+  function job() {
+    if (!S.me || !JB.length) return "";
+    var l = titles();
+    return S.title && l.indexOf(S.title) > -1 ? S.title : l[l.length - 1];
+  }
+  function nameJob() {
+    document.querySelectorAll("[data-jobname]").forEach(function (e) {
+      e.textContent = job();
+    });
+  }
+  function promote() {
+    var n = jobNo();
+    if (!S.me || n <= (S.job || 0)) return;
+    S.job = n;
+    S.title = "";
+    var j = JB[n];
+    save();
+    toast("crown", j.title, "New job. It's on your door now");
+    if (j.gems) gems(j.gems, "Signing bonus");
+    nameJob();
+    marks();
+    // whoever decided it comes and tells you
+    (function tell_(k) {
+      setTimeout(
+        function () {
+          if (K.near && K.near(j.who, j.say, "crown")) return;
+          if (k < 60) tell_(k + 1);
+        },
+        k ? 1500 : 3600,
+      );
+    })(0);
+  }
+  function jobBox() {
+    if (!S.me || !JB.length) return null;
+    var n = jobNo(),
+      p = jobPts(),
+      j = JB[n],
+      x = JB[n + 1],
+      T = titles(),
+      bar = h(
+        "div",
+        {
+          class: "jb-b",
+          role: "img",
+          "aria-label": x ? p - j.at + " of " + (x.at - j.at) + " to " + x.title : "Top job",
+        },
+        h("i"),
+      );
+    bar.firstChild.style.width = (x ? ((p - j.at) / (x.at - j.at)) * 100 : 100) + "%";
+    return h(
+      "section",
+      { class: "mq jobx", "data-job": "1" },
+      h(
+        "div",
+        { class: "jb-t" },
+        K.pic({ who: j.who, anim: "wave", size: 84 }),
+        h(
+          "div",
+          null,
+          h("small", { class: "dim", text: "Your job here" }),
+          h("h2", { text: job() }),
+          h("p", {
+            class: "dim",
+            text: x
+              ? "Next is " +
+                x.title +
+                ". " +
+                (x.at - p) +
+                " to go. A favor counts as 1, a story chapter or a lesson counts as 3."
+              : "There's nothing above this. People bring you the coffee now.",
+          }),
+          bar,
+        ),
+      ),
+      h(
+        "ol",
+        { class: "jb-l", tabindex: "0", "aria-label": "Jobs here, lowest first" },
+        JB.map(function (q, i) {
+          return h(
+            "li",
+            { class: i < n ? "got" : i === n ? "now" : "" },
+            h("i", { "aria-hidden": "true" }),
+            h("span", { text: q.title }),
+          );
+        }),
+      ),
+      T.length > 1
+        ? h(
+            "div",
+            { class: "jb-p" },
+            h("small", { class: "dim", text: "What people call you" }),
+            h(
+              "div",
+              { class: "rowbtns" },
+              T.map(function (t) {
+                var b = btn("chipb", t, function () {
+                  S.title = t;
+                  save();
+                  redraw();
+                  marks();
+                  nameJob();
+                });
+                b.setAttribute("aria-pressed", t === job() ? "true" : "false");
+                return b;
+              }),
+            ),
+          )
+        : null,
+    );
+  }
+  // ---------- giving somebody something. Once a day each ----------
+  function gaveToday(w) {
+    return S.gave && S.gave.day === today() && S.gave.who[w];
+  }
+  function giveTo(w, id) {
+    var g = by(K.GIFTS, id),
+      L = K.LIKES[w];
+    if (!g || !L || !S.me || gaveToday(w) || S.gems < g.cost) return null;
+    if (!S.gave || S.gave.day !== today()) S.gave = { day: today(), who: {} };
+    S.gave.who[w] = id;
+    gems(-g.cost);
+    var how = L.love.indexOf(id) > -1 ? "love" : L.hate.indexOf(id) > -1 ? "hate" : "like";
+    S.knows = S.knows || {};
+    S.knows[w + "/" + id] = how;
+    save();
+    count("crew", "gift");
+    return { how: how, n: { love: 5, like: 2, hate: -2 }[how], say: pick(K.THANKS[w][how]) };
+  }
+  // what somebody has going on with you right now, for the tag by their name
+  function taskOf(w) {
+    if (!ON || !S.me) return null;
+    var ids = Object.keys(S.side.on)
+        .map(function (i) {
+          return by(SQ, i);
+        })
+        .filter(Boolean),
+      pay = ids.filter(function (q) {
+        return q.to === w && ready(q);
+      })[0],
+      on = ids.filter(function (q) {
+        return q.from === w && !ready(q);
+      })[0];
+    if (pay) return { kind: "pay", id: pay.id, text: "Owes you " + pay.gems + " gems", title: pay.title };
+    if (on)
+      return {
+        kind: "on",
+        id: on.id,
+        text: on.title + " · " + S.side.on[on.id].n + " of " + on.goal,
+        title: on.title,
+        how: on.how,
+      };
+    return wants(w) ? { kind: "wants", text: "Needs a favor" } : null;
+  }
+  function goTask(id) {
+    function show(k) {
+      var e = document.querySelector('[data-q="' + id + '"]') || document.querySelector("[data-side]");
+      if (!e) {
+        if (k < 12) setTimeout(show, 120, k + 1);
+        return;
+      }
+      e.scrollIntoView({ block: "center", behavior: CALM ? "auto" : "smooth" });
+      e.classList.remove("ping");
+      void e.offsetWidth;
+      e.classList.add("ping");
+    }
+    if (location.hash !== "#missions") location.hash = "#missions";
+    setTimeout(show, 160, 0);
   }
   function claimFor(who) {
     var q = SQ.filter(function (x) {
@@ -740,12 +939,47 @@
     gems(3 + Math.floor(Math.random() * 6), "From TEMPO");
     return { say: pick(T.gems) };
   }
-  // METEORS. What's inside is picked before it flies, so its color can tell you. Two coffins a day at most, and the first catch of the day always has one.
+  // STARDUST: what TEMPO leaves behind when it blows up. The first one of the day has gems in it
+  function dust(at) {
+    if (!window.VAMPFX || !VAMPFX.dust) return;
+    var paid_ = !S.me || S.dustDay === today(),
+      small = innerWidth < 700,
+      n = small ? 34 : 60,
+      won = 0,
+      tag = h("span", { text: "Sweep up the stardust" }),
+      box = h("div", { class: "sweep", role: "status" }, tag),
+      d = VAMPFX.dust({
+        at: at,
+        n: n,
+        gems: small ? 9 : 14,
+        get: function (gem, left) {
+          if (gem && !paid_) won += 5;
+          tag.textContent = (won ? won + " gems, " : "") + left + " left";
+        },
+        done: function (got, all_) {
+          box.remove();
+          if (won) {
+            S.dustDay = today();
+            if (all_) won += 15;
+            gems(won, all_ ? "Every last speck of TEMPO" : "Stardust");
+          } else if (got) toast("spark", all_ ? "All of it" : "Stardust", "It's pretty. You already had today's gems");
+          if (got) xp(5);
+          side("dust");
+        },
+      });
+    box.appendChild(
+      btn("", "Get all of it", function () {
+        d.all();
+      }),
+    );
+    document.body.appendChild(box);
+  }
+  // METEORS. What's inside is picked before it flies, so its color can tell you. They barely slow down for you, so what's inside is good. Three coffins a day at most, and the first catch of the day always has one.
   var STAR_ODDS = [
-    ["king", 2],
-    ["night", 8],
-    ["blood", 24],
-    ["pine", 66],
+    ["king", 6],
+    ["night", 20],
+    ["blood", 40],
+    ["pine", 34],
   ];
   function starDay() {
     return S.star && S.star.day === today() ? S.star : { day: today(), n: 0, cof: 0 };
@@ -754,7 +988,7 @@
     var d = starDay(),
       r = Math.random() * 100,
       i;
-    if (!S.me || d.cof >= 2 || (d.n > 0 && Math.random() > 0.4)) return "gems";
+    if (!S.me || d.cof >= 3 || (d.n > 0 && Math.random() > 0.6)) return "gems";
     for (i = 0; i < STAR_ODDS.length; i++) {
       r -= STAR_ODDS[i][1];
       if (r < 0) return STAR_ODDS[i][0];
@@ -765,7 +999,7 @@
     if (needName()) return;
     var d = (S.star = starDay()),
       first = !d.n,
-      t = P.COFFINS[kind] && d.cof < 2 ? kind : first ? "pine" : null;
+      t = P.COFFINS[kind] && d.cof < 3 ? kind : first ? "pine" : null;
     d.n++;
     side("star");
     if (first) badge("wish");
@@ -775,7 +1009,7 @@
       save();
       marks();
       prize(t);
-    } else if (d.n <= 8) gems(2 + Math.floor(Math.random() * 5), "It was a little one");
+    } else if (d.n <= 8) gems(12 + Math.floor(Math.random() * 14), "You caught it");
     else toast("spark", "Pretty, though", "You've had today's share. They're free to look at");
     save();
   }
@@ -1132,7 +1366,7 @@
     pic.onload = function () {
       f(0);
     };
-    pic.src = "art/crew.png?v=20261236";
+    pic.src = "art/crew.png?v=20261237";
     if (!CALM)
       t = setInterval(function () {
         if (!e.isConnected && k > 20) {
@@ -1333,6 +1567,15 @@
           h("b", { text: P.START + " gems" }),
           coffinPic("pine", 0, 44),
           h("b", { text: "and a coffin to open" }),
+        ),
+      );
+      box.appendChild(
+        h(
+          "div",
+          { class: "desk-job" },
+          h("small", { text: "VAMP STAFF" }),
+          h("b", { text: S.me.name }),
+          h("span", { text: JB.length ? JB[0].title : "Member" }),
         ),
       );
       box.appendChild(
@@ -4162,10 +4405,21 @@
     profile: profile,
     crowning: crowning,
     quests: function () {
-      return ON ? [mainBox(), trainBox(), sideBox(), quests()] : null;
+      return ON ? [jobBox(), sideBox(), mainBox(), trainBox(), quests()] : null;
     },
     offer: offer,
     wants: wants,
+    job: function () {
+      return S.me ? { n: jobNo(), title: job(), top: JB.length - 1 } : null;
+    },
+    task: taskOf,
+    goTask: goTask,
+    giveTo: giveTo,
+    gave: gaveToday,
+    knows: function (w, id) {
+      return (S.knows || {})[w + "/" + id];
+    },
+    dust: dust,
     met: function (w) {
       side("met", w);
     },
@@ -4225,7 +4479,15 @@
           navRow("shop", img("gem", 22), "shop", "drops", f === "shop"),
           navRow("studio", svg("home"), "your studio", null, f === "studio"),
           navRow("staff", svg("heart"), "staff", null, f === "staff"),
-          navRow("me", S.me ? face("me", "s") : svg("me"), S.me ? S.me.name : "your page", null, f === "me"),
+          navRow(
+            "me",
+            S.me ? face("me", "s") : svg("me"),
+            S.me
+              ? h("span", { class: "nv-me" }, S.me.name, h("small", { "data-jobname": "1", text: job() }))
+              : "your page",
+            null,
+            f === "me",
+          ),
         );
       setTimeout(marks, 0);
       return ul;

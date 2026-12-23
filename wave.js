@@ -267,7 +267,7 @@
       b.type = "button";
       i.alt = "";
       i.width = i.height = 24;
-      i.src = "art/" + (up ? "starmini" : "wingmini") + ".png?v=20261236";
+      i.src = "art/" + (up ? "starmini" : "wingmini") + ".png?v=20261237";
       [i, el("b", "", n), hint, tot].forEach(function (e) {
         b.appendChild(e);
       });

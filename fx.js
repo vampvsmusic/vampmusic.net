@@ -301,7 +301,9 @@
       chunks = [],
       shots = [],
       rings = [],
-      gone = 0;
+      gone = 0,
+      suck = 0,
+      dusted = false;
     function place() {
       var q = o.at();
       P = [q[0] / sc, q[1] / sc];
@@ -428,9 +430,10 @@
         var hot = Math.sqrt(sd) - Math.sqrt(bd) < 1.5; // the broken edge glows
         chunks[best].px.push([(q[0] - seeds[best][0]) * k, (q[1] - seeds[best][1]) * k, q[2], hot]);
       });
-      burst(P[0], P[1], 170, small ? 130 : 210);
+      burst(P[0], P[1], 230, small ? 150 : 250);
       rings.push({ t: 0, l: 1.5, big: 1 });
       rings.push({ t: -0.14, l: 1.25, big: 0.6 });
+      rings.push({ t: -0.5, l: 1.6, big: 1.5 });
       o.boom();
       o.shake(9);
     }
@@ -444,6 +447,16 @@
       dt *= slow;
       t += dt;
       if (t < BOOM) place();
+      if (o.cave && boomed < 0 && t > BOOM - 0.42) {
+        // everything nearby gets pulled in first
+        var cv = clamp((t - (BOOM - 0.42)) / 0.42, 0, 1);
+        o.cave(cv * cv);
+        suck = cv;
+      }
+      if (o.dust && !dusted && boomed > 0.55) {
+        dusted = true;
+        o.dust([P[0] * sc, P[1] * sc]);
+      }
       b.clear();
       S.zb.fill(0);
       S.own.fill(0);
@@ -466,30 +479,79 @@
               b.put(q.x + x, q.y + y, y < -r * 0.2 ? mix(q.c, WHITE, 0.25) : q.c, 0.75 * th + 0.1);
       }
 
+      if (suck && boomed < 0)
+        for (i = 0; i < 46; i++) {
+          var sa2 = i * 2.4 + (i % 5),
+            sd = R * (1.1 + ((i * 13) % 17) / 4) * (1 - suck * 0.8) + 2;
+          for (k = 0; k < 3 + suck * 9; k++)
+            b.put(
+              P[0] + Math.cos(sa2) * (sd + k),
+              P[1] + Math.sin(sa2) * (sd + k) * 0.9,
+              i % 3 ? col.a : WHITE,
+              (1 - k / 12) * suck,
+            );
+        }
       // the fire
       if (boomed >= 0) {
         boomed += dt;
         var bt = boomed,
-          Rb = R * (1 + 3.3 * easeOut(bt / 1.0)) * (small ? 0.85 : 1);
-        if (bt < 1.9)
+          Rb = R * (1 + 4.6 * easeOut(bt / 1.5)) * (small ? 0.85 : 1),
+          hollow = clamp((bt - 0.28) / 1.2, 0, 1);
+        if (bt < 0.75) {
+          // light getting out: rays, and one long streak across the whole screen
+          var ra = 1 - bt / 0.75,
+            rl = R * (2.5 + 9 * easeOut(bt / 0.4));
+          for (k = 0; k < 18; k++) {
+            var an0 = k * 0.349 + (k % 3) * 0.11 + bt * 0.25,
+              wide = 0.035 + (k % 4) * 0.02;
+            for (var z0 = R; z0 < rl * (0.55 + ((k * 7) % 10) / 20); z0++)
+              for (var w1 = -z0 * wide; w1 <= z0 * wide; w1++) {
+                var X0 = (P[0] + Math.cos(an0) * z0 - Math.sin(an0) * w1) | 0,
+                  Y0 = (P[1] + Math.sin(an0) * z0 + Math.cos(an0) * w1) | 0;
+                if ((X0 + Y0) % 2 === 0) b.put(X0, Y0, k % 2 ? col.a : WHITE, ra * 0.8 * (1 - z0 / rl));
+              }
+          }
+          for (var sx = -W; sx < W; sx++) {
+            var sa = ra * (1 - Math.abs(sx) / (W * (0.35 + bt * 1.6)));
+            if (sa <= 0) continue;
+            for (var sy = -2; sy <= 2; sy++)
+              if (Math.abs(sy) < 3 * sa && (Math.abs(sy) < 1 || (sx + sy) % 2 === 0))
+                b.put(P[0] + sx, P[1] + sy, sy ? col.a : WHITE, sa);
+          }
+        }
+        if (bt < 2.5)
           for (var fy = -Rb; fy <= Rb; fy++)
             for (var fx = -Rb; fx <= Rb; fx++) {
-              var d = Math.sqrt(fx * fx + fy * fy) / Rb;
-              if (d > 1) continue;
+              var d0 = Math.sqrt(fx * fx + fy * fy) / Rb;
+              if (d0 > 1) continue;
               var an = Math.atan2(fy, fx),
-                wx = fx * 0.09 + Math.sin(fy * 0.07 + bt * 2.1) * 1.5,
-                wy = fy * 0.09 + Math.sin(fx * 0.06 - bt * 1.7) * 1.5,
+                // the edge isn't round: it reaches out in fingers
+                edge =
+                  0.72 +
+                  0.13 * Math.sin(an * 5 + 1 + bt * 0.6) +
+                  0.09 * Math.sin(an * 11 - bt * 0.9) +
+                  0.05 * Math.sin(an * 23 + 2),
+                d = d0 / edge;
+              if (d > 1) continue;
+              var wx = fx * 0.075 + Math.sin(fy * 0.06 + bt * 1.7) * 1.7,
+                wy = fy * 0.075 + Math.sin(fx * 0.055 - bt * 1.4) * 1.7,
                 n =
-                  Math.sin(wx * 1.3 + Math.sin(wy * 1.9 + bt * 3)) * Math.cos(wy * 1.1 - bt * 2) * 0.9 +
-                  Math.sin(wx * 2.9 - wy * 2.3 + bt * 4) * 0.4 +
-                  Math.sin(an * 3 + 1 + d * 2) * 0.15,
-                heat = 1.5 - bt * 0.95 - d * 0.85 + n * 0.3 + (((fx | 0) + (fy | 0)) % 2 ? 0.05 : 0);
-              if (heat < 0.06) continue;
+                  Math.sin(wx * 1.3 + Math.sin(wy * 1.9 + bt * 2.4)) * Math.cos(wy * 1.1 - bt * 1.6) * 0.9 +
+                  Math.sin(wx * 2.9 - wy * 2.3 + bt * 3) * 0.4,
+                rib = 1 - Math.abs(Math.sin(an * 9 + n * 1.6 + d * 5 - bt)), // threads of hotter stuff running outward
+                heat =
+                  1.62 -
+                  bt * 0.52 -
+                  Math.abs(d - hollow * 0.86) * (0.9 + hollow * 1.7) +
+                  n * 0.24 +
+                  rib * 0.34 * hollow +
+                  (((fx | 0) + (fy | 0)) % 2 ? 0.06 : 0);
+              if (heat < 0.1) continue;
               b.put(
                 P[0] + fx,
-                P[1] + fy - bt * 8,
-                heat > 1.02 ? WHITE : heat > 0.74 ? col.pal[4] : heat > 0.5 ? col.a : heat > 0.28 ? col.v : col.pal[0],
-                heat > 0.28 ? 1 : heat * 3,
+                P[1] + fy - bt * 5,
+                heat > 1.12 ? WHITE : heat > 0.86 ? col.pal[4] : heat > 0.6 ? col.a : heat > 0.34 ? col.v : col.pal[1],
+                heat > 0.34 ? 1 : (fx + fy) & 1 ? heat * 2.6 : 0,
               );
             }
       }
@@ -700,6 +762,172 @@
     return true;
   }
 
+  // STARDUST. What's left of it hangs around the screen. Sweep through it, or tap near it, and it comes to you.
+  // o: at [x, y] where it blew up, n how many, gems how many of those are gems, get(gem, left), done(n collected, all of them)
+  var dusting = null;
+  function dust(o) {
+    if (dusting) dusting(true);
+    var c = document.createElement("canvas"),
+      g = c.getContext("2d"),
+      Z = innerWidth < 700 ? 2 : 3,
+      W = Math.ceil(innerWidth / Z),
+      H = Math.ceil(innerHeight / Z),
+      col = colors(),
+      small = innerWidth < 700,
+      l = [],
+      t = 0,
+      last = performance.now(),
+      mx = -999,
+      my = -999,
+      pull = 0,
+      got = 0,
+      stop = false,
+      LIFE = 45;
+    c.className = "vfx dust";
+    c.width = W;
+    c.height = H;
+    c.setAttribute("aria-hidden", "true");
+    document.body.appendChild(c);
+    var cols = Math.ceil(Math.sqrt((o.n * W) / H)),
+      rows = Math.ceil(o.n / cols),
+      top = 64 / Z;
+    for (var i = 0; i < o.n; i++) {
+      var gx = ((i % cols) + 0.5 + (Math.random() - 0.5) * 0.8) / cols,
+        gy = (((i / cols) | 0) + 0.5 + (Math.random() - 0.5) * 0.8) / rows;
+      l.push({
+        x: o.at[0] / Z,
+        y: o.at[1] / Z,
+        tx: 8 + gx * (W - 16),
+        ty: top + gy * (H - top - 12),
+        w: 0.05 + Math.random() * 0.35,
+        p: Math.random() * 6.28,
+        s: 0.6 + Math.random() * 0.9,
+        gem: i % Math.max(1, Math.round(o.n / o.gems)) === 0,
+        c: [WHITE, col.a, col.v, col.pal[4]][i % 4],
+        tr: [],
+      });
+    }
+    function css(q, a) {
+      return "rgba(" + (q[0] | 0) + "," + (q[1] | 0) + "," + (q[2] | 0) + "," + a + ")";
+    }
+    function at(e) {
+      mx = e.clientX / Z;
+      my = e.clientY / Z;
+      pull = e.type === "pointerdown" ? 0.5 : Math.max(pull, 0.12);
+    }
+    window.addEventListener("pointermove", at, { passive: true });
+    window.addEventListener("pointerdown", at, { passive: true });
+    function end(quiet) {
+      if (stop) return;
+      stop = true;
+      dusting = null;
+      window.removeEventListener("pointermove", at);
+      window.removeEventListener("pointerdown", at);
+      c.remove();
+      if (!quiet) o.done(got, !l.length);
+    }
+    dusting = end;
+    var SHAPE = [
+      [[0, 0]],
+      [
+        [0, 0],
+        [1, 0],
+        [-1, 0],
+        [0, 1],
+        [0, -1],
+      ],
+      [
+        [0, 0],
+        [1, 0],
+        [-1, 0],
+        [0, 1],
+        [0, -1],
+        [2, 0],
+        [-2, 0],
+        [0, 2],
+        [0, -2],
+        [3, 0],
+        [-3, 0],
+        [0, 3],
+        [0, -3],
+      ],
+    ];
+    var GEM = [".rwr.", "rwrrr", "rrrrd", ".rrd.", "..d.."],
+      GC = { r: [227, 27, 35], w: [255, 214, 214], d: [122, 12, 24] };
+    (function step(now) {
+      if (stop) return;
+      requestAnimationFrame(step);
+      var dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      if (document.hidden) return;
+      t += dt;
+      pull = Math.max(0, pull - dt);
+      g.clearRect(0, 0, W, H);
+      var fade = clamp((LIFE - t) / 4, 0, 1),
+        reach = pull > 0.13 ? 124 / Z : 92 / Z;
+      for (var i = l.length - 1; i >= 0; i--) {
+        var q = l[i],
+          d = Math.hypot(mx - q.x, my - q.y);
+        q.tr.push([q.x, q.y]);
+        if (q.tr.length > 7) q.tr.shift();
+        if (t > q.w + 0.7 && (q.mine || (pull > 0 && d < reach) || o.all)) {
+          // it's coming to you
+          q.mine = (q.mine || 0) + dt;
+          var tx = o.all ? W / 2 : mx,
+            ty = o.all ? H - 20 : my,
+            k = Math.min(1, dt * (5 + q.mine * 26));
+          q.x += (tx - q.x) * k;
+          q.y += (ty - q.y) * k;
+          if (Math.hypot(tx - q.x, ty - q.y) < 7) {
+            l.splice(i, 1);
+            got++;
+            o.get(q.gem, l.length, q.x * Z, q.y * Z);
+            continue;
+          }
+        } else {
+          var e = clamp(dt * (t < 1.6 ? 2.6 : 1), 0, 1);
+          q.x += (q.tx + Math.sin(t * q.s + q.p) * 5 - q.x) * e;
+          q.y += (q.ty + Math.cos(t * q.s * 0.8 + q.p) * 4 - q.y) * e;
+        }
+        q.tr.forEach(function (r, z) {
+          if (Math.hypot(r[0] - q.x, r[1] - q.y) > 1.5) {
+            g.fillStyle = css(q.c, (z / 9) * fade);
+            g.fillRect(r[0] | 0, r[1] | 0, 1, 1);
+          }
+        });
+        var tw = 0.5 + 0.5 * Math.sin(t * 3 * q.s + q.p * 3),
+          X = q.x | 0,
+          Y = q.y | 0;
+        if (q.gem) {
+          for (var v = 0; v < 5; v++)
+            for (var u = 0; u < 5; u++) {
+              var ch = GEM[v][u];
+              if (ch === ".") continue;
+              g.fillStyle = css(GC[ch], fade);
+              g.fillRect(X - 2 + u, Y - 2 + v, 1, 1);
+            }
+          if (tw > 0.8) {
+            g.fillStyle = css(WHITE, fade);
+            g.fillRect(X + 2, Y - 3, 1, 1);
+            g.fillRect(X + 3, Y - 2, 1, 1);
+          }
+          continue;
+        }
+        SHAPE[tw > 0.88 ? 2 : tw > 0.4 ? 1 : 0].forEach(function (z, n) {
+          g.fillStyle = css(n ? q.c : WHITE, (n > 4 ? 0.45 : n ? 0.8 : 1) * fade);
+          g.fillRect(X + z[0], Y + z[1], 1, 1);
+        });
+      }
+      if (!l.length || t > LIFE) end();
+    })(last);
+    return {
+      all: function () {
+        o.all = true;
+      },
+      end: end,
+    };
+  }
+
   // the pieces come home. o: at() -> where, r: radius, done()
   function gather(o) {
     var S = new Stage(),
@@ -832,6 +1060,7 @@
   window.VAMPFX = {
     strike: strike,
     gather: gather,
+    dust: dust,
     beam: beam,
     busy: function () {
       return busy;

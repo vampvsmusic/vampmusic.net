@@ -88,11 +88,12 @@
   outline-offset: -3px;
 }
 
-/* talking to somebody reads like texting: their messages white on the left, yours blue on the right. Boxy on purpose */
+/* talking to somebody reads like texting: theirs white, yours blue, and the point of the bubble goes to whoever said it */
 .cw-say.th {
   display: grid;
-  gap: 9px;
-  width: min(21rem, calc(100vw - 24px));
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  width: min(21rem, calc(100vw - 16px));
   max-width: none;
   padding: 0;
   background: none;
@@ -108,19 +109,44 @@
 .cw-h {
   position: relative;
   justify-self: start;
-  width: 15rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 0.75rem;
+  width: max-content;
   max-width: 100%;
-  padding: 0.35rem 2.1rem 0.35rem 0.6rem;
+  padding: 0.125rem 2.25rem 0.25rem 0.875rem;
+  border-radius: 18px;
   background: #0e0a12;
-  box-shadow: 0 0 0 2px #3a2c3a;
-}
-.cw-say.th .cw-h b {
   color: #fff6f0;
+  box-shadow: 0 0 0 1px rgba(255, 246, 240, 0.16);
 }
-.cw-say.th .cw-h b i {
+.cw-nm {
+  flex: 1 0 100%;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fff6f0;
+  font:
+    700 0.75rem/1.2 "JB",
+    monospace;
+  text-align: left;
+  cursor: pointer;
+}
+.cw-nm i {
+  margin-left: 0.25rem;
   color: #c3b2bd;
+  font-style: normal;
+  font-weight: 400;
+}
+.cw-nm:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .cw-say.th .cw-x {
+  top: 2px;
+  right: 4px;
   color: #c3b2bd;
 }
 .cw-say.th .cw-x:hover {
@@ -128,26 +154,78 @@
 }
 .cw-say.th .cw-r {
   color: #fff6f0;
+  margin: 0;
+}
+.cw-say.th .cw-r {
+  width: auto;
+  min-height: 28px;
 }
 .cw-say.th .cw-r .bm {
+  flex: none;
+  width: 5rem;
+  min-width: 0;
   background: #3a2c3a;
+}
+.cw-t {
+  position: relative;
+  min-height: 28px;
+  margin: 0 0 0.125rem;
+  padding: 0 0.625rem 0 1.375rem;
+  border: 0;
+  border-radius: 14px;
+  background: #2a1f2c;
+  color: #ffd8bd;
+  font:
+    700 0.75rem/1.2 "JB",
+    monospace;
+  cursor: pointer;
+}
+.cw-t::before {
+  /* a dot that says what kind: gold owes you, blue is going, red wants something */
+  content: "";
+  position: absolute;
+  left: 0.625rem;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  margin-top: -3px;
+  border-radius: 3px;
+  background: #5aa2ff;
+}
+.cw-t.pay::before {
+  background: #ffcf3a;
+}
+.cw-t.wants::before {
+  background: #ff5a5a;
+}
+.cw-t:hover {
+  background: #3d2c40;
+}
+.cw-nm:focus-visible,
+.cw-t:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
 }
 .cw-log {
   display: grid;
-  gap: 9px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
 }
 .cw-m {
   position: relative;
   justify-self: start;
-  max-width: 88%;
-  padding: 0.5rem 0.75rem 0.55rem;
+  min-width: 3rem;
+  max-width: 92%;
+  padding: 0.5rem 0.875rem 0.5625rem;
+  border-radius: 19px;
   background: #fff;
   color: #0a0a0c;
-  box-shadow:
-    0 -3px 0 #0a0a0c,
-    0 3px 0 #0a0a0c,
-    -3px 0 0 #0a0a0c,
-    3px 0 0 #0a0a0c;
+  filter: drop-shadow(0 1px 1px rgba(10, 6, 14, 0.35));
+  transform-origin: var(--tail, 16px) 100%;
+  animation: sent 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.cw-m.old {
+  animation: none;
 }
 .cw-m p {
   margin: 0;
@@ -155,86 +233,171 @@
   line-height: 1.4;
   overflow-wrap: anywhere;
 }
-/* the little stair-step tail, on whoever's side it is */
-.cw-m::after {
+/* the tail. Only the newest one has it, and it points at their mouth */
+.cw-m:last-child::after {
   content: "";
   position: absolute;
-  left: 9px;
-  top: 100%;
-  width: 12px;
-  height: 9px;
+  left: var(--tail, 16px);
+  top: calc(100% - 5px);
+  width: 18px;
+  height: 15px;
   background: inherit;
-  clip-path: polygon(0 0, 100% 0, 100% 3px, 8px 3px, 8px 6px, 4px 6px, 4px 9px, 0 9px);
+  clip-path: path("M0 0 H18 C17 6 12 13 2 15 C6 11 6 5 0 0 Z");
 }
 .cw-m.me {
   justify-self: end;
   background: #0b5fd9;
   color: #fff;
-  animation: sent 0.26s cubic-bezier(0.16, 1, 0.3, 1);
 }
 .cw-m.me::after {
-  left: auto;
-  right: 9px;
-  transform: scaleX(-1);
+  display: none;
 }
 @keyframes sent {
   from {
-    transform: translateY(14px);
+    transform: translateY(8px) scale(0.92);
     opacity: 0;
   }
 }
 .cw-m.old:not(.me) {
-  background: #d9d2d6;
+  background: #ded7db;
 }
-.cw-m.old:first-child:nth-last-child(4) {
-  opacity: 0.75;
+/* two people talking: each one's bubbles stay on their own side, over their own head */
+.cw-say.duo.lf .cw-h,
+.cw-say.duo.lf .cw-m:not(.me) {
+  justify-self: end;
 }
-.cw-say.th.can {
-  padding-bottom: 0;
+.cw-say.duo.lf .cw-m:last-child::after {
+  transform: scaleX(-1);
+}
+.cw-say.said .cw-m:not(.me) {
+  background: #cdc4ca;
+}
+.cw-say.said .cw-h {
+  background: #1d161f;
+}
+.cw-r .hsw,
+.cw-r em {
+  flex: none;
+}
+@media (max-width: 699px) {
+  .cw-say.duo .cw-r .bm {
+    display: none;
+  }
+}
+.cw-say.said .cw-n {
+  display: none;
+}
+.cw-m.dots {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  height: 38px;
+  padding: 0 0.875rem;
+}
+.cw-m.dots p {
+  display: none;
+}
+.cw-m.dots i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #8a8090;
+  animation: dt 0.7s infinite alternate;
+}
+.cw-m.dots i:nth-of-type(2) {
+  animation-delay: 0.16s;
+}
+.cw-m.dots i:nth-of-type(3) {
+  animation-delay: 0.32s;
+}
+@keyframes dt {
+  to {
+    transform: translateY(-3px);
+    background: #3a3240;
+  }
 }
 .cw-say.th.can .cw-m:last-child {
-  padding-right: 2.4rem;
+  padding-right: 2.5rem;
   cursor: pointer;
 }
 .cw-say.th .cw-n {
-  bottom: 2px;
-  right: 2px;
+  bottom: 1px;
+  right: 5px;
 }
 .cw-say.th .cw-a {
   justify-content: flex-end;
   justify-self: end;
-  max-width: 94%;
-  margin: 0.1rem 0 0;
-  gap: 9px;
+  max-width: 100%;
+  margin: 0.5rem 0 0;
+  gap: 8px;
 }
 .cw-say.th .cw-a button {
   min-height: 44px;
-  border: 0;
-  background: #e6effe;
-  color: #0a3f94;
-  box-shadow:
-    0 -3px 0 #0b5fd9,
-    0 3px 0 #0b5fd9,
-    -3px 0 0 #0b5fd9,
-    3px 0 0 #0b5fd9;
-  animation: sent 0.3s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  padding: 0.375rem 1rem;
+  border: 2px solid #0b5fd9;
+  border-radius: 22px;
+  background: #fff;
+  color: #0a4fb8;
+  box-shadow: none;
+  animation: sent 0.24s cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
 .cw-say.th .cw-a button:nth-child(2) {
-  animation-delay: 0.06s;
+  animation-delay: 0.04s;
 }
 .cw-say.th .cw-a button:nth-child(3) {
+  animation-delay: 0.08s;
+}
+.cw-say.th .cw-a button:nth-child(n + 4) {
   animation-delay: 0.12s;
 }
-.cw-say.th .cw-a button:nth-child(4) {
-  animation-delay: 0.18s;
-}
-.cw-say.th .cw-a button:hover {
+.cw-say.th .cw-a button:hover:not(:disabled) {
   background: #0b5fd9;
   color: #fff;
 }
 .cw-say.th .cw-a button:focus-visible {
   outline: 3px solid #fff;
-  outline-offset: 3px;
+  outline-offset: 2px;
+}
+.cw-say.th .cw-a .gv {
+  border-color: #0e0a12;
+  background: #0e0a12;
+  color: #ffd8bd;
+}
+/* what you've got to offer */
+.cw-say.th .cw-a.gtray {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  width: 100%;
+}
+.cw-say.th .cw-a.gtray button {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 2px;
+  min-height: 84px;
+  padding: 0.5rem 0.125rem;
+  border-radius: 16px;
+  border-color: transparent;
+  font-size: 0.75rem;
+  line-height: 1.15;
+  text-align: center;
+  color: #0a0a0c;
+}
+.cw-say.th .cw-a.gtray button:disabled {
+  background: #cfc8cd;
+  cursor: not-allowed;
+}
+.cw-say.th .cw-a.gtray small {
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+.cw-say.th .cw-a.gtray button:last-child {
+  grid-column: 1/-1;
+  min-height: 44px;
+}
+.gft {
+  width: 36px;
+  height: 36px;
 }
 /* the movie part: the room goes dim and two bars slide in */
 .cine {
@@ -279,35 +442,46 @@
 }
 .hs {
   display: block;
-  width: 48px;
-  height: 22px;
+  width: 36px;
+  height: 18px;
 }
 .cw-r .hsw {
   margin: 0;
 }
 .bbig .hs {
-  width: 72px;
-  height: 33px;
+  width: 54px;
+  height: 27px;
   display: inline-block;
 }
 .hsw.go .hs {
   animation: shake 0.9s steps(9);
+  transform-origin: 50% 60%;
 }
+/* a real shake: up, down, up, down, with a squeeze at the start */
 @keyframes shake {
   0%,
   100% {
     transform: none;
   }
-  15%,
-  45%,
-  75% {
-    transform: translateY(-4px);
+  10% {
+    transform: scale(1.12, 0.92);
   }
-  30%,
-  60%,
-  90% {
-    transform: translateY(3px);
+  25%,
+  55% {
+    transform: translateY(-4px) rotate(-7deg);
   }
+  40%,
+  70% {
+    transform: translateY(3px) rotate(6deg);
+  }
+  85% {
+    transform: translateY(-1px);
+  }
+}
+.cw-r:hover .hs,
+.plate:hover .hs,
+.bl button:hover .hs {
+  animation: shake 0.9s steps(9);
 }
 .shk {
   position: absolute;
@@ -317,11 +491,8 @@
   padding: 0.35rem 0.5rem;
   background: #fff;
   color: #0a0a0c;
-  box-shadow:
-    0 -3px 0 #0a0a0c,
-    0 3px 0 #0a0a0c,
-    -3px 0 0 #0a0a0c,
-    3px 0 0 #0a0a0c;
+  border-radius: 18px;
+  filter: drop-shadow(0 1px 1px rgba(10, 6, 14, 0.35));
   transform: translate(-50%, -100%);
   animation: shkin 2.6s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
@@ -329,8 +500,8 @@
   margin: 0;
 }
 .shk .hs {
-  width: 72px;
-  height: 33px;
+  width: 54px;
+  height: 27px;
   animation: shake 0.5s steps(6) 3 0.2s;
 }
 @keyframes shkin {
@@ -352,7 +523,8 @@
   position: relative;
 }
 @media (prefers-reduced-motion: reduce) {
-  .cw-m.me,
+  .cw-m,
+  .cw-m.dots i,
   .cw-say.th .cw-a button,
   .hsw.go .hs,
   .shk,
@@ -519,6 +691,14 @@
   cursor: pointer;
   pointer-events: none;
   transition: opacity 0.3s;
+  touch-action: none;
+}
+.orb::after {
+  cursor: grab;
+}
+.orb.held,
+.orb.held::after {
+  cursor: grabbing;
 }
 .orb canvas {
   display: block;
@@ -529,7 +709,7 @@
 .orb::after {
   content: "";
   position: absolute;
-  inset: 29%;
+  inset: 22%;
   border-radius: 50%;
   pointer-events: auto;
 }

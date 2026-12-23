@@ -61,39 +61,29 @@ def cans(f,c,t,r=18,top=-23,disc=1,pad='1a1830',y=-1,face=None):
     f.put(f.P([(-r-3,y-6),(-r+1,y-7),(-r+1,y+9),(-r-3,y+8)]),pad,1,0,0); f.put(f.E(-r-6,y-6,-r-1,y+8),c,1,1,1)
     f.put(f.P([(r-1,y-8),(r+3,y-7),(r+3,y+10),(r-1,y+10)]),pad,1,0,0); f.put(f.E(r,y-8,r+9,y+10),c,1,1,1)
     if disc: f.put(f.E(r+3,y-4,r+7,y+6),mul(c,.7),0,0,0); f.box(up(c,.6),r+4,y-3,r+5,y-1)
+import heads
+_H={}
+def cached(k,fn):
+    if k not in _H: _H[k]=fn()
+    return _H[k]
+def lay(f,a,x,y,sway=0,frm=0):
+    """put a cut-out on the figure. sway pushes the rows below `frm` sideways, more toward the ends"""
+    h,w=a.shape[:2]; x,y=round(x),round(y)
+    for r in range(h):
+        d=round(sway*max(0,r-frm)/max(1,h-frm)); yy=y+r
+        if not 0<=yy<H: continue
+        x0=max(0,-(x+d)); x1=min(w,W-(x+d)); m=a[r,x0:x1,3]>0; f.a[yy,x+d+x0:x+d+x1][m]=a[r,x0:x1][m]
 def girl_head(f,t=2,blink=0,talk=0,mood='half',lag=0,part='front'):
-    """drawn like the rest of the crew: flat skin, one shade, one light. From the painting: chin up, heavy lids with a flicked lash, thick brows, full lips,
-    wispy bangs, one long lock down the front running purple to pink, a hot orange strand on the other side"""
-    S,S1,S2='db8a66','b5634c','f2ae86'; H0,H1,H2,H3,H4='21164f','3a2690','7436cf','d6249a','ff5fa8'; LK=[(-99,H1),(2,H2),(15,H3),(31,H4)]
-    if part=='back':
-        f.grad(f.P([(-18,-14),(0,-23),(18,-14),(20,6),(20+lag,28),(16+lag,41),(12+lag,34),(-10+lag,33),(-15+lag,42),(-20+lag,30),(-20,6)]),[(-99,H0),(8,'4a1f86'),(20,'8f1f86'),(31,'c22a86')]); neck(f,S); return
-    f.put(f.P([(-15,-13),(-15,2),(-12,9),(-6,15),(-1,18),(4,18),(9,14),(13,8),(15,1),(15,-13),(0,-20)]),S)
-    f.box('e9786f',-12+t,6,-8+t,7); f.box('e9786f',8+t,6,11+t,7)                                 # blush
-    up_=mood=='open'
-    for i,x in((0,-13),(1,3)):                                                                     # eyes: cat-shaped, heavy lid, a lash that flicks out and up. Both look the same way, off to the side
-        q=lambda v,e: (x+t+(9-v if not i else v),e)                                                # v counts from her nose outward
-        P=lambda c,v0,v1,e0,e1=None: [f.box(c,*q(v,e0),*q(v,e0 if e1 is None else e1)) for v in range(v0,v1+1)]
-        if blink and not (talk==3 and i): P('k',1,2,2); P('k',2,7,3); P('k',7,9,2); P('k',9,10,1); P('b0446c',2,7,1); continue
-        P('b0446c',2,8,-4); P('b0446c',1,9,-3)                                                     # shadow on the lid
-        P('k',0,2,-1); P('k',1,9,-2); P('k',6,10,-3); P('k',9,11,-4); P('k',11,11,-5)              # lash line, thicker toward the outside
-        for c,e in((0,-1),(0,0),(0,1))+(((0,2),) if up_ else ()): P('fff4ee',2 if e<1 else 3,8,e)
-        for e in(-1,0,1)+((2,) if up_ else ()): f.box('7a35e0',x+t+5,e,x+t+7,e)
-        f.box('16082e',x+t+6,-1,x+t+6,1); f.box('ffffff',x+t+5,-1,x+t+5,-1); P('k',1,1,0); P('k',9,9,-1,0); e=2 if not up_ else 3; P('k',3,8,e); P(S1,3,7,e+1)
-    y=-3 if up_ or mood=='joy' else 0
-    f.put(f.P([(-14+t,-8+y),(-10+t,-9+y),(-3+t,-6+y),(-3+t,-5+y),(-9+t,-7+y),(-14+t,-7+y)]),'150c38',0,0,0); f.put(f.P([(2+t,-7+y),(9+t,-10+y),(14+t,-9+y),(14+t,-8+y),(9+t,-8+y),(3+t,-5+y)]),'150c38',0,0,0)   # brows: angry on one side, up on the other
-    f.box(S1,t-1,8,t+2,8); f.box(S1,t-2,7,t-2,7); f.box(S2,t,4,t+1,6)                               # nose
-    x=t-4
-    if talk==1: f.map(["..pp.pp..",".ppppppp.","ppkkkkkpp","pkwwwwwkp",".qkmmmkq.","..qqhqq..","...qqq..."],dict(p='a82458',k='3a0a22',m='7a1a44',w='ffffff',q='ff6fa6',h='ffd9e8'),x,10)
-    elif talk==2: f.map(["..pp.pp..","..ppppp..",".pkkkkkp.",".pkmmmkp.",".qqkkkqq.","..qqhqq.."],dict(p='a82458',k='3a0a22',m='7a1a44',q='ff6fa6',h='ffd9e8'),x,10)
-    elif talk==3 or mood=='joy': f.map([".......pp","..pp.pppk",".ppppppk.","kkkkkkkq.",".qqqhqq..","..qqqq..."],dict(p='a82458',k='5a1236',q='ff6fa6',h='ffd9e8'),x,9)
-    else: f.map(["..pp.pp..",".ppppppp.","ppppppppp","kkkkkkkkk",".qqqhhqq.",".qqqqqqq.","..qqqqq.."],dict(p='a82458',k='5a1236',q='ff6fa6',h='ffd9e8'),x,10)
-    f.box('6b2a34',9+t,9,9+t,9)                                                                    # beauty mark
-    # hair: a dark cap, bangs that come apart in points, then the locks
-    f.put(f.P([(-16,3),(-18,-8),(-13,-19),(-3,-24),(8,-23),(16,-15),(17,-3),(14,-12),(10,-17),(7,-12),(5,-17),(2,-10),(0,-17),(-3,-10),(-5,-16),(-8,-12),(-10,-16),(-13,-5),(-14,-10)]),H1,1,1,0)
-    f.ln('5b45c8',[(-11,-15),(-5,-20),(3,-21)],2); f.ln('8f7cf0',[(-8,-18),(-2,-21)],1); f.ln(H0,[(1,-20),(3,-14)],1); f.ln(H0,[(8,-19),(8,-13)],1)
-    f.grad(f.P([(-17,-6),(-14,-4),(-14,10),(-13+lag,26),(-16+lag,38),(-19+lag,24),(-18,6)]),LK); f.ln('ff9a3d',[(-17,-4),(-18,8),(-18+lag,30)],1)
-    cans(f,'ffc02e',t,18,-25)
-    f.grad(f.P([(9,-20),(15,-15),(18,-4),(18,12),(19+lag,28),(15+lag,45),(12+lag,38),(10+lag,47),(8+lag,32),(11,14),(13,0),(12,-9)]),LK); f.ln('a56bff',[(14,-10),(15,6)],1); f.ln('ff8cc8',[(14+lag*.5,18),(13+lag,34)],1)
+    """her face from the painting (heads.py) on the body everybody else has"""
+    kind={1:'oh',2:'small',3:'grin'}.get(talk,'grin' if mood=='joy' else 'rest'); b,a=cached(('g',kind,int(bool(blink))),lambda:heads.girl(kind,blink)); flip=t<0
+    if flip: b,a=b[:,::-1],a[:,::-1]
+    x=f.o[0]-(b.shape[1]-36 if not flip else 36); y=f.o[1]-36
+    if part=='back': neck(f,'d67657'); lay(f,b,x,y,lag*2.2,56)
+    else: lay(f,a,x,y,lag*1.4,56)
+def spirit_head(f,t=2,blink=0,talk=0,mood='',lag=0,part='front'):
+    if part=='back': return
+    flip=t<0; a=cached(('s',int(bool(talk)),mood,int(bool(blink)),lag),lambda:heads.spirit(0,talk,int(mood[1:]) if mood[:1]=='w' else 0,blink,lag)); a=a[:,::-1] if flip else a
+    x=f.o[0]-(a.shape[1]-27 if not flip else 27)+(1 if not flip else 0); lay(f,a,x,f.o[1]-29)
 def face(f,S,t,jaw=9,w=15,ear=0):
     if ear: f.put(f.P([(-w-3,-3),(-w+1,-3),(-w+1,6),(-w-2,4)]),S)
     f.put(f.P([(-w,-13),(-w,1),(-w+2,9),(-jaw,15),(-3,19),(4,19),(jaw,15),(w-2,9),(w,1),(w,-13),(0,-17)]),S)
@@ -185,18 +175,18 @@ def chain(f,w,y,n=3,c='ffc02e'):
     for i in range(-w,w+1,2): yy=y+n-abs(i)*n/w*1.0*abs(i)/w; f.box(c if (i//2)%2 else 'ffe28a',i-1,yy-1,i,yy)
 def bat(f,x,y,c='eef0f8'): f.map(["w...w...w","ww.www.ww","wwwwwwwww",".w.www.w.","....w...."],dict(w=c),x-4,y)
 C=dict( # sw shoulder half width, hw hip half width, lw leg width, aw arm width
- girl=dict(sw=14,hw=9,lw=10,aw=8,top='1b1926',sleeve='1b1926',leg='2b2440',shoe='f3f0fa',sole='ff4fa0',skin='cb7c62',rim='ff8fd0',legL=39),
+ girl=dict(sw=16,hw=10,lw=10,aw=9,top='1b1926',sleeve='1b1926',leg='2b2440',shoe='f3f0fa',sole='ff4fa0',skin='d67657',rim='ff8fd0',legL=42),
  king=dict(sw=23,hw=21,lw=15,aw=13,top='7a3aa6',sleeve='1b2140',leg='241f3c',shoe='2b2745',sole='ffb52e',skin='434093',rim='ff9a2e',legL=36,coat='1b2140'),
  rex=dict(sw=19,hw=16,lw=13,aw=11,top='1a1822',sleeve='15131b',leg='201d2c',shoe='15131b',sole='eef0f8',skin='9440bc',rim='d9b8ff',legL=37,coat='15131b'),
  fang=dict(sw=17,hw=11,lw=11,aw=9,top='ded6f2',sleeve='29306c',leg='1c2250',shoe='ff8a3d',sole='fff6ea',skin='96505e',rim='ff8a3d',legL=39,coat='29306c'),
  silver=dict(sw=17,hw=12,lw=11,aw=10,top='2b2560',sleeve='2b2560',leg='1c1a3e',shoe='3a3466',sole='ff9a3d',skin='b06650',rim='ff5f9e',legL=39),
  dreads=dict(sw=17,hw=11,lw=11,aw=10,top='5a2a80',sleeve='1e2146',leg='1a1c3a',shoe='ff9a3d',sole='fff6ea',skin='80493a',rim='ff7a4d',legL=39,coat='1e2146'),
  dino=dict(sw=18,hw=13,lw=13,aw=11,top='5a1f6e',sleeve='e6e0f2',leg='2a3270',shoe='8a2a7a',sole='fff6ea',skin='f2a33a',rim='ff9ae0',legL=36,coat='e6e0f2'),
- spirit=dict(sw=12,hw=11,lw=9,aw=8,top='f3eeff',sleeve='2f3052',leg='f3eeff',shoe='f3eeff',sole='d9ccff',skin='f3eeff',rim='ffffff',legL=36))
-HEAD=dict(girl=girl_head,king=king_head,rex=rex_head,fang=fang_head,silver=silver_head,dreads=dreads_head,dino=dino_head)
+ spirit=dict(sw=17,hw=11,lw=10,aw=9,top='f4f0fc',sleeve='2b2f63',leg='1f1e44',shoe='ff8a2e',sole='fff6ea',skin='f8f5ff',rim='ff4fa0',legL=39,coat='2b2f63'))
+HEAD=dict(girl=girl_head,king=king_head,rex=rex_head,fang=fang_head,silver=silver_head,dreads=dreads_head,dino=dino_head,spirit=spirit_head)
 def guitar(f,ch,P):
-    b,n=('ef5a2a','6b2a3a') if ch=='spirit' else ('d0329c','5a2030'); s=P.get('strum',0); r=P.get('ring',0); tip=P.get('neck',(30,-20) if ch=='spirit' else (37,-6)); bx,by=(-8,16) if ch=='spirit' else (-6,18)
-    f.put(f.L([(bx+6,by-3),tip],[4,4]),n,1,0,1); f.put(f.P([(tip[0]-2,tip[1]+2),(tip[0]+1,tip[1]-4),(tip[0]+8,tip[1]-7),(tip[0]+7,tip[1]-1),(tip[0]+2,tip[1]+4)]),b if ch=='spirit' else 'ffc27a')
+    b,n=('ff8a1f','7a4030') if ch=='spirit' else ('d0329c','5a2030'); s=P.get('strum',0); r=P.get('ring',0); tip=P.get('neck',(36,-6)); bx,by=(-7,20) if ch=='spirit' else (-6,18)
+    f.put(f.L([(bx+6,by-3),tip],[4,4]),n,1,0,1); f.put(f.P([(tip[0]-2,tip[1]+2),(tip[0]+1,tip[1]-4),(tip[0]+8,tip[1]-7),(tip[0]+7,tip[1]-1),(tip[0]+2,tip[1]+4)]),'ffa94a' if ch=='spirit' else 'ffc27a')
     f.put(f.P([(bx-13,by+3),(bx-11,by-5),(bx-4,by-4),(bx+2,by-9),(bx+8,by-6),(bx+6,by-1),(bx+9,by+4),(bx+4,by+11),(bx-3,by+9),(bx-9,by+12)]),b); f.put(f.P([(bx-6,by),(bx+2,by-4),(bx+5,by+2),(bx,by+7),(bx-6,by+5)]),'fff4e2',0,0,0)
     f.box('k',bx-4,by+2,bx+1,by+3)
     for o in(0,2): f.ln('ffffff' if r else 'cfc8dc',[(bx-3,by+2+o),((bx+tip[0])/2,(by+tip[1])/2+o+(1 if r==1 else -1 if r==2 else 0)),(tip[0],tip[1]+o)],1)
@@ -231,6 +221,10 @@ def body(ch,P):
     if ch=='dino': f.o=[HX,HY]; f.put(f.L([(-5,-4),(-20,14+g('tail',0)),(-34,20+g('tail',0)*2)],[12,9,4]),c['skin'])
     if c.get('coat') and ch=='king':                                             # long coat behind him
         f.o=[SX,sy]; w=g('coat',0); f.put(f.P([(-sw-2,2),(sw+2,2),(sw+9+w,28),(sw+10+w,50),(sw-3,55),(-sw+3,55),(-sw-10+w,50),(-sw-9+w,28)]),mul(c['coat'],.8))
+    if ch=='spirit':                                                            # his long coat: pink inside, and the hem comes apart in wisps that never sit still
+        f.o=[SX,sy]; w=g('coat',0); z=g('wisp',0); u=lambda i:[0,3,1,-2][(z+i)%4]; e=60 if not g('sit') else 40
+        tail=lambda o,d:[(-sw-1,3),(sw+1,3),(sw+7+w*.5,28),(sw+13+w+o,e-6+u(0)),(sw+7+w,e-9),(sw+5+w,e+2+u(1)-d),(sw-1+w*.7,e-9),(sw-5+w*.7,e-1+u(2)-d),(5,e-10),(-5,e-10),(-sw+5+w*.7,e-1+u(3)-d),(-sw+1+w*.7,e-9),(-sw-5+w,e+2+u(2)-d),(-sw-7+w,e-9),(-sw-13+w-o,e-6+u(1)),(-sw-7+w*.5,28)]
+        f.put(f.P(tail(1,0)),'ff3d92',1,0,0); f.put(f.P(tail(-2,3)),mul(c['coat'],.78),0,0,0); f.put(f.P([(-9,20),(9,20),(12,e-11),(-12,e-11)]),'4a1244',0,0,0)
     front=g('armsfront',0)
     if sd: leg_(1,LT[2],LT[3]); hands['R']=arm(1,A[2],A[3],0); leg_(-1,LT[0],LT[1])
     else: leg_(-1,LT[0],LT[1]); leg_(1,LT[2],LT[3])
@@ -264,12 +258,16 @@ def body(ch,P):
     if ch=='dreads':
         for i in(-1,1): f.put(f.P([(i*sw,3),(i*7,-2),(i*6,14),(i*8,hd+4),(i*(hw+4),hd+4)]),c['coat']); f.ln('ff5f9e',[(i*7,0),(i*6,14),(i*8,hd+3)],1)
         bat(f,-14,9,'ff9a3d'); f.ln(mul(c['coat'],.5),[(11,17),(15,18)],1); f.ln('e4e4f0',[(-4,0),(0,12),(4,0)],1); glow=g('glow',0); f.put(f.E(-3,10,3,17),'ff9a2e'); f.box('fff2b0' if glow else 'ffd23d',-1,12,1,14)
+    if ch=='spirit':
+        for i in(-1,1):
+            w=g('coat',0); f.put(f.P([(i*(sw+1),3),(i*7,-1),(i*8,14),(i*10,hd+6),(i*(hw+9)+w*.4,hd+9),(i*(sw+4),16)]),c['coat']); f.ln('ff4fa0',[(i*8,6),(i*10,hd+5)],1); f.ln(up(c['coat'],.25),[(i*(sw-2),7),(i*(sw-1),14)],1)
+        f.ln('b9aee0',[(-3,14),(3,17)],1)
     if ch=='dino':
         for i in(-1,1): f.put(f.P([(i*sw,3),(i*8,-2),(i*8,14),(i*10,hd+6),(i*(hw+5),hd+6)]),c['coat']); f.put(f.P([(i*13,-3),(i*6,-2),(i*9,10),(i*14,4)]),'ffffff')
         f.ln('ffc02e',[(-4,0),(1,11),(5,0)],1); f.box('ffc02e',0,10,2,14); f.box('8a5cff',10,8,13,9)
     prop=P.get('prop'); f.o=[SX,sy]
     if prop: prop(f,0)
-    if ch=='dino' and not g('noaxe'): f.ln('2a1c4a',[(9,1),(-14,20)],3); guitar(f,ch,P)
+    if ch in('dino','spirit') and not g('noaxe'): f.ln('2a1c4a' if ch=='dino' else 'e0641a',[(9,1),(-14,20)],3); guitar(f,ch,P)
     if ch!='king' or not g('headfront',1): pass
     if ch in('king','rex'):                                                     # collars stand up behind the jaw
         f.o=[SX,sy]
@@ -280,7 +278,11 @@ def body(ch,P):
     if not front:
         if not sd: hands['R']=arm(1,A[2],A[3],0)
         hands['L']=arm(-1,A[0],A[1],1)
-    f.o=list(head); HEAD[ch](f,t,g('blink',0),g('talk',0),g('mood','half') if ch=='girl' else '',lag)
+    if ch=='spirit':                                                            # collar up behind his jaw, scarf in front
+        f.o=[SX,sy]; [f.put(f.P([(i*7,6),(i*16,-9),(i*25,-15),(i*24,-4),(i*17,7)]),c['coat']) for i in(-1,1)]; [f.ln('ff4fa0',[(i*17,-9),(i*24,-14)],1) for i in(-1,1)]
+    f.o=list(head); HEAD[ch](f,t,g('blink',0),g('talk',0),g('mood','half') if ch=='girl' else 'w%d'%g('wave') if g('wave') else '',lag)
+    if ch=='spirit':
+        f.o=[SX+hx*.6,sy+hdy*.6]; f.put(f.P([(-15,-6),(-8,-2),(0,0),(8,-2),(15,-6),(13,3),(4,9),(-2,10),(-12,4)]),'7a1f5c'); f.ln('c23a86',[(-11,-1),(-2,4),(6,3)],1); f.put(f.P([(-12,2),(-7,5),(-11+lag*2,15+[0,1,2,1][g('wisp',0)%4]),(-15+lag*2,12)]),'7a1f5c')
     if ch=='king':
         f.o=[SX,sy]; f.put(f.P([(-21,-3),(-12,3),(0,6),(12,3),(21,-3),(20,8),(0,16),(-20,8)]),'8a48b8'); f.ln('5a2a80',[(-15,5),(0,10),(15,5)],1)
         f.ln('d9c2f0',[(-4,12),(-4,20)],1); f.ln('d9c2f0',[(5,12),(5,19)],1); chain(f,13,8,11); f.put(f.E(9,0,18,9),'23213a'); f.put(f.E(11,2,16,7),'5a57a8',0,0,0)
@@ -292,34 +294,6 @@ def body(ch,P):
     f.rim(c['rim']); f.o=[0,0]
     if g('fx'): f.o=[CX,0]; g('fx')(f)
     return f
-def ghost(P):
-    """Spirit is one white shape from hair to tail, like a drop of light with goggles and a guitar"""
-    f=Fig(); g=P.get; c='f3eeff'; oy=g('oy',0); ox=g('ox',0); w=g('wisp',0); ln=g('lean',0); f.o=[CX+ox,GY+oy-2]; s=[0,2,0,-2]; a=lambda i:s[(w+i)%4]
-    sit=g('sit',0); y=-95; q=[(-15+ln,y+3),(-17+ln,y+16),(-14+ln*.8,y+28),(-17+ln*.5,y+38),(-19,y+56),(-21+a(0),y+74),(-15+a(1),y+84),(-12+a(1),y+78),(-6+a(2),y+92),(0+a(3),y+80),(6+a(3),y+90),(10+a(0),y+78),(17+a(1),y+84),(19+a(2),y+72),(18,y+56),(17+ln*.5,y+38),(14+ln*.8,y+28),(17+ln,y+16),(15+ln,y+3),(0+ln,y-6)]
-    f.put(f.P(q),c,1,0,0); m=f.P(q); sd=m&~(sh(m,-5,0)); f.a[sd]=(*rgb('cdbdf5'),255); sd=m&~sh(m,-2,0); f.a[sd]=(*rgb('a996e6'),255)
-    ys,xs=np.where(m)                                                            # the light inside him moves: a drifting weave, not a flat fill
-    for yy,xx in zip(ys,xs):
-        r=yy-f.o[1]
-        if r>-52 and ((xx*2+int(yy*1.0)+w*3+int(3*math.sin(yy*.35+w*1.57)))%11==0) and (xx+yy)%2: f.a[yy,xx]=(*rgb('bfe9ff' if (yy//6)%2 else 'ffc9f2'),255)
-        if r>-22 and (xx+yy)%2 and (r+22)/22>((xx*7+yy*3)%10)/10: f.a[yy,xx]=0
-    f.o=[CX+ox+ln,GY+oy-2+y+15+g('hy',0)]
-    f.put(f.P([(-15,-9),(-22+a(0),-13),(-16,-15),(-21,-24),(-11,-20),(-11,-31),(-4,-23),(3+a(1)*.5,-34),(7,-24),(16,-29),(14,-20),(22,-19),(16,-12),(10,-14),(0,-12),(-10,-14)]),'ffffff',1,0,0); f.ln('cdbdf5',[(8,-16),(14,-21)],2); f.ln('cdbdf5',[(-1,-17),(2,-26)],1)
-    t=g('t',2); G='ffb52e'; f.box(G,t-1,-2,t+2,0)
-    for x in(-17+t,1+t):
-        f.put(f.E(x,-9,x+16,8),G); f.put(f.E(x+3,-6,x+13,5),'4a1260',0,0,0)
-        if g('blink'): f.box('b77ad0',x+4,0,x+12,0)
-        elif g('wave'):
-            for i,h in enumerate((2,5,3,6,2)): h=(h+w*2)%6+1; f.box('ff7ad8',x+4+i*2,-h//2,x+4+i*2,h//2)
-        else: f.ln('ff9ae0',[(x+5,2),(x+9,-4)],2); f.box('ffffff',x+10,-3,x+11,-2)
-    if g('talk'): f.put(f.E(t-3,10,t+4,15),'5a3a9a',0,0,0)
-    else: f.ln('b5a4ea',[(t-3,12),(t,13),(t+4,12)],1)
-    f.o=[CX+ox+ln*.5,GY+oy-2+y+36]
-    arms=g('arms',((-6,12),(-2,20),(8,6),(16,2))); 
-    def arm(i,e,h): s=(i*12,0); f.put(f.L([s,(s[0]+e[0],s[1]+e[1]),(s[0]+h[0],s[1]+h[1])],[7,7,6]),c,1,1,0); f.put(f.E(s[0]+h[0]-3,s[1]+h[1]-3,s[0]+h[0]+3,s[1]+h[1]+3),'ffffff',1,0,0)
-    if g('noaxe'): arm(1,arms[2],arms[3]); arm(-1,arms[0],arms[1])
-    else: f.ln('ff9a2e',[(9,-4),(-14,14)],3); f.o[1]+=2; guitar(f,'spirit',P); f.o[1]-=2; arm(1,arms[2],arms[3]); arm(-1,arms[0],(arms[1][0],arms[1][1]+g('strum',0)))
-    if g('fade'): f.a[...,3]=(f.a[...,3]*g('fade')).astype(np.uint8)
-    f.o=[CX,0]; g('fx') and g('fx')(f); return f
 # ---------------------------------------------------------------- props and little effects
 NOTE=["..kkkk","..kwwk","..kkkw".replace('w','k'),"..k..k","kkk.kk","kkkkkk"]
 def note(f,x,y,c,big=1): f.map(["..www","..w.w","..w..","www..","www.."] if big else [".w",".w","ww"],dict(w=c),x,y)
@@ -380,17 +354,17 @@ def zz(k): return lambda f:[f.map(["www",".w.".replace('.','.'),"w..","www"] if 
 # ---------------------------------------------------------------- the moves
 Y=[0,1,2,1]
 def frames(ch):
-    c=C[ch]; gh=ch=='spirit'; big=ch in('king','rex'); L=c['legL']; hw=c['hw']
-    mk=(lambda **P:ghost(P)) if gh else (lambda **P:body(ch,P)); F=[]; idx={}
+    c=C[ch]; gh=False; sp=ch=='spirit'; big=ch in('king','rex'); L=c['legL']; hw=c['hw']
+    mk=lambda **P:body(ch,P); F=[]; idx={}
     def add(name,l): idx[name]=[len(F),len(l)]; F.extend(l)
-    gtr=ch in('dino','spirit'); GA=((-6,10),(3,14),(7,9),(12,3)) if ch=='dino' else ((-7,8),(2,17),(9,4),(15,-1))
+    gtr=ch in('dino','spirit'); GA=((-6,10),(3,14),(7,9),(12,3)) if ch=='dino' else ((-8,11),(5,18),(6,11),(6,4))
     base=dict(arms=GA) if gtr else dict(arms=((-7,11),(1,20),(6,12),(5,24)) if not big else ((-5,13),(-3,24),(5,13),(3,24)))
     if ch=='king': base=dict(arms=((-6,13),(4,20),(6,13),(-4,20)))
     lg=lambda a,b: ((-hw*.5-a*.3,L*.5),(-hw*.6,L-b),(hw*.5+a*.3,L*.5),(hw*.6,L-b))
     def st(k,**x):
         d=dict(base); 
         if ch=='girl': d.update(arms=((-7,10),(1,20),(6,12),(3,25)),lean=1,hx=-1,pocket=1)
-        d.update(oy=[0,1,1,0][k] if not gh else [0,-1,-2,-1][k],legs=((-hw*.55-1,L*.5),(-hw*.6-1,L-[0,1,1,0][k]),(hw*.7+4+[0,1,1,0][k],L*.44),(hw*.8+6,L-[0,1,1,0][k])),lag=[0,0,1,1][k],wisp=k,tail=[0,1,2,1][k]); d.update(x); return d
+        d.update(oy=[0,1,1,0][k] if not gh else [0,-1,-2,-1][k],legs=((-hw*.55-1,L*.5),(-hw*.6-1,L-[0,1,1,0][k]),(hw*.7+4+[0,1,1,0][k],L*.44),(hw*.8+6,L-[0,1,1,0][k])),lag=[0,0,1,1][k],wisp=k,tail=[0,1,2,1][k]); sp and d.update(coat=[0,1,2,1][k],arms=((-8,11),(5,18+[0,1,3,1][k]),(6,11),(6,4))); d.update(x); return d
     add('idle',[mk(**st(k)) for k in range(4)]); add('blink',[mk(**st(0,blink=1))])
     ta=[None,((-5,10),(-12,6),(3,12),(1,23)),((-5,11),(-10,12),(4,11),(9,9)),None] if not gtr else [None]*4
     add('talk',[mk(**st(k,talk=[1,0,2,0][k] if ch=='girl' else [1,0,1,0][k],t=[2,3,2,1][k],**(dict(arms=ta[k]) if ta[k] else {}))) for k in range(4)])
@@ -401,11 +375,13 @@ def frames(ch):
         def ft(q): v=math.sin(q); lift=max(0,math.cos(q))*7; return (v*r,L-lift)
         a=ft(p); b=ft(p+math.pi); kn=lambda q:(math.sin(q)*r*.55+3+max(0,math.cos(q))*3,L*.5-max(0,math.cos(q))*2)
         dy=[1,0,-1,1,0,-1][k]; fix=lambda z:(z[0],z[1]-dy)
-        ar=((-s*7,11),(-s*12+2,21),(-s2*7,11),(-s2*12+2,21)); d=dict(side=1,t=5,oy=dy,legs=(fix(kn(p)),fix(a),fix(kn(p+math.pi)),fix(b)),arms=ar if not gtr else GA,lag=-3 if k%3 else -2,wisp=k,lean=2,tail=[0,1,2,1,0,-1][k],coat=[-2,-3,-4,-2,-3,-4][k],noaxe=0)
+        ar=((-s*7,11),(-s*12+2,21),(-s2*7,11),(-s2*12+2,21)); d=dict(side=1,t=5,oy=dy,legs=(fix(kn(p)),fix(a),fix(kn(p+math.pi)),fix(b)),arms=ar if not gtr else GA,lag=-3 if k%3 else -2,wisp=k,lean=2,tail=[0,1,2,1,0,-1][k],coat=[-2,-3,-4,-2,-3,-4][k]*(3 if sp else 1),noaxe=0)
         if gh: d.update(oy=[0,-2,-3,-2,0,1][k],lean=6,t=4)
         W6.append(mk(**d))
     add('walk',W6)
     wv=[(8,-9),(4,-12),(8,-9),(12,-7)]; up1=lambda k:((-3,12),(-1,23),(9,0),(9+wv[k][0]*.6-3,-10+wv[k][1]*.4))
+    if ch=='girl': up1=lambda k:((-7,10),(1,20),(16,2),(22+wv[k][0]*.5-4,-14+wv[k][1]*.4))
+    if sp: up1=lambda k:((-8,11),(5,18),(15,2),(22+wv[k][0]*.5-4,-13+wv[k][1]*.4))
     if ch=='king': up1=lambda k:((-6,13),(4,20),(12,2),(13+[0,-3,0,4][k],-9))
     add('wave',[mk(**st(k%2,arms=up1(k) if not gh else ((-7,8),(2,17),(8,-6),(10+[0,-3,0,3][k],-16)),talk=3 if ch=='girl' else (k<2)*1,mood='joy' if k in(1,2) else 'half',armsfront=1)) for k in range(4)])
     sw=[0,2,4,2]; d0=SEAT-(GY-L)-6
@@ -419,6 +395,7 @@ def frames(ch):
     add('sittalk',[mk(**sit(k,talk=k%2)) for k in(0,1)])
     J=dict(legs=((-hw*.9,L*.3),(-hw*.8-3,L*.62),(hw*.9,L*.3),(hw*.8+5,L*.55)),arms=((-9,2),(-14,-9),(9,2),(14,-9)),oy=-3,mood='open',talk=1,lag=0,noaxe=0,armsfront=1,hy=-1)
     if gtr: J.update(arms=GA)
+    if ch=='girl': J.update(arms=((-15,2),(-23,-13),(15,2),(23,-13)))
     add('jump',[mk(**dict(J,wisp=1)),mk(**dict(J,oy=-6,wisp=2,legs=((-hw*.8,L*.4),(-hw*.6,L*.8),(hw*.8,L*.4),(hw*.6+3,L*.75))))])
     add('land',[mk(**st(0,oy=9,legs=((-hw*.9-6,L*.32),(-hw*.8,L-9),(hw*.9+6,L*.32),(hw*.8,L-9)),blink=1,hy=2))])
     add('nap',[mk(**sit(0,blink=1,hy=3+k,hx=3,t=3,fx=zz(k))) for k in range(3)])
@@ -436,9 +413,9 @@ def frames(ch):
         f.rim(c['rim']); f.o=[0,0]; H4.append(f)
     add('hand',H4); return F,idx
 def act_girl(mk,st,sit,GA):
-    m=lambda k:micp(-6+[0,1,0,-1][k],-7)
-    A=[mk(**st(k,talk=[2,1,2,1][k],blink=[1,1,0,1][k],mood='half',arms=((-4,9),(4,-3),(9,3),(15,[-2,-5,-8,-5][k])),armsfront=1,prop=m(k),fx=notes(k),lag=[1,2,0,-1][k],t=[1,2,3,2][k])) for k in range(4)]
-    B=[mk(**st(k,ox=[-3,0,3,0][k],lean=[2,0,-2,0][k],hx=[-3,0,3,0][k],blink=1 if k%2 else 0,talk=3,mood='joy' if k%2 else 'half',arms=(((-8,2),(-5,-10),(7,10),(2,18)),((-9,5),(-13,-4),(9,5),(13,-4)),((-7,10),(-2,18),(8,2),(5,-10)),((-9,5),(-13,-4),(9,5),(13,-4)))[k],armsfront=1,lag=[3,0,-3,0][k],fx=notes(k,(-46,70),(40,60),'ffc02e','ff7ad8'))) for k in range(4)]; return A,B
+    m=lambda k:micp(-5+[0,1,0,-1][k],-5)
+    A=[mk(**st(k,talk=[2,1,2,1][k],blink=[1,1,0,1][k],mood='half',arms=((-6,10),(6,-1),(15,3),(23,[-10,-13,-16,-13][k])),armsfront=1,prop=m(k),fx=notes(k),lag=[1,2,0,-1][k],t=[1,2,3,2][k])) for k in range(4)]
+    B=[mk(**st(k,ox=[-3,0,3,0][k],lean=[2,0,-2,0][k],hx=[-3,0,3,0][k],blink=1 if k%2 else 0,talk=3,mood='joy' if k%2 else 'half',arms=(((-15,1),(-21,-15),(8,10),(1,19)),((-14,6),(-21,-4),(14,6),(21,-4)),((-8,10),(-1,19),(15,1),(21,-15)),((-14,6),(-21,-4),(14,6),(21,-4)))[k],armsfront=1,lag=[3,0,-3,0][k],fx=notes(k,(-46,70),(40,60),'ffc02e','ff7ad8'))) for k in range(4)]; return A,B
 def act_king(mk,st,sit,GA):
     def staff(k):
         x,y=37,[-2,-10,-16,-10][k]
@@ -458,8 +435,13 @@ def act_silver(mk,st,sit,GA):
     A=[mk(**st(k,arms=((-4,10),([-2,1,5,2][k],16),(4,10),([2,2,-2,-4][k],15)),armsfront=1,prop=board(k),blink=k==1,hy=1,t=[0,1,3,2][k])) for k in range(4)]
     B=[mk(**st(k,arms=((-3,12),(-1,23),(8,3),(7,-14)),armsfront=1,blink=1,lean=[0,2,4,2][k],hx=[0,1,3,1][k],fx=notes(k,(-40,66),(40,40),'ffd23d','e6e0ff'))) for k in range(4)]; return A,B
 def act_spirit(mk,st,sit,GA):
-    A=[mk(**st(k,arms=GA,strum=[-4,2,4,0][k],ring=[0,1,2,1][k],blink=k==1,wave=k!=1,lean=[-2,0,2,0][k],fx=notes(k,(-44,62),(42,44),'ffffff','bfe9ff'))) for k in range(4)]
-    B=[mk(**st(k,arms=GA,oy=[-2,-6,-9,-6][k],ring=1+k%2,strum=[-3,3,-3,3][k],blink=1,wisp=k,neck=[(30,-20),(28,-26),(26,-30),(28,-26)][k],fade=[1,.85,.65,.85][k])) for k in range(4)]; return A,B
+    # strumming: the hand really crosses the strings, his head nods and the lenses turn into a sound wave
+    S_=[(2,11),(6,17),(8,25),(5,19)]
+    A=[mk(**st(k,arms=((-8,10),S_[k],(6,11),(6,4)),ring=[0,1,2,1][k],wave=k+1,lean=[-1,0,2,0][k],hx=[-2,0,2,1][k],hy=[0,1,3,1][k],lag=[-1,0,1,0][k],coat=[-3,0,3,1][k],fx=notes(k,(-50,58),(46,40),'ffffff','ff7ad8'))) for k in range(4)]
+    # the solo: he lets go of the floor, neck up, coat blowing out under him
+    N=[(34,-14),(30,-22),(25,-28),(30,-22)]; hw,L=C['spirit']['hw'],C['spirit']['legL']
+    B=[mk(**st(k,oy=[-3,-9,-13,-9][k],arms=((-8,10),[(3,13),(8,23),(3,13),(8,23)][k],(8,8),(N[k][0]*.32,N[k][1]*.5+3)),neck=N[k],ring=1+k%2,wave=k+1,lean=[-1,-3,-4,-3][k],hx=[-1,-4,-6,-4][k],hy=[0,-1,-1,-1][k],lag=[1,2,3,2][k],coat=[2,-3,4,-2][k],
+        legs=((-hw*.6-2,L*.42),(-hw*.6-7,L*.74+[0,2,4,2][k]),(hw*.6+4,L*.36),(hw*.6+2+[0,2,3,1][k],L*.72)),fx=notes(k,(-54,66),(46,30),'ffb52e','ff7ad8'))) for k in range(4)]; return A,B
 def act_dino(mk,st,sit,GA):
     A=[mk(**st(k,arms=((-6,10),(3,14+[-4,3,-4,3][k]),(7,7),([12,11,10,11][k],[3,-1,-4,-1][k])),strum=1,ring=1+k%2,talk=[1,1,0,1][k],oy=[0,-2,-4,-2][k],legs=((-10,17),(-9,36+[0,2,4,2][k]),(9,17),([9,11,13,11][k],36+[0,-4,-9,-4][k])),neck=[(37,-6),(35,-13),(32,-19),(35,-13)][k],hy=[0,-1,-2,-1][k],fx=notes(k,(-48,60),(44,40),'ffcf6b','ff9ae0'))) for k in range(4)]
     B=[mk(**st(0,arms=((-6,10),(3,14),(9,6),(20,[-2,-4,-2,0][k])),ring=k==0,hx=3,hy=1,blink=k==2,t=4,fx=lambda f,k=k:(f.ln('ffcf6b',[(46,50),(46+[-6,-2,3,0][k],41)],2),f.box('ffcf6b',38,51,54,52)))) for k in range(4)]; return A,B
@@ -479,18 +461,8 @@ def aura(im,ch,k):
         o[g&~e1]=(*c,120); o[e1&~m]=(*c,170); o[(e2&~e1)&((xx+yy+k)%3==0)]=(*rgb('ffc9f2'),150)
     else: o[e2&~e1]=(*c,42); o[e1&~m]=(*c,135)
     o[m]=a[m]; return Image.fromarray(o)
-def cute(ch):
-    """Vamp Girl and Spirit come from Javi's paintings (poses.py). Only the arm that pokes up from below is still drawn here"""
-    import poses
-    def fx(a,kind,k):
-        f=Fig(); f.a=a; f.o=[CX,0]; (zz(k) if kind=='zz' else notes(k,(-50,52),(44,40),'ffffff','bfe9ff' if ch=='spirit' else 'ff7ad8') if kind=='notes' else notes(k,(-52,64),(46,50),'ffc02e','ff7ad8'))(f); return f.a
-    F0,idx=frames(ch); R=poses.rows(ch,fx); F=list(F0)
-    for n,l in R.items():
-        assert len(l)==idx[n][1],n
-        for i,a in enumerate(l): f=Fig(); f.a=a; F[idx[n][0]+i]=f
-    return F,idx
 if __name__=='__main__':
-    rows=[cute(n) if n in('girl','spirit') else frames(n) for n in CAST]; n=len(rows[0][0]); idx=rows[0][1]; o=Image.new('RGBA',(W*n,H*len(CAST)))
+    rows=[frames(n) for n in CAST]; n=len(rows[0][0]); idx=rows[0][1]; o=Image.new('RGBA',(W*n,H*len(CAST)))
     for r,(F,_) in enumerate(rows):
         for i,f in enumerate(F): o.paste(aura(f.im(),CAST[r],i),(i*W,r*H))
     o.save('crew.png'); json.dump(dict(w=W,h=H,ground=GY,seat=SEAT,cols=n,rows=CAST,anim=idx),open('crew.json','w')); print(o.size,n,idx)

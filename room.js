@@ -59,7 +59,7 @@
       "acc-mask": 20,
       "acc-fangs": 21,
     };
-  var V = "?v=20261236",
+  var V = "?v=20261237",
     CALM = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches,
     H = 360,
     T = 32,
@@ -850,6 +850,9 @@
   window.VAMPROOM = {
     view: view,
     head: head,
+    look: function () {
+      return [LOOK.skin[R.me.skin], LOOK.paint[R.me.tc]];
+    },
     R: R,
     test: function () {
       return cur;

@@ -221,7 +221,7 @@
       x1 = right ? -W * S : iw + W * S,
       y0 = top + Math.random() * 30,
       y1 = Math.min(innerHeight * 0.66, y0 + Math.abs(x1 - x0) * 0.2),
-      dur = iw < 700 ? 9 : 11;
+      dur = iw < 700 ? 7.5 : 8.5;
     b.style.transformOrigin = hx + "px " + hy + "px";
     star = b;
     function gone() {
@@ -272,7 +272,7 @@
         gone();
         return;
       }
-      t += dt * (slow ? 0.3 : 1);
+      t += dt * (slow ? 0.78 : 1); // it barely waits for you, so what's inside is worth more
       pt += dt;
       grow += ((slow ? 1.22 : 1) - grow) * Math.min(1, dt * 10);
       var k = t / dur;

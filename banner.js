@@ -1,8 +1,8 @@
-// THE BANNER: the whole staff in the studio, moving a little. It sits behind the logo on the front page and behind everybody's picture on their page.
+// THE BANNER: whoever's in the office right now, moving a little. People come and go with their shifts (ROTA in crew.js). It sits behind the logo on the front page and behind everybody's picture on their page.
 // The room is art/studio-day.png and studio-night.png (tools/studio.py). The people are the same pictures the rest of the site uses.
 (function () {
   "use strict";
-  var V = "?v=20261236",
+  var V = "?v=20261237",
     CALM = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches,
     FW = 120,
     FH = 144,
@@ -52,7 +52,33 @@
     box.className = "ban";
     box.appendChild(cv);
     cv.setAttribute("role", "img");
-    cv.setAttribute("aria-label", "The whole VAMP staff in the studio, under a big purple VAMP on the wall");
+    var inNow = [],
+      inAt = 0;
+    function office() {
+      // only the people who are here. True if that changed
+      var on = window.VAMPCREW && VAMPCREW.present ? VAMPCREW.present() : null,
+        l = STAFF.filter(function (q) {
+          return !on || on[q.who] != null;
+        }),
+        same =
+          l.length === inNow.length &&
+          l.every(function (q, i) {
+            return q === inNow[i];
+          });
+      inNow = l;
+      inAt = Date.now();
+      if (same) return false;
+      cv.setAttribute(
+        "aria-label",
+        "The VAMP office. In right now: " +
+          (l
+            .map(function (q) {
+              return window.VAMPCREW && VAMPCREW.CAST ? VAMPCREW.CAST[q.who].name : q.who;
+            })
+            .join(", ") || "just the shift leads"),
+      );
+      return true;
+    }
     function size() {
       // wide: one line of people. Narrow: two rows, like a group photo
       var w = box.clientWidth;
@@ -68,13 +94,20 @@
       cv.style.height = Math.round(H * k) + "px";
       g.setTransform(cv.width / W, 0, 0, cv.width / W, 0, 0);
       g.imageSmoothingEnabled = false;
-      spots = STAFF.map(function (s, i) {
-        var m = narrow ? 44 : 74,
-          x = m + (i * (W - m * 2)) / (STAFF.length - 1);
-        return { s: s, x: x, y: narrow ? (s.row ? H - 10 : H - 54) : s.row ? H - 12 : H - 34 };
-      }).sort(function (a, b) {
-        return a.y - b.y;
-      });
+      office();
+      spots = inNow
+        .map(function (s, i) {
+          // a full house goes wall to wall, a few people stand together near the middle
+          var m = narrow ? 44 : 74,
+            n1 = inNow.length,
+            gap = Math.min((W - m * 2) / Math.max(1, n1 - 1), narrow ? 92 : 150),
+            x = W / 2 + (i - (n1 - 1) / 2) * gap,
+            row = narrow && n1 > 5 ? s.row : n1 > 5 ? s.row : i % 2;
+          return { s: s, x: x, y: narrow ? (row ? H - 10 : n1 > 5 ? H - 54 : H - 30) : row ? H - 12 : H - 34 };
+        })
+        .sort(function (a, b) {
+          return a.y - b.y;
+        });
       draw();
     }
     function lead(img, cols, f, x, y, s) {
@@ -181,7 +214,8 @@
       else if (born) return;
       if (seen && document.visibilityState === "visible") {
         n++;
-        draw();
+        if (Date.now() - inAt > 30000 && office()) size();
+        else draw();
         if (chat && !CALM && !talk && n > nextTalk && !hush()) argue();
       }
       tm = setTimeout(tick, CALM ? 1200 : 125);

@@ -9,6 +9,7 @@ Start here when you want to change something. Files marked (words) hold only tex
 | What HALO and Vampy say, their arguments, the tour text | `leads-lines.js` (words), tour in `vampy.js` under `TOUR` |
 | Relationship levels, likes, the main story, studio furniture | `bond-lines.js` (words) |
 | What you can say back to people, King Vamp's thoughts and his training, extra side quests | `story-lines.js` (words) |
+| Your job here (intern and up), what you can offer people, picking a side | `job-lines.js` (words) |
 | Turning a whole feature on or off | `network-config.js` |
 | Pages: news, feed, directories, missions, profile | `network.js` |
 | Shop, messages, explore, groups, gifts, front desk | `social.js` |
@@ -25,7 +26,7 @@ Start here when you want to change something. Files marked (words) hold only tex
 | Colors, light and vamp mode | `theme.js`, `network.css` |
 | Looks of the shop, messages, front desk, wave, studio | `social.css` |
 | Looks of the crew | `crew.css`, the leads `vampy.css` |
-| Vamp Girl and Spirit | the pictures in `tools/poses/`, turned into frames by `tools/poses.py` |
+| The faces of Vamp Girl and Spirit | `tools/heads.py`, cut from the paintings in `tools/poses/`. Their bodies are drawn by `tools/crew.py` like everybody else's |
 | Drawings | `tools/crew.py` (crew), `tools/leads.py` (HALO, Vampy), `tools/mark.py` (logo), `tools/desk.py`, `tools/room.py` |
 
 ## House rules

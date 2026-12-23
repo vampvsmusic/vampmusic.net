@@ -126,9 +126,9 @@
     },
     {
       more: 1,
-      hit: [".pod"],
-      say: "That's TEMPO's spot. It's a planet. Tap it and it comes out, tap it again and it goes back. If a shooting star goes by, grab it. There's a box in it.",
-      day: "TEMPO lives here. A small planet. Tap to let it out, tap to put it back. And if you see a shooting star, catch it. There's a prize in it. I've filed a complaint about the lack of a form.",
+      hit: [".orb"],
+      say: "That's TEMPO. It's a planet. Pick it up and put it anywhere, it doesn't mind. If a shooting star goes by, grab it fast. There's something good in it.",
+      day: "TEMPO. A small planet. You can move it wherever you want, which I've asked people not to do. And if you see a shooting star, catch it. There's a prize in it. I've filed a complaint about the lack of a form.",
     },
     {
       more: 1,
@@ -750,7 +750,7 @@
       });
       s.wait = [];
     };
-    s.img.src = "art/" + name + ".png?v=20261236";
+    s.img.src = "art/" + name + ".png?v=20261237";
     return s;
   }
   // Two shift leads, one job. HALO from 8 to 8, VAMPY the rest. Whoever's on naps at the top, runs the tour and points at things.
@@ -891,7 +891,7 @@
     ["disc", "wing", "star"].forEach(function (n) {
       var i = el("img", "m-" + n);
       i.alt = "";
-      i.src = "art/mark-" + n + ".png?v=20261236";
+      i.src = "art/mark-" + n + ".png?v=20261237";
       b.appendChild(i);
     });
     b.appendChild(el("i", "m-hit"));

@@ -253,30 +253,41 @@
   }
 
   // ---------- the handshake: how good you two are. It sits next to the number, and shakes when you play their kind of music ----------
+  // Your hand is on the left, in your character's skin and sleeve. Theirs is on the right, in the exact colors they're drawn with
   var HAND = [
-    "..........kkkkk.........",
-    "kkk......ksssssk.....kkk",
-    "kvvkkkkkkssskkkkkkkkkaak",
-    "kvvksssssskkttttttttkaak",
-    "kvvkssssssskkskkskttkaak",
-    "kvvkssssssksskssksskkaak",
-    "kvvkssssssksskssksskkaak",
-    "kvvkkkssssksskssksskkaak",
-    "kkk..kksttkkkkkkkkktkkkk",
-    ".......kkttttttttttk....",
-    ".........kkkkkkkkkk.....",
+    ".......kkkk.......",
+    "kk....ksssskk...kk",
+    "kvkkkksskkktttkkak",
+    "kvkssssskttttttkak",
+    "kvkssssksskssktkak",
+    "kvkssssksskssktkak",
+    "kvkkkssksskssktkak",
+    "kk..kkttkkkkktkkkk",
+    ".....kkkkkkkkk....",
   ];
-  function hands() {
+  var SKIN = {
+    girl: ["#d67657", "#1b1926"],
+    king: ["#434093", "#1b2140"],
+    rex: ["#9440bc", "#15131b"],
+    fang: ["#96505e", "#29306c"],
+    silver: ["#b06650", "#2b2560"],
+    dreads: ["#80493a", "#1e2146"],
+    dino: ["#f2a33a", "#e6e0f2"],
+    spirit: ["#f8f5ff", "#2b2f63"],
+    halo: ["#f4f1ff", "#c9c2da"],
+    vampy: ["#c81428", "#17131f"],
+  };
+  function pixels(rows, pal, cls) {
+    // a small picture out of letters, one square each
     var ns = "http://www.w3.org/2000/svg",
-      v = document.createElementNS(ns, "svg"),
-      C2 = { k: "#0a0a0c", s: "#8f5238", t: "#e0a37a", v: "var(--vamp)", a: "var(--light)" };
-    v.setAttribute("viewBox", "0 0 24 11");
-    v.setAttribute("class", "hs");
+      v = document.createElementNS(ns, "svg");
+    v.setAttribute("viewBox", "0 0 " + rows[0].length + " " + rows.length);
+    v.setAttribute("class", cls);
     v.setAttribute("shape-rendering", "crispEdges");
     v.setAttribute("aria-hidden", "true");
-    HAND.forEach(function (r, y) {
+    rows.forEach(function (r, y) {
       for (var x = 0; x < r.length; x++) {
-        if (!C2[r[x]]) continue;
+        if (!pal[r[x]]) continue;
         var n = 1;
         while (r[x + n] === r[x]) n++;
         var e = document.createElementNS(ns, "rect");
@@ -284,12 +295,37 @@
         e.setAttribute("y", y);
         e.setAttribute("width", n);
         e.setAttribute("height", 1);
-        e.style.fill = C2[r[x]];
+        e.style.fill = pal[r[x]];
         v.appendChild(e);
         x += n - 1;
       }
     });
     return v;
+  }
+  function hands(w) {
+    var you = window.VAMPROOM && VAMPROOM.look ? VAMPROOM.look() : ["#c07f56", "#8e1230"],
+      them = SKIN[w] || SKIN.fang;
+    return pixels(HAND, { k: "#0a0a0c", s: you[0], v: you[1], t: them[0], a: them[1] }, "hs");
+  }
+  // the things you can hand somebody (job-lines.js). Colors for the letters
+  var GP = {
+    k: "#0a0a0c",
+    w: "#fff6f0",
+    r: "#e31b23",
+    o: "#e0a050",
+    y: "#ffcf3a",
+    g: "#4fae5a",
+    b: "#5aa2ff",
+    p: "#ff7ab0",
+    n: "#5a2a1a",
+    s: "#c9c2da",
+    v: "#6a3fc8",
+  };
+  function gift(id) {
+    var g = (K.GIFTS || []).filter(function (q) {
+      return q.id === id;
+    })[0];
+    return g ? pixels(g.art, GP, "gft") : null;
   }
   function shakes(all, w) {
     document.querySelectorAll("[data-hs]").forEach(function (h) {
@@ -302,7 +338,7 @@
   function hand(w) {
     var s = el("span", "hsw");
     s.dataset.hs = w;
-    s.appendChild(hands());
+    s.appendChild(hands(w));
     return s;
   }
   function pulse(w, n) {
@@ -441,6 +477,7 @@
           h("p", { class: "bm-m" }, "Feeling ", h("b", { text: mood(w) })),
         ),
       ),
+      now(w, h, N),
       h(
         "dl",
         { class: "btaste" },
@@ -466,6 +503,46 @@
       }),
     ]);
   }
+  function now(w, h, N) {
+    // their quest, and a way to hand them something
+    var V = window.VAMPS,
+      t = V && V.task && V.task(w),
+      l = [];
+    if (!V || !V.S || !V.S.me || !K.CAST[w]) return null;
+    function go(text, sub_, fn, cls) {
+      var b = h(
+        "button",
+        { type: "button", class: "bnow " + (cls || "") },
+        h("span", null, h("b", { text: text }), h("small", { text: sub_ })),
+        h("i", { "aria-hidden": "true" }),
+      );
+      b.addEventListener("click", function () {
+        N.closeDlg();
+        fn();
+      });
+      l.push(b);
+    }
+    if (t && t.id)
+      go(
+        t.kind === "pay" ? t.text : t.title,
+        t.kind === "pay" ? "For " + t.title + ". Go get it" : t.text.split(" · ")[1] + ". " + t.how,
+        function () {
+          V.goTask(t.id);
+        },
+      );
+    else if (t)
+      go("Needs a favor", "Ask what it is", function () {
+        var q = V.offer([w], true);
+        if (q) K.askTree(q, K.seeing(w));
+      });
+    if (K.present()[w] != null)
+      if (V.gave(w)) l.push(h("p", { class: "dim", text: "You already gave them something today." }));
+      else
+        go("Offer something", "Coffee, strings, flowers. They all like different things", function () {
+          K.offer(w);
+        });
+    return l.length ? h("div", { class: "bnows" }, l) : null;
+  }
   function view(N) {
     // the staff page
     var h = N.h,
@@ -474,6 +551,16 @@
     return [
       h("h1", { text: "staff" }),
       h("p", { class: "lead", text: "Everybody who works here, and where you stand with them." }),
+      window.VAMPS && VAMPS.job && VAMPS.job()
+        ? h(
+            "p",
+            { class: "ujob" },
+            "You're the ",
+            h("b", { "data-jobname": "1", text: VAMPS.job().title }),
+            ". ",
+            h("a", { href: N.lk("missions"), text: "How to move up" }),
+          )
+        : null,
       h(
         "section",
         { class: "ball" },
@@ -545,6 +632,7 @@
     reply: reply,
     max: max,
     hand: hand,
+    gift: gift,
     taste: taste,
     plate: plate,
     fresh: fresh,

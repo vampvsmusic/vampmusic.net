@@ -135,6 +135,33 @@
       put("longer talks", t.who, "#" + (i + 1) + (t.min ? ", at " + t.min + "%" : "") + ", line " + (j + 1), t.say, j);
     });
   });
+  (K.JOBS || []).forEach(function (j) {
+    put("your job", "notes", j.title + " / title", j, "title");
+    put("your job", j.who, j.title + " / they tell you", j, "say");
+  });
+  Object.keys(K.THANKS || {}).forEach(function (w) {
+    ["love", "like", "hate"].forEach(function (f3) {
+      K.THANKS[w][f3].forEach(function (s, i) {
+        put(
+          "when you give them something",
+          w,
+          { love: "loves it", like: "likes it", hate: "doesn't" }[f3] + " #" + (i + 1),
+          K.THANKS[w][f3],
+          i,
+        );
+      });
+    });
+  });
+  if (K.SIDES) {
+    K.SIDES.ask.forEach(function (s, i) {
+      put("picking a side", "notes", "they ask you #" + (i + 1), K.SIDES.ask, i);
+    });
+    ["won", "lost", "both"].forEach(function (f3) {
+      Object.keys(K.SIDES[f3]).forEach(function (w) {
+        put("picking a side", w, { won: "you agreed", lost: "you didn't", both: "both wrong" }[f3], K.SIDES[f3], w);
+      });
+    });
+  }
   Object.keys(K.TASTE || {}).forEach(function (w) {
     ["love", "like", "hate"].forEach(function (f2) {
       (K.TASTE[w].say[f2] || []).forEach(function (s, i) {
