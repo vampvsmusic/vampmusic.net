@@ -522,7 +522,7 @@
                     },
                   },
                 },
-                h("img", { src: "art/mark.png?v=20261235", alt: "", width: 136, height: 136 }),
+                h("img", { src: "art/mark.png?v=20261236", alt: "", width: 136, height: 136 }),
                 h("i", { class: "shine", "aria-hidden": "true" }),
                 h("i", { class: "glint", "aria-hidden": "true" }),
               ),

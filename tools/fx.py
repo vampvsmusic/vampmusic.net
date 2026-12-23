@@ -40,12 +40,12 @@ def glyph(rows,col,hi=None,s=3,ox=0,oy=0):
                 if ch!='.': d.rectangle([x0+i*s,y0+j*s,x0+i*s+s-1,y0+j*s+s-1],fill=(hi or col) if ch=='h' else col)
     return f
 Q=[".xxx.","xh.xx","...xx","..xx.","..x..",".....","..x.."]
-X=["xhx","xhx","xxx",".x.","...","xxx"]
+X=["xxxx","xhxx","xhxx","xhxx",".xx.",".xx.","....","xxxx","xxxx"]
 def bat(d,x,y,col): 
     for j,r in enumerate(["x...x...x","xx.xxx.xx","xxxxxxxxx",".x.xxx.x.","....x...."]):
         for i,ch in enumerate(r):
             if ch=='x': d.point((x+i,y+j),fill=col)
-def ex(k): return lambda d:(glyph(X,Y,W,4,0,-k)(d))
+def ex(k): return lambda d:(glyph(X,Y,W,3,0,-k)(d))
 def qu(k): return lambda d:(glyph(Q,V,c('b79bff'),4,0,-k)(d))
 def dots(k):
     def f(d):

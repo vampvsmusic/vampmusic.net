@@ -15,7 +15,7 @@
     ON = !!C.social,
     SEED = window.VAMPSEED || {},
     CALM = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches,
-    V = "?v=20261235";
+    V = "?v=20261236";
   function $(i) {
     return document.getElementById(i);
   }
@@ -231,6 +231,7 @@
     if (S.show.length < 3) S.show.push(id);
     save();
     toast(b.icon, b.hidden ? "Hidden badge: " + b.name : "Badge: " + b.name, b.how);
+    if (id === "champion") window.dispatchEvent(new CustomEvent("vamp:win"));
   }
   function qk(q) {
     return q.id + "@" + (q.per === "day" ? today() : week());
@@ -356,7 +357,7 @@
   //  SIDE QUESTS: somebody asks for a favor, you do it, then you go find whoever's paying
   // =====================================================================
   var SQ = K.SIDE || [],
-    MAXS = 3;
+    MAXS = 5;
   S.side = S.side || { on: {}, done: {}, last: 0 };
   S.tempo = S.tempo || {};
   function sideName(to) {
@@ -390,6 +391,16 @@
     });
   }
   function redraw() {
+    var tb = document.querySelector("[data-train]");
+    var mb = document.querySelector("[data-main]");
+    if (mb) {
+      var nm = mainBox();
+      if (nm) mb.replaceWith(nm);
+    }
+    if (tb) {
+      var nt = trainBox();
+      if (nt) tb.replaceWith(nt);
+    }
     var b = document.querySelector("[data-side]");
     if (b) b.replaceWith(sideBox());
     marks();
@@ -473,8 +484,19 @@
       },
     };
   }
-  function offer(who) {
-    if (!ON || !S.me || open_() >= MAXS || Date.now() - S.side.last < 180000) return null;
+  function wants(who) {
+    // does somebody have a favor to ask? Puts the ! over their head
+    return (
+      ON &&
+      !!S.me &&
+      open_() < MAXS &&
+      SQ.some(function (q) {
+        return q.from === who && free_(q);
+      })
+    );
+  }
+  function offer(who, force) {
+    if (!ON || !S.me || open_() >= MAXS || (!force && Date.now() - S.side.last < 60000)) return null;
     var l = SQ.filter(function (q) {
       return who.indexOf(q.from) > -1 && free_(q);
     });
@@ -493,7 +515,12 @@
     gems(q.gems, q.title);
     xp(q.xp);
     if (window.VAMPB) VAMPB.ev(q.ch ? "main-done" : "side-done", { giver: q.from, payer: q.to });
-    if (q.gives) {
+    if (q.crowns) {
+      S.show = S.show || [];
+      badge("heir");
+      toast("crown", "You wore the crown", "Eight lessons. He's never finished them with anybody");
+    } else if (q.arc) toast("crown", "Lesson " + q.ch + " done", "The king has another one when he likes you enough");
+    else if (q.gives) {
       S.room = S.room || {};
       S.room.big = true;
       toast("crown", "Studio B is yours", "Your studio just doubled in size");
@@ -504,6 +531,8 @@
       badge("fixer");
       coffin("blood", "for five side quests");
     }
+    // everybody's in: the crew you've helped remembers it
+    if (S.side.count === 12) coffin("night", "for twelve side quests");
     save();
     redraw();
   }
@@ -588,6 +617,38 @@
       ),
     ]);
   }
+  // the news it carries: whoever won last, or what's closing next
+  function winner() {
+    var l = (D.missions || [])
+      .filter(function (m) {
+        return m.winner_profile_id && m.winner_announced_at;
+      })
+      .sort(function (a, b) {
+        return a.winner_announced_at < b.winner_announced_at ? 1 : -1;
+      })[0];
+    if (!l) return null;
+    var p = person(l.winner_profile_id);
+    return p
+      ? {
+          id: l.id,
+          go: "#m-" + l.slug,
+          say:
+            "News. " +
+            p.display_name +
+            " won " +
+            l.title +
+            ". I saw it from up there. The king did the whole kneeling thing.",
+        }
+      : null;
+  }
+  function tempoBack() {
+    // it just put itself back together. A few gems fell out, once a day
+    if (!ON || !S.me || S.tempoBoom === today()) return pick(K.TEMPO.back);
+    S.tempoBoom = today();
+    gems(10, "Fell out of TEMPO");
+    save();
+    return "Did you see that? They do it every time I owe somebody. Here, ten gems fell out of me. Finders keepers.";
+  }
   // catching TEMPO: six good ones a day, then it's just company
   function tempo() {
     if (!ON || !S.me) return null;
@@ -606,6 +667,27 @@
       return { say: p.say };
     }
     if (d.n === 0) badge("sky");
+    if (!S.tempo0) {
+      S.tempo0 = Date.now();
+      d.n++;
+      gems(25, "From TEMPO, for saying hi");
+      save();
+      return {
+        say: "First time? Here, hold these. Twenty-five gems. Everybody gets some the first time. I carry the news, too, so check with me.",
+      };
+    }
+    var w0 = winner();
+    if (w0 && S.tempoNews !== w0.id) {
+      S.tempoNews = w0.id;
+      save();
+      return {
+        say: w0.say,
+        cta: "see the mission",
+        act: function () {
+          location.hash = w0.go;
+        },
+      };
+    }
     if (d.n >= 20) {
       save();
       return { say: pick(T.nothing.concat(T.facts)) };
@@ -749,7 +831,10 @@
         ),
       ),
     );
-    var ids = Object.keys(S.side.on);
+    var ids = Object.keys(S.side.on),
+      bd = wanted();
+    if (bd) box.appendChild(bd);
+    if (!ids.length && bd) return box;
     if (!ids.length) {
       box.appendChild(
         h(
@@ -819,9 +904,61 @@
     box.appendChild(ul);
     return box;
   }
-  // the main story: where you are, and what the next chapter is waiting on
+  // people who are here right now and want something. Tap one and they'll come ask you
+  function wanted() {
+    var on = K.present ? K.present() : {},
+      l = Object.keys(K.CAST).filter(function (w) {
+        return on[w] != null && wants(w);
+      });
+    if (!l.length || open_() >= MAXS) return null;
+    return h(
+      "div",
+      { class: "qb" },
+      h("b", { text: "Looking for help right now" }),
+      h(
+        "ul",
+        null,
+        l.map(function (w) {
+          var b = h(
+            "button",
+            { type: "button" },
+            K.pic({ who: w, anim: "wave", fx: "ex", size: 72 }),
+            h("span", { text: K.CAST[w].name }),
+          );
+          b.addEventListener("click", function () {
+            if (needName() || (K.locked && K.locked())) return;
+            var t = offer([w], true);
+            if (t) K.askTree(t);
+          });
+          return h("li", null, b);
+        }),
+      ),
+    );
+  }
+  // the main story and the king's training: where you are, and what the next chapter is waiting on
   function mainBox() {
-    var M = K.MAIN || [];
+    var b = arcBox(K.MAIN || [], {
+      title: "The key to Studio B",
+      intro: "There's a locked room upstairs. Everybody has a theory.",
+      unit: "Chapter",
+      units: "chapters",
+      over: ["You found it. It's yours. ", h("a", { href: lk("studio"), text: "Go upstairs" }), "."],
+    });
+    if (b) b.setAttribute("data-main", "1");
+    return b;
+  }
+  function trainBox() {
+    var b = arcBox(K.TRAIN || [], {
+      title: "The training of a king",
+      intro: "King Vamp is looking for an heir. Eight lessons. Most people quit at one.",
+      unit: "Lesson",
+      units: "lessons",
+      over: ["You wore the crown for one more second than he said you could. He still brings it up."],
+    });
+    if (b) b.setAttribute("data-train", "1");
+    return b;
+  }
+  function arcBox(M, W) {
     if (!M.length || !S.me) return null;
     var n = M.filter(function (q) {
         return S.side.done[q.id];
@@ -843,21 +980,14 @@
           h(
             "div",
             null,
-            h("h2", { text: "The key to Studio B" }),
-            h("p", {
-              class: "dim",
-              text: n
-                ? n + " of " + M.length + " chapters done"
-                : "There's a locked room upstairs. Everybody has a theory.",
-            }),
+            h("h2", { text: W.title }),
+            h("p", { class: "dim", text: n ? n + " of " + M.length + " " + W.units + " done" : W.intro }),
             pips,
           ),
         ),
       );
     if (!q) {
-      box.appendChild(
-        h("p", null, "You found it. It's yours. ", h("a", { href: lk("studio"), text: "Go upstairs" }), "."),
-      );
+      box.appendChild(h.apply(null, ["p", null].concat(W.over)));
       return box;
     }
     var on = S.side.on[q.id],
@@ -873,7 +1003,7 @@
         h(
           "div",
           null,
-          h("b", { text: "Chapter " + q.ch + ": " + q.title }),
+          h("b", { text: W.unit + " " + q.ch + ": " + q.title }),
           h("p", {
             text: on
               ? "You're on it. It's in your side quests."
@@ -1002,7 +1132,7 @@
     pic.onload = function () {
       f(0);
     };
-    pic.src = "art/crew.png?v=20261235";
+    pic.src = "art/crew.png?v=20261236";
     if (!CALM)
       t = setInterval(function () {
         if (!e.isConnected && k > 20) {
@@ -2112,7 +2242,7 @@
               (kind === "cash" ? "$" + n + " (pretend)" : n + " gems") + " to " + p.display_name,
               "It's in their account",
             );
-          if (kind === "gems" && window.VAMPB) VAMPB.ev("give-gem");
+          if (kind === "gems") side("give-gem");
         }),
       );
     }
@@ -4032,9 +4162,14 @@
     profile: profile,
     crowning: crowning,
     quests: function () {
-      return ON ? [mainBox(), sideBox(), quests()] : null;
+      return ON ? [mainBox(), trainBox(), sideBox(), quests()] : null;
     },
     offer: offer,
+    wants: wants,
+    met: function (w) {
+      side("met", w);
+    },
+    tempoBack: tempoBack,
     claimFor: claimFor,
     leadTap: leadTap,
     tempo: tempo,
@@ -4045,6 +4180,7 @@
       badge("sky");
     },
     toast: toast,
+    redraw: redraw,
     gems: gems,
     badge: badge,
     save: save,

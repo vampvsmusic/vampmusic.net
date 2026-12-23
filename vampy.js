@@ -750,7 +750,7 @@
       });
       s.wait = [];
     };
-    s.img.src = "art/" + name + ".png?v=20261235";
+    s.img.src = "art/" + name + ".png?v=20261236";
     return s;
   }
   // Two shift leads, one job. HALO from 8 to 8, VAMPY the rest. Whoever's on naps at the top, runs the tour and points at things.
@@ -891,7 +891,7 @@
     ["disc", "wing", "star"].forEach(function (n) {
       var i = el("img", "m-" + n);
       i.alt = "";
-      i.src = "art/mark-" + n + ".png?v=20261235";
+      i.src = "art/mark-" + n + ".png?v=20261236";
       b.appendChild(i);
     });
     b.appendChild(el("i", "m-hit"));

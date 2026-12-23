@@ -2327,7 +2327,7 @@ body {
 .shine {
   inset: 0;
   border-radius: 50%;
-  background: url(art/mark-shine.png?v=20261235) center/100% 100%;
+  background: url(art/mark-shine.png?v=20261236) center/100% 100%;
   opacity: 0;
   animation: shine 8s ease-in-out infinite;
 }

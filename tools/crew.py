@@ -185,14 +185,14 @@ def chain(f,w,y,n=3,c='ffc02e'):
     for i in range(-w,w+1,2): yy=y+n-abs(i)*n/w*1.0*abs(i)/w; f.box(c if (i//2)%2 else 'ffe28a',i-1,yy-1,i,yy)
 def bat(f,x,y,c='eef0f8'): f.map(["w...w...w","ww.www.ww","wwwwwwwww",".w.www.w.","....w...."],dict(w=c),x-4,y)
 C=dict( # sw shoulder half width, hw hip half width, lw leg width, aw arm width
- girl=dict(sw=14,hw=9,lw=10,aw=8,top='1b1926',sleeve='1b1926',leg='2b2440',shoe='f3f0fa',sole='ff4fa0',skin='db8a66',rim='ff8fd0',legL=39),
+ girl=dict(sw=14,hw=9,lw=10,aw=8,top='1b1926',sleeve='1b1926',leg='2b2440',shoe='f3f0fa',sole='ff4fa0',skin='cb7c62',rim='ff8fd0',legL=39),
  king=dict(sw=23,hw=21,lw=15,aw=13,top='7a3aa6',sleeve='1b2140',leg='241f3c',shoe='2b2745',sole='ffb52e',skin='434093',rim='ff9a2e',legL=36,coat='1b2140'),
  rex=dict(sw=19,hw=16,lw=13,aw=11,top='1a1822',sleeve='15131b',leg='201d2c',shoe='15131b',sole='eef0f8',skin='9440bc',rim='d9b8ff',legL=37,coat='15131b'),
  fang=dict(sw=17,hw=11,lw=11,aw=9,top='ded6f2',sleeve='29306c',leg='1c2250',shoe='ff8a3d',sole='fff6ea',skin='96505e',rim='ff8a3d',legL=39,coat='29306c'),
  silver=dict(sw=17,hw=12,lw=11,aw=10,top='2b2560',sleeve='2b2560',leg='1c1a3e',shoe='3a3466',sole='ff9a3d',skin='b06650',rim='ff5f9e',legL=39),
  dreads=dict(sw=17,hw=11,lw=11,aw=10,top='5a2a80',sleeve='1e2146',leg='1a1c3a',shoe='ff9a3d',sole='fff6ea',skin='80493a',rim='ff7a4d',legL=39,coat='1e2146'),
  dino=dict(sw=18,hw=13,lw=13,aw=11,top='5a1f6e',sleeve='e6e0f2',leg='2a3270',shoe='8a2a7a',sole='fff6ea',skin='f2a33a',rim='ff9ae0',legL=36,coat='e6e0f2'),
- spirit=dict(sw=12,hw=11,lw=9,aw=8,top='f3eeff',sleeve='f3eeff',leg='f3eeff',shoe='f3eeff',sole='d9ccff',skin='f3eeff',rim='ffffff',legL=36))
+ spirit=dict(sw=12,hw=11,lw=9,aw=8,top='f3eeff',sleeve='2f3052',leg='f3eeff',shoe='f3eeff',sole='d9ccff',skin='f3eeff',rim='ffffff',legL=36))
 HEAD=dict(girl=girl_head,king=king_head,rex=rex_head,fang=fang_head,silver=silver_head,dreads=dreads_head,dino=dino_head)
 def guitar(f,ch,P):
     b,n=('ef5a2a','6b2a3a') if ch=='spirit' else ('d0329c','5a2030'); s=P.get('strum',0); r=P.get('ring',0); tip=P.get('neck',(30,-20) if ch=='spirit' else (37,-6)); bx,by=(-8,16) if ch=='spirit' else (-6,18)
@@ -476,11 +476,21 @@ def aura(im,ch,k):
     if ch=='spirit':
         g=e2.copy()
         for i in range(1,8): g|=sh(m,int(round(math.sin(k*1.57+i*.8))),-i)&(((xx*5+(xx//3)*7+k*3)%(i+2))==0)
-        o[g&~e1]=(*c,120); o[e1&~m]=(255,255,255,235); o[(e2&~e1)&((xx+yy+k)%3==0)]=(*rgb('ffc9f2'),200)
+        o[g&~e1]=(*c,120); o[e1&~m]=(*c,170); o[(e2&~e1)&((xx+yy+k)%3==0)]=(*rgb('ffc9f2'),150)
     else: o[e2&~e1]=(*c,42); o[e1&~m]=(*c,135)
     o[m]=a[m]; return Image.fromarray(o)
+def cute(ch):
+    """Vamp Girl and Spirit come from Javi's paintings (poses.py). Only the arm that pokes up from below is still drawn here"""
+    import poses
+    def fx(a,kind,k):
+        f=Fig(); f.a=a; f.o=[CX,0]; (zz(k) if kind=='zz' else notes(k,(-50,52),(44,40),'ffffff','bfe9ff' if ch=='spirit' else 'ff7ad8') if kind=='notes' else notes(k,(-52,64),(46,50),'ffc02e','ff7ad8'))(f); return f.a
+    F0,idx=frames(ch); R=poses.rows(ch,fx); F=list(F0)
+    for n,l in R.items():
+        assert len(l)==idx[n][1],n
+        for i,a in enumerate(l): f=Fig(); f.a=a; F[idx[n][0]+i]=f
+    return F,idx
 if __name__=='__main__':
-    rows=[frames(n) for n in CAST]; n=len(rows[0][0]); idx=rows[0][1]; o=Image.new('RGBA',(W*n,H*len(CAST)))
+    rows=[cute(n) if n in('girl','spirit') else frames(n) for n in CAST]; n=len(rows[0][0]); idx=rows[0][1]; o=Image.new('RGBA',(W*n,H*len(CAST)))
     for r,(F,_) in enumerate(rows):
         for i,f in enumerate(F): o.paste(aura(f.im(),CAST[r],i),(i*W,r*H))
     o.save('crew.png'); json.dump(dict(w=W,h=H,ground=GY,seat=SEAT,cols=n,rows=CAST,anim=idx),open('crew.json','w')); print(o.size,n,idx)

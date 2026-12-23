@@ -90,13 +90,14 @@
 
   // ---------- moving the number ----------
   function add(w, n, feel, md) {
-    if (!K.TASTE[w]) return;
+    if (!K.TASTE[w] || B.max) return; // you won. It stays at 100
     var a = pts(w),
       t0 = tierN(a),
       b = Math.max(K.TIERS[t0][0], Math.min(100, a + n));
     if (md) B.mood[w] = [md, Date.now() + 45 * 60000];
     B.p[w] = b;
     save();
+    if (b !== a) pulse(w, b - a);
     var on = K.seeing && K.seeing(w);
     if (on) {
       if (feel && !on.say) K.feel(on, feel, 2200);
@@ -151,8 +152,42 @@
       add(w, r.pts, r.feel, r.mood);
     });
   }
+  // answering somebody: the right thing is worth 5, a normal answer 2, the wrong thing takes 2 back
+  function worth(n) {
+    return n == null ? 2 : n >= 3 ? 5 : n > 0 ? 2 : n < 0 ? -2 : 0;
+  }
   function answer(t, id, o) {
-    if (o[3]) add(t.who, o[3], null, o[3] > 0 ? "pleased" : "not thrilled");
+    var fav = !t.id.indexOf("side-"),
+      n = fav ? (/^side:/.test(o[2] || "") ? 2 : 0) : worth(o[3]);
+    if (n) add(t.who, n, null, n > 2 ? "pleased" : n > 0 ? null : "not thrilled");
+    return n;
+  }
+  function reply(w, key, n) {
+    // one answer counts once a day, so you can't just keep saying the nice thing
+    if (B.day !== today()) {
+      B.day = today();
+      B.caps = {};
+    }
+    var r = B.caps.re || (B.caps.re = {}),
+      k = w + "/" + key;
+    if (r[k]) return 0;
+    r[k] = 1;
+    n = worth(n);
+    add(w, n, n > 2 ? "heart" : n < 0 ? "vein" : null, n > 2 ? "pleased" : n < 0 ? "not thrilled" : null);
+    return n;
+  }
+  // you won a mission: everybody's all the way in, for good
+  function max() {
+    if (B.max) return;
+    B.max = Date.now();
+    ALL.forEach(function (w) {
+      B.p[w] = 100;
+    });
+    save();
+    draw();
+    if (window.VAMPS && VAMPS.toast) VAMPS.toast("crown", "Everybody: 100%", "You won. You're family now, all of you");
+    if (window.VAMPS && VAMPS.redraw) VAMPS.redraw();
+    shakes(true);
   }
 
   // ---------- music: they go by the genre tag ----------
@@ -171,7 +206,17 @@
       var kn = (B.knows[w] = B.knows[w] || {});
       kn[g] = 1;
       setTimeout(function () {
+        var b0 = pts(w);
         ev("genre-" + f, { who: w, what: song.title });
+        if (f !== "hate") {
+          // they walk a hand over your way
+          shakes(false, w);
+          var on2 = K.seeing && K.seeing(w);
+          if (on2) {
+            on2.see = Date.now();
+            K.shakeOn && K.shakeOn(on2, pts(w) - b0);
+          }
+        }
       }, 1200);
       if (K.CAST[w] && T.say[f].length) say.push([w, f]);
     });
@@ -207,6 +252,71 @@
     return true;
   }
 
+  // ---------- the handshake: how good you two are. It sits next to the number, and shakes when you play their kind of music ----------
+  var HAND = [
+    "..........kkkkk.........",
+    "kkk......ksssssk.....kkk",
+    "kvvkkkkkkssskkkkkkkkkaak",
+    "kvvksssssskkttttttttkaak",
+    "kvvkssssssskkskkskttkaak",
+    "kvvkssssssksskssksskkaak",
+    "kvvkssssssksskssksskkaak",
+    "kvvkkkssssksskssksskkaak",
+    "kkk..kksttkkkkkkkkktkkkk",
+    ".......kkttttttttttk....",
+    ".........kkkkkkkkkk.....",
+  ];
+  function hands() {
+    var ns = "http://www.w3.org/2000/svg",
+      v = document.createElementNS(ns, "svg"),
+      C2 = { k: "#0a0a0c", s: "#8f5238", t: "#e0a37a", v: "var(--vamp)", a: "var(--light)" };
+    v.setAttribute("viewBox", "0 0 24 11");
+    v.setAttribute("class", "hs");
+    v.setAttribute("shape-rendering", "crispEdges");
+    v.setAttribute("aria-hidden", "true");
+    HAND.forEach(function (r, y) {
+      for (var x = 0; x < r.length; x++) {
+        if (!C2[r[x]]) continue;
+        var n = 1;
+        while (r[x + n] === r[x]) n++;
+        var e = document.createElementNS(ns, "rect");
+        e.setAttribute("x", x);
+        e.setAttribute("y", y);
+        e.setAttribute("width", n);
+        e.setAttribute("height", 1);
+        e.style.fill = C2[r[x]];
+        v.appendChild(e);
+        x += n - 1;
+      }
+    });
+    return v;
+  }
+  function shakes(all, w) {
+    document.querySelectorAll("[data-hs]").forEach(function (h) {
+      if (!all && h.dataset.hs !== w) return;
+      h.classList.remove("go");
+      void h.offsetWidth;
+      h.classList.add("go");
+    });
+  }
+  function hand(w) {
+    var s = el("span", "hsw");
+    s.dataset.hs = w;
+    s.appendChild(hands());
+    return s;
+  }
+  function pulse(w, n) {
+    // the change floats up off every number that's on screen
+    document.querySelectorAll('.cw-r[data-who="' + w + '"]').forEach(function (r) {
+      var d = el("span", "pl-d " + (n > 0 ? "up" : "down"), (n > 0 ? "+" : "") + n);
+      r.appendChild(d);
+      setTimeout(function () {
+        d.remove();
+      }, 1600);
+    });
+    if (n > 0) shakes(false, w);
+  }
+
   // ---------- the plate over their head, and the thin bar inside a speech box ----------
   function meter(w) {
     var m = el("i", "bm"),
@@ -232,6 +342,7 @@
     b.textContent = "";
     var t = el("span", "pl-t");
     t.appendChild(el("b", "", info(w).name));
+    t.appendChild(hand(w));
     t.appendChild(el("em", "", pts(w) + "%"));
     b.appendChild(t);
     b.appendChild(meter(w));
@@ -252,7 +363,9 @@
     var b = el("button", "cw-r");
     b.type = "button";
     b.setAttribute("aria-label", "Likes you " + pts(w) + " percent. See where you stand");
+    b.dataset.who = w;
     b.appendChild(meter(w));
+    b.appendChild(hand(w));
     b.appendChild(el("em", "", pts(w) + "%"));
     b.addEventListener("click", function (e) {
       e.stopPropagation();
@@ -264,7 +377,11 @@
     document.querySelectorAll("[data-bond]").forEach(function (m) {
       m.firstChild.style.width = pts(m.dataset.bond) + "%";
       var e = m.parentNode.querySelector("em");
-      if (e) e.textContent = pts(m.dataset.bond) + "%";
+      if (e) {
+        var hs = e.querySelector(".hsw");
+        e.textContent = pts(m.dataset.bond) + "%";
+        if (hs) e.insertBefore(hs, e.firstChild);
+      }
     });
   }
 
@@ -315,7 +432,7 @@
           "div",
           null,
           h("p", { class: "dim", text: info(w).role }),
-          h("div", { class: "bbig" }, h("b", { text: tier(w) }), h("span", { text: n + "%" })),
+          h("div", { class: "bbig" }, h("b", { text: tier(w) }), h("span", null, hand(w), n + "%")),
           meter(w),
           h("small", {
             class: "dim",
@@ -370,7 +487,7 @@
         })(),
         h("small", {
           class: "dim",
-          text: "Do their favors, finish the main story, let them finish talking, and play what they like.",
+          text: "Do their favors, let them finish talking, say the right thing back, and play what they like. Win a mission and everybody goes to 100%.",
         }),
       ),
       h(
@@ -394,7 +511,7 @@
                   meter(w),
                   h("small", { text: tier(w) + " · " + mood(w) }),
                 ),
-                h("em", { text: pts(w) + "%" }),
+                h("em", null, hand(w), pts(w) + "%"),
               );
             b.addEventListener("click", function () {
               open(w);
@@ -412,6 +529,7 @@
   window.addEventListener("vamp:moment", function (e) {
     if (e.detail.type === "sent") ev("upload");
   });
+  window.addEventListener("vamp:win", max);
   window.addEventListener("hashchange", function () {
     if (/^#studios/.test(location.hash)) ev("studio");
   });
@@ -424,6 +542,9 @@
     add: add,
     ev: ev,
     answer: answer,
+    reply: reply,
+    max: max,
+    hand: hand,
     taste: taste,
     plate: plate,
     fresh: fresh,

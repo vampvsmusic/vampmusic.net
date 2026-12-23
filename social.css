@@ -15,10 +15,10 @@
   background-repeat: no-repeat;
 }
 .fxi {
-  background-image: url(art/fx.png?v=20261235);
+  background-image: url(art/fx.png?v=20261236);
 }
 .cof {
-  background-image: url(art/coffins.png?v=20261235);
+  background-image: url(art/coffins.png?v=20261236);
 }
 .ln {
   fill: none;
@@ -218,7 +218,7 @@ h2.sech {
 .fr-halo::before {
   content: "";
   position: absolute;
-  background: url(art/wingmini.png?v=20261235) center/contain no-repeat;
+  background: url(art/wingmini.png?v=20261236) center/contain no-repeat;
   image-rendering: pixelated;
   width: 62%;
   height: 62%;
@@ -232,7 +232,7 @@ h2.sech {
   transform: scaleX(-1);
 }
 .fr-halo::before {
-  background-image: url(art/starmini.png?v=20261235);
+  background-image: url(art/starmini.png?v=20261236);
   top: -34%;
   left: 19%;
 }
@@ -403,13 +403,13 @@ h2.sech {
   background-size: 100% 100%;
 }
 .dk-bg {
-  background-image: url(art/desk-night.png?v=20261235);
+  background-image: url(art/desk-night.png?v=20261236);
 }
 .desk-set[data-time="day"] .dk-bg {
-  background-image: url(art/desk-day.png?v=20261235);
+  background-image: url(art/desk-day.png?v=20261236);
 }
 .dk-neon {
-  background-image: url(art/neon.png?v=20261235);
+  background-image: url(art/neon.png?v=20261236);
   animation: dkn 6s steps(1) infinite;
 }
 @keyframes dkn {
@@ -476,14 +476,14 @@ h2.sech {
   width: calc(368px * var(--z));
   height: calc(52px * var(--z));
   margin-left: calc(-184px * var(--z));
-  background: url(art/desk-top.png?v=20261235) 0 0/100% 100%;
+  background: url(art/desk-top.png?v=20261236) 0 0/100% 100%;
 }
 .dk-cupx {
   bottom: calc(36px * var(--z));
   width: calc(20px * var(--z));
   height: calc(22px * var(--z));
   margin-left: calc(52px * var(--z));
-  background: url(art/cups.png?v=20261235) 0 100%/300% 200%;
+  background: url(art/cups.png?v=20261236) 0 100%/300% 200%;
   animation: cups 1.1s steps(3) infinite;
 }
 .desk-set[data-time="day"] .dk-cupx {
@@ -2854,7 +2854,7 @@ body {
   height: 24px;
   margin: -10px 0 -5px 0.35rem;
   vertical-align: baseline;
-  background: url(art/cups.png?v=20261235) 0 100%/66px 48px no-repeat;
+  background: url(art/cups.png?v=20261236) 0 100%/66px 48px no-repeat;
   image-rendering: pixelated;
   animation: cup 1.1s steps(3) infinite;
 }
@@ -3636,4 +3636,61 @@ body {
   .pod canvas {
     transition: none;
   }
+}
+
+/* the big moments (fx.js) */
+.vfx {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 49;
+  pointer-events: none;
+  image-rendering: pixelated;
+}
+.pod.lost {
+  border-style: dashed;
+  cursor: default;
+}
+.pod.lost canvas {
+  opacity: 1;
+}
+.pod.lost span {
+  align-items: end;
+  padding-bottom: 0.2rem;
+}
+.orb-say.mute .cw-a {
+  display: none;
+}
+/* people looking for help, on the quests page */
+.qb {
+  margin: 0 0 1rem;
+}
+.qb > b {
+  color: var(--hi);
+}
+.qb ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.qb button {
+  display: grid;
+  justify-items: center;
+  gap: 0.35rem;
+  min-width: 96px;
+  padding: 0.5rem 0.5rem 0.6rem;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.qb button:hover {
+  border-color: var(--light);
 }

@@ -2,7 +2,7 @@
 // The room is art/studio-day.png and studio-night.png (tools/studio.py). The people are the same pictures the rest of the site uses.
 (function () {
   "use strict";
-  var V = "?v=20261235",
+  var V = "?v=20261236",
     CALM = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches,
     FW = 120,
     FH = 144,
@@ -151,7 +151,7 @@
       b.appendChild(p);
       box.appendChild(b);
       (function next() {
-        if (!box.isConnected || i >= t.length) {
+        if (!box.isConnected || i >= t.length || document.querySelector(".cine.on")) {
           talk = null;
           b.remove();
           return;
@@ -174,7 +174,7 @@
       if (seen && document.visibilityState === "visible") {
         n++;
         draw();
-        if (chat && !CALM && !talk && n > nextTalk) argue();
+        if (chat && !CALM && !talk && n > nextTalk && !document.querySelector(".cine.on")) argue();
       }
       tm = setTimeout(tick, CALM ? 1200 : 125);
       if (CALM && n > 6) clearTimeout(tm);

@@ -36,10 +36,10 @@
   // ev: genre-love genre-like genre-hate talk talk-end cut annoy side-done side-drop main-done vamp light comment react follow group give-gem skin found abducted break morning late win upload room
   // who: "them" is whoever it happened with, "giver" and "payer" are the side quest people
   K.RULES = [
-    { id: "love", ev: "genre-love", who: "them", pts: 2, cap: 2, feel: "heart", mood: "in a great mood", note: "You play a song with a tag they love, and they're on shift." },
-    { id: "like", ev: "genre-like", who: "them", pts: 1, cap: 2, feel: "note", mood: "vibing", note: "You play a song with a tag they like." },
+    { id: "love", ev: "genre-love", who: "them", pts: 5, cap: 3, feel: "heart", mood: "in a great mood", note: "You play a song with a tag they love, and they're on shift." },
+    { id: "like", ev: "genre-like", who: "them", pts: 2, cap: 3, feel: "note", mood: "vibing", note: "You play a song with a tag they like." },
     { id: "hate", ev: "genre-hate", who: "them", pts: 0, cap: 1, feel: "sweat", mood: "suffering", note: "You play a tag they can't stand. They complain, but it never costs you anything. Play what you want." },
-    { id: "talk", ev: "talk-end", who: "them", pts: 1, cap: 2, feel: "spark", mood: "chatty", note: "You let them finish what they were saying." },
+    { id: "talk", ev: "talk-end", who: "them", pts: 3, cap: 4, feel: "spark", mood: "chatty", note: "You let them finish what they were saying." },
     { id: "cut", ev: "cut", who: "them", pts: -1, cap: 1, feel: "dots", mood: "a little hurt", note: "You close them in the middle of a sentence." },
     { id: "annoy", ev: "annoy", who: "them", pts: -2, cap: 1, feel: "vein", mood: "annoyed", note: "You tap them over and over after they've run out of things to say." },
     { id: "giver", ev: "side-done", who: "giver", pts: 6, cap: 0, feel: "ex", mood: "impressed", note: "You finish their side quest." },
@@ -65,7 +65,7 @@
     { id: "upload", ev: "upload", who: "dreads", pts: 4, cap: 1, feel: "fire", mood: "proud, won't say it", note: "You post a song or a beat." },
     { id: "uploadf", ev: "upload", who: "fang", pts: 3, cap: 1, feel: "sweat", mood: "threatened", note: "You post a song or a beat." },
     { id: "room", ev: "room", who: "halo", pts: 2, cap: 1, feel: "spark", mood: "organized", note: "You move something in your studio." },
-    { id: "win", ev: "win", who: "king", pts: 15, cap: 0, feel: "crown", mood: "threatened", note: "You win a mission. He crowns you himself." }
+    { id: "win", ev: "win", who: "king", pts: 15, cap: 0, feel: "crown", mood: "threatened", note: "You win a mission. He crowns you himself, and everybody else goes to 100 too." }
   ];
 
   K.ANSWERS = [

@@ -38,7 +38,10 @@ THE VAMP NETWORK, served by GitHub Pages at https://vampmusic.net
 
 ## The crew
 - `crew-lines.js` is every line, conversation and running story. `leads-lines.js` is the two shift leads (HALO days, Vampy nights), the side quests and what TEMPO says. Edit words there and nowhere else. The rules are at the top of each file.
+- `story-lines.js` is what a visitor can say back (`RE` after a story, `BACK` after a single line), King Vamp's thoughts, his eight lesson training and the extra side quests. A reply is `[what you say, trust, what they say back]`: 5 is the right thing, 2 is normal, -2 is wrong.
 - `crew.js` runs the scene. The shift schedule is `ROTA` near the top (Miami time, hours past 24 mean the next morning). `CHANCE` and `BIG` set what they react to.
+- `fx.js` is the jet attack and the light TEMPO takes people with. The attack comes by itself every 14 to 22 minutes. `VAMPORB.attack()` runs it now.
+- Winning a mission: call `VAMPS.badge("champion")` for the winner once accounts are on. It puts everybody in the crew at 100%.
 - `orb.js` is TEMPO, the ball of light. What it says and points at is in `PILLARS` and `TIPS` at the top.
 - Pages tell the crew something happened with `window.dispatchEvent(new CustomEvent("vamp:moment", { detail: { type: "sent" } }))`.
 - Art: `tools/crew.py` draws `art/crew.png` (8 rows, 47 columns, 120x144 each). `tools/logo.py` draws the star and small marks.
@@ -57,7 +60,7 @@ Before it can go live: sign-in, `social.js` talking to those tables, somebody wa
 - `bond-lines.js`: levels, what each person likes to hear, what moves the number, longer talks, the main story (The key to Studio B), events and studio furniture. Words and numbers only.
 - `bond.js`: keeps the number and draws the person's card. It never drops below a level you've reached.
 - `room.js`: your studio and your character. `sky.js`: the meteors. Their color is the rarity (grey common, blue rare, violet cursed, gold royal, the site's own colors for gems).
-- The whole crew, Vamp Girl included, is drawn by `tools/crew.py`. The front desk is `tools/desk.py`, the logo is `tools/mark.py`, furniture and the visitor's character by `tools/room.py`.
+- The crew is drawn by `tools/crew.py`. Vamp Girl and Spirit come from Javi's paintings: clean pixel poses in `tools/poses/`, turned into all 47 frames by `tools/poses.py`. The front desk is `tools/desk.py`, the logo is `tools/mark.py`, furniture and the visitor's character by `tools/room.py`.
 - `supabase/migrations/20261231_bonds_rooms_votes.sql`: genre on uploads, one vote per part, relationships and studios. Not run. Tested on a pretend copy (16 checks).
 - Javi writes in a sheet called "VAMP characters and dialogue". `tools/sheet.mjs` and `tools/sheet.py` made it. New rows are marked New: put them in exactly as he wrote them, then mark them In the game.
 

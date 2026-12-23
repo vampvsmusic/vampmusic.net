@@ -120,6 +120,7 @@
   K.TEMPO = {
     gems: ["You caught me. Take these, they're slowing me down.", "Good hands. I dropped these over Hialeah anyway.", "Ow. Okay. Fair. Here.", "I was going to give these to a dog but you're closer.", "Nobody's caught me since the bridge. Here."],
     coffin: ["This fell off a truck. In space. Don't ask, just open it.", "I found this orbiting me. It's yours now, I don't want the responsibility."],
+    back: ["I'm fine. I do that. It's mostly for the exercise.", "Ow. Okay. All here. I think that piece goes somewhere else.", "Sorry about the mess. That's the third time this week.", "They missed the important part. I'm not telling you which part."],
     nothing: ["That's all I've got on me today. Come back when I've been around the sun.", "I'm empty. I have weather if you want weather.", "You again. I respect it. I have nothing. I respect it, though."],
     facts: ["Fun fact, the whole site turns to daylight at 8 AM. I had to sign something.", "The people at the bottom of the screen can see you too. Wave sometime.", "If you talk to Rex long enough he'll ask if you ate. He asks everybody. He asked me.", "King Vamp practices the wave. I pass his window."]
   };

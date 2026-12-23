@@ -545,3 +545,42 @@
   }
   window.VAMPD = { view: view, rows: rows };
 })();
+
+// preview only: the two shortcuts in the orange bar
+(function () {
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest('a[href="#try-boom"],a[href="#try-win"]');
+    if (!a) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (a.hash === "#try-boom") {
+      if (window.VAMPORB) VAMPORB.attack();
+      return;
+    }
+    var keep = ["vamp-bond", "vamp-social"];
+    try {
+      if (localStorage.getItem("vamp-before-win")) {
+        // second tap: put it back how it was
+        var old = JSON.parse(localStorage.getItem("vamp-before-win"));
+        localStorage.removeItem("vamp-before-win");
+        keep.forEach(function (k) {
+          if (old[k]) localStorage.setItem(k, old[k]);
+          else localStorage.removeItem(k);
+        });
+        location.reload();
+        return;
+      }
+      var now = {};
+      keep.forEach(function (k) {
+        now[k] = localStorage.getItem(k);
+      });
+      localStorage.setItem("vamp-before-win", JSON.stringify(now));
+    } catch (x) {}
+    if (window.VAMPS) VAMPS.badge("champion");
+    a.textContent = "Undo the win";
+  });
+  if (localStorage.getItem("vamp-before-win"))
+    document.querySelectorAll('a[href="#try-win"]').forEach(function (a) {
+      a.textContent = "Undo the win";
+    });
+})();

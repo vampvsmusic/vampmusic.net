@@ -311,6 +311,7 @@
     a.hit.type = "button";
     a.hit.setAttribute("aria-label", K.CAST[who].name + ". Tap to talk");
     a.hit.addEventListener("click", function () {
+      a.into = Date.now();
       poked(a);
     });
     ["pointerenter", "focus"].forEach(function (e) {
@@ -452,7 +453,7 @@
   fxi.onload = function () {
     fxok = true;
   };
-  fxi.src = "art/fx.png?v=20261235";
+  fxi.src = "art/fx.png?v=20261236";
   function feel(a, f, ms) {
     if (FX.indexOf(f) < 0) return;
     a.fx = { i: FX.indexOf(f), n: f, t: 0, ms: ms || 2400 };
@@ -668,6 +669,7 @@
         place(a);
         if (!a.peek) motes(a, dt);
       });
+    drawBeam(now, true);
     dust = dust.filter(function (p) {
       p.a -= dt * p.d;
       if (p.a <= 0) return false;
@@ -1199,10 +1201,13 @@
     hush(a);
     if (a.dead) return;
     var c = K.CAST[a.who],
-      b = el("div", "cw-say"),
+      b = el("div", "cw-say th"),
       nm = el("b", "", c.name + " "),
+      log = el("div", "cw-log"),
+      m = el("div", "cw-m"),
       tx = el("p"),
-      x = el("button", "cw-x", "✕");
+      x = el("button", "cw-x", "✕"),
+      th = threadOf(a);
     x.type = "button";
     x.setAttribute("aria-label", "Send them off");
     b.dataset.who = a.who;
@@ -1216,11 +1221,22 @@
       cast.slice().forEach(leave);
       quietTo = Date.now() + 90000;
     });
-    b.appendChild(nm);
-    b.appendChild(tx);
-    b.appendChild(x);
+    // it reads like a text thread: theirs white on the left, yours blue on the right. The last few stay up
+    var hd = el("div", "cw-h");
+    hd.appendChild(nm);
+    hd.appendChild(x);
+    b.appendChild(hd);
+    th.slice(-3).forEach(function (q) {
+      var o = el("div", "cw-m old" + (q.me ? " me" : ""));
+      o.appendChild(el("p", "", q.t));
+      log.appendChild(o);
+    });
+    m.appendChild(tx);
+    log.appendChild(m);
+    b.appendChild(log);
     layer.appendChild(b);
     a.say = b;
+    if (text !== "...") th.push({ t: text });
     a.steps = a.steps.filter(function (s) {
       return s.began && s.tick;
     });
@@ -1234,19 +1250,29 @@
       if (!a.after) return;
       clearTimeout(a.after);
       a.after = 0;
+      if (re) {
+        // you get to say something back
+        var r = re;
+        re = null;
+        if (arrow) arrow.remove();
+        b.classList.remove("can", "done");
+        converse(a, b, r, done);
+        return;
+      }
       if (done) done();
       else hush(a);
     }
+    var re = opt.re || null;
     if (!opt.pick && text !== "...") {
       arrow = el("button", "cw-n");
       arrow.type = "button";
-      arrow.setAttribute("aria-label", opt.more ? "Next line" : "Okay");
+      arrow.setAttribute("aria-label", opt.more ? "Next line" : opt.re ? "Answer" : "Okay");
       arrow.appendChild(el("i"));
       arrow.addEventListener("click", function (e) {
         e.stopPropagation();
         next();
       });
-      b.appendChild(arrow);
+      m.appendChild(arrow);
       b.classList.add("can");
       b.addEventListener("click", function (e) {
         if (e.target === x || e.target.closest(".cw-r")) return;
@@ -1254,6 +1280,8 @@
       });
     }
     a.next = next;
+    // the page only dims once you're in it. Somebody asking you something out of nowhere doesn't take the page away
+    if (Date.now() - (a.into || 0) < 60000 && (opt.pick || opt.solo)) scene(true);
     if (window.VAMPB) {
       var rel = VAMPB.line(a.who);
       if (rel) nm.appendChild(rel);
@@ -1268,6 +1296,11 @@
       if (!a.leaving && !a.steps.length) play(a, a.peek ? "idle" : rest(a));
       if (opt.pick) {
         answers(a, b, opt.pick, done);
+        return;
+      }
+      if (opt.re && opt.solo && opt.now) {
+        // they stopped for you: the answers come up by themselves
+        a.after = setTimeout(next, CALM ? 0 : 420);
         return;
       }
       a.after = setTimeout(
@@ -1302,7 +1335,7 @@
       if (n >= text.length) finish();
     }, c.speed);
   }
-  function tellAll(a, list, moods, done) {
+  function tellAll(a, list, moods, done, re) {
     // a few lines in a row. The arrow, or tapping them, goes to the next one
     var i = 0;
     a.told = true;
@@ -1317,8 +1350,101 @@
       }
       a.till = Date.now() + 60000;
       var last = i === list.length - 1;
-      speak(a, list[i++], step, { solo: true, more: !last, mood: moods && moods[i - 1] });
+      speak(a, list[i++], step, {
+        solo: true,
+        more: !last,
+        mood: moods && moods[i - 1],
+        re: last ? re : null,
+        now: last && !!re,
+      });
     })();
+  }
+  // ---------- the thread ----------
+  function threadOf(a) {
+    if (!a.th || Date.now() - (a.thAt || 0) > 45000) a.th = [];
+    a.thAt = Date.now();
+    return a.th;
+  }
+  function mine(a, text) {
+    // your side of it, in blue
+    a.into = Date.now();
+    threadOf(a).push({ t: text, me: true });
+    live.textContent = "You: " + text;
+  }
+  // the page dims and the bars come in while you're talking, like a scene
+  var cine = el("div", "cine"),
+    cineOff = 0;
+  cine.setAttribute("aria-hidden", "true");
+  document.body.appendChild(cine);
+  function scene(v) {
+    if (v) {
+      clearTimeout(cineOff);
+      cineOff = 0;
+      cine.classList.add("on");
+    } else if (!cineOff)
+      cineOff = setTimeout(function () {
+        cineOff = 0;
+        cine.classList.remove("on");
+      }, 700);
+  }
+  setInterval(function () {
+    if (
+      cine.classList.contains("on") &&
+      !cast.some(function (a) {
+        return a.say && a.say.classList.contains("th") && Date.now() - (a.into || 0) < 120000;
+      })
+    )
+      scene(false);
+  }, 500);
+  function typing(a, f) {
+    // three dots, then whatever they were going to say
+    if (a.dead) return;
+    if (CALM) {
+      f();
+      return;
+    }
+    speak(a, "...", f, { solo: true });
+  }
+  function shuffled(l) {
+    return l
+      .map(function (x) {
+        return [Math.random(), x];
+      })
+      .sort(function (p, q) {
+        return p[0] - q[0];
+      })
+      .map(function (x) {
+        return x[1];
+      });
+  }
+  // [what you say, trust, what they say back], three at a time (story-lines.js)
+  function converse(a, b, set, done) {
+    a.told = true;
+    b.classList.add("asks");
+    scene(true);
+    answers(a, b, shuffled(set), function (o) {
+      typing(a, function () {
+        var n = window.VAMPB ? VAMPB.reply(a.who, o[0], o[1]) : 0;
+        speak(
+          a,
+          o[2],
+          function () {
+            a.told = false;
+            if (done) done();
+            else hush(a);
+          },
+          { solo: true, mood: o[1] > 2 ? "heart" : o[1] < 0 ? "vein" : null, sealed: n },
+        );
+      });
+    });
+  }
+  function backFor(w) {
+    var l = (K.BACK || {})[w];
+    return l && window.VAMPB
+      ? deck(l, function (r) {
+          return r[0][0];
+        })
+      : null;
   }
   function talkFor(w) {
     var p = window.VAMPB ? VAMPB.pts(w) : 0,
@@ -1338,7 +1464,9 @@
     list.forEach(function (o) {
       var q = el("button", "", edited(o[0]));
       q.type = "button";
-      q.addEventListener("click", function () {
+      q.addEventListener("click", function (e) {
+        e.stopPropagation();
+        mine(a, edited(o[0]));
         hush(a);
         done(o);
       });
@@ -1379,7 +1507,7 @@
     });
   }
   function ask(t, way, a) {
-    if (!t) return false;
+    if (!t || struck()) return false;
     asked[t.id] = lastAsk = Date.now();
     store("vamp-asked", JSON.stringify(asked));
     a = a || enter(t.who, way || pick(["walk", "pop"]), 60000);
@@ -1413,9 +1541,9 @@
           if (window.VAMPB) VAMPB.answer(t, id, o);
           if (o[2]) act(o[2]);
           if (o[1])
-            setTimeout(function () {
-              node(o[1]);
-            }, 250);
+            typing(a, function () {
+              if (chat === me) node(o[1]);
+            });
           else {
             chat = null;
             a.till = Date.now() + 2500;
@@ -1609,12 +1737,17 @@
       })
     );
   }
+  function struck() {
+    // jets in the air. Nobody talks over that
+    return !!(window.VAMPORB && VAMPORB.mode() === "hit") || !!(window.VAMPFX && VAMPFX.busy());
+  }
   function ok() {
     var a = document.activeElement,
       p = document.getElementById("colors");
     return (
       mode !== "off" &&
       !locked() &&
+      !struck() &&
       document.visibilityState === "visible" &&
       !window.VAMPY.busy() &&
       !document.querySelector("dialog[open]") &&
@@ -1836,7 +1969,13 @@
             a.told = false;
             hush(a);
             feel(a, "gem", 2600);
-            a.till = Date.now() + 5000;
+            a.till = Date.now() + 12000;
+            // and since you're here
+            setTimeout(function () {
+              if (a.dead || a.leaving || a.say || locked()) return;
+              var nx = window.VAMPS && VAMPS.offer ? VAMPS.offer([a.who], true) : null;
+              if (nx) ask(nx, null, a);
+            }, 2900);
           },
           { mood: "ex", solo: true },
         );
@@ -1902,7 +2041,8 @@
       return;
     }
     var k = (a.turn = (a.turn || 0) + 1),
-      fav = window.VAMPS && VAMPS.offer && (k === 1 ? Math.random() < 0.35 : k % 3 === 0) ? VAMPS.offer([a.who]) : null;
+      fav = window.VAMPS && VAMPS.offer && (a.want || k % 3 === 0) ? VAMPS.offer([a.who], !!a.want) : null;
+    a.want = false;
     if (fav) {
       ask(fav, null, a);
       return;
@@ -1915,21 +2055,30 @@
     var tk = k > 1 || Math.random() < 0.5 ? talkFor(a.who) : null;
     if (tk) {
       whenReady(a, function () {
-        tellAll(a, tk.say, tk.mood, function () {
-          if (window.VAMPB) VAMPB.ev("talk-end", { who: a.who });
-        });
+        tellAll(
+          a,
+          tk.say,
+          tk.mood,
+          function () {
+            if (window.VAMPB) VAMPB.ev("talk-end", { who: a.who });
+            if (window.VAMPS && VAMPS.met) VAMPS.met(a.who);
+          },
+          tk.re,
+        );
       });
       return;
     }
-    var l = lineFor(a.doing && Math.random() < 0.6 ? a.doing : "poke", null, a.who) || lineFor("poke", null, a.who);
+    var l = lineFor(a.doing && Math.random() < 0.6 ? a.doing : "poke", null, a.who) || lineFor("poke", null, a.who),
+      br = Math.random() < 0.8 ? backFor(a.who) : null;
     whenReady(a, function () {
       speak(
         a,
         l ? l[2] : "Hm?",
         function () {
           hush(a);
+          if (window.VAMPS && VAMPS.met) VAMPS.met(a.who);
         },
-        { when: l ? l[1] : "poke", solo: true },
+        { when: l ? l[1] : "poke", solo: true, re: br, now: !!br },
       );
     });
   }
@@ -2369,6 +2518,13 @@
       w = pick((EV.up || {})[who] || ["Hey!"]);
     event = true;
     lastEvent = Date.now();
+    // whatever they were talking about can wait
+    chat = null;
+    cast.forEach(function (q) {
+      q.told = false;
+      if (q.say) hush(q);
+      if (q !== a && !q.leaving && !q.air) feel(q, "ex", 2200);
+    });
     a.steps = [];
     play(a, "look");
     a.till = Infinity;
@@ -2394,7 +2550,7 @@
           },
         };
         a.k = 1;
-        beam = { o: o, a: a };
+        beam = { o: o, a: a, y0: y0 };
         o.tap = function () {
           a.spin && a.spin.save();
         };
@@ -2484,25 +2640,15 @@
     return true;
   }
   var beam = null;
-  function drawBeam(now) {
-    if (!beam || beam.a.dead) return;
+  function drawBeam(now, front) {
+    if (!beam || beam.a.dead || !window.VAMPFX) return;
     var p = beam.o.at(),
       a = beam.a,
-      w0 = 16,
-      w1 = 74 * a.s,
-      y1 = Math.min(H, floorOf(a)),
-      n = 30,
-      c = window.VAMPT.rgb(window.VAMPT.get().wl).join(",");
-    for (var i = 0; i < n; i++) {
-      var k = i / n,
-        y = p[1] + 34 + (y1 - p[1] - 34) * k,
-        hh = (y1 - p[1] - 34) / n + 1,
-        ww = w0 + (w1 - w0) * k;
-      g.fillStyle =
-        "rgba(" + c + "," + (0.3 - 0.17 * k + ((i + Math.floor(now / 70)) % 5 === 0 ? 0.09 : 0)).toFixed(3) + ")";
-      g.fillRect(Math.round(p[0] - ww), Math.round(y), Math.round(ww * 2), Math.ceil(hh));
-    }
-    dirty.push([p[0] - w1 - 4, p[1], w1 * 2 + 8, y1 - p[1] + 8]);
+      w1 = 70 * a.s + 14,
+      y1 = Math.min(H, beam.y0 || floorOf(a)) + 4;
+    beam.k = Math.min(1, (beam.k || 0) + 0.035); // it opens, it doesn't just appear
+    VAMPFX.beam(g, p[0], p[1] + 26, y1, 12, w1, now, front, beam.k);
+    dirty.push([p[0] - w1 - 30, p[1] + 20, w1 * 2 + 60, y1 - p[1] + 30]);
   }
   function scoop(a) {
     // HALO or Vampy drops in, grabs them by the collar and carries them off the top of the screen
@@ -2637,8 +2783,53 @@
   setInterval(function () {
     cast.forEach(function (a) {
       if (a.owes && !a.fx && !a.say && !a.leaving) feel(a, "gem", 2300);
+      if (!a.owes && !a.peek && !a.leaving && window.VAMPS && VAMPS.wants) {
+        if (a.want == null) a.want = VAMPS.wants(a.who) && Math.random() < 0.7;
+        if (a.want && !a.fx && !a.say && !a.air) feel(a, "ex", 2300);
+      }
     });
   }, 2600);
+  // you played their kind of music: a hand comes out, and the number goes with it
+  K.shakeOn = function (a, n) {
+    if (a.dead || a.leaving || a.say || !window.VAMPB) return; // mid talk, the one by their name shakes instead
+    var d = el("div", "shk"),
+      h = head(a);
+    d.appendChild(VAMPB.hand(a.who));
+    if (n) d.appendChild(el("b", "", "+" + n));
+    d.style.left = Math.round(h.x) + "px";
+    d.style.top = Math.round(Math.max(barBottom() + 60, h.y - 14)) + "px";
+    layer.appendChild(d);
+    setTimeout(function () {
+      d.remove();
+    }, 2600);
+  };
+  window.addEventListener("vamp:tempo", function (e) {
+    if (e.detail === "incoming") {
+      // everybody shuts up and looks
+      chat = null;
+      cast.forEach(function (a) {
+        a.told = false;
+        if (a.say) hush(a);
+        if (!a.leaving && !a.air) feel(a, "q", 2200);
+      });
+      return;
+    }
+    // the planet just blew up. Somebody has to say something
+    var on = cast.filter(function (a) {
+      return !a.peek && !a.leaving && !a.air;
+    });
+    on.forEach(function (a) {
+      feel(a, "ex", 2400);
+    });
+    setTimeout(function () {
+      var a = on.filter(function (q) {
+        return !q.dead && !q.leaving && !q.say;
+      })[0];
+      if (!a || locked()) return;
+      var l = lineFor("boom", null, a.who);
+      if (l) speak(a, l[2], null, { mood: "sweat", solo: true });
+    }, 5200);
+  });
   K.near = function (who, text, mood) {
     var a = cast.filter(function (q) {
       return q.who === who && !q.peek && !q.leaving;
@@ -2673,7 +2864,10 @@
     if (a) a.see = Date.now();
   };
   K.askTree = function (t, a) {
-    return ask(t, null, a);
+    // you called them over, so they come straight up
+    var r = ask(t, "pop", a);
+    if (r && chat) chat.a.into = Date.now();
+    return r;
   };
   K.say = function (who, text, mood) {
     if (locked()) {

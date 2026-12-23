@@ -362,10 +362,15 @@
   document.body.appendChild(pod);
   function label() {
     var o2 = mode !== "in";
+    var no = mode === "gone";
     pod.classList.toggle("empty", o2);
-    pod.setAttribute("aria-label", o2 ? "Put " + NAME + " back" : "Let " + NAME + " out");
-    pod.title = o2 ? "put " + NAME + " back" : NAME;
-    ptx.textContent = o2 ? "put back" : "";
+    pod.classList.toggle("lost", no);
+    pod.setAttribute(
+      "aria-label",
+      no ? NAME + " got blown up. Back in a minute" : o2 ? "Put " + NAME + " back" : "Let " + NAME + " out",
+    );
+    pod.title = no ? "back in a minute" : o2 ? "put " + NAME + " back" : NAME;
+    ptx.textContent = no ? "brb" : o2 ? "put back" : "";
   }
   function home() {
     var r = pod.getBoundingClientRect();
@@ -399,7 +404,7 @@
     return true;
   }
   function putBack() {
-    if (mode === "in") return;
+    if (mode === "in" || mode === "gone" || mode === "hit") return;
     shutUp();
     grab = null;
     mode = "going";
@@ -435,7 +440,7 @@
   });
   var after = null;
   pod.addEventListener("click", function () {
-    if (force) return;
+    if (force || mode === "gone" || mode === "hit") return;
     if (mode === "in") letOut(true);
     else putBack();
   });
@@ -542,6 +547,129 @@
     };
     return true;
   }
+  // ---------- the hit: three jets find it, it blows up, it's gone for about a minute, then it puts itself back together ----------
+  var lost = 0; // when it comes back, 0 if it's here
+  function pixels() {
+    // the planet as it looks this second, one entry per pixel
+    var l = [];
+    px.forEach(function (p) {
+      var k = (p[1] * N + p[0]) * 4;
+      if (D[k + 3]) l.push([p[0] - C, p[1] - C, [D[k], D[k + 1], D[k + 2]]]);
+    });
+    return l;
+  }
+  function shake(n) {
+    var m = document.getElementById("main"),
+      t0 = performance.now();
+    if (!m) return;
+    (function tick(now) {
+      var k = 1 - (now - t0) / (260 + n * 45);
+      if (k <= 0) {
+        m.style.translate = "";
+        return;
+      }
+      m.style.translate =
+        Math.round((Math.random() * 2 - 1) * n * k) + "px " + Math.round((Math.random() * 2 - 1) * n * k) + "px";
+      requestAnimationFrame(tick);
+    })(t0);
+  }
+  function attack() {
+    if (!on || CALM || !window.VAMPFX || VAMPFX.busy() || force || grab || lost || (mode !== "in" && mode !== "out"))
+      return false;
+    close();
+    if (mode === "in") {
+      var h = home();
+      x = h[0];
+      y = h[1];
+      sc = 0.12;
+      out = false;
+    }
+    mode = "hit";
+    window.dispatchEvent(new CustomEvent("vamp:tempo", { detail: "incoming" }));
+    label();
+    var small = innerWidth < 700;
+    goTo([innerWidth * (small ? 0.5 : 0.57), innerHeight * (small ? 0.4 : 0.42)], 1.5, -90);
+    after = function () {
+      say.classList.add("mute");
+      tell(
+        ["Do you hear that?", "Hold on. Is that for me?", "Nobody move. I owe some people some gravity."][
+          Math.floor(Math.random() * 3)
+        ],
+        "",
+        null,
+      );
+      setTimeout(close, 2300);
+      VAMPFX.strike({
+        at: function () {
+          return [x, y + Math.sin(tt * 1.3) * 5];
+        },
+        r: R * Z() * 1.45,
+        px: Z() * 1.45,
+        pixels: pixels,
+        shake: shake,
+        hit: function () {
+          flash[0] = 1.3;
+          pop = 4;
+        },
+        boom: function () {
+          mode = "gone";
+          lost = Date.now() + 50000 + Math.random() * 25000;
+          label();
+          window.dispatchEvent(new CustomEvent("vamp:tempo", { detail: "boom" }));
+        },
+        end: function () {
+          sc = 0;
+          setTimeout(comeBack, Math.max(1000, lost - Date.now()));
+        },
+      });
+    };
+    return true;
+  }
+  function comeBack() {
+    if (!lost) return;
+    if (document.hidden || (window.VAMPY && VAMPY.busy()) || document.querySelector("dialog[open]")) {
+      setTimeout(comeBack, 4000);
+      return;
+    }
+    VAMPFX.gather({
+      at: home,
+      r: R * 0.9,
+      done: function () {
+        lost = 0;
+        mode = "in";
+        out = true;
+        label();
+        pop = 7;
+        flash[0] = 1.5;
+        setTimeout(function () {
+          if (mode !== "in" || !letOut(false)) return;
+          var f0 = after;
+          after = function () {
+            f0();
+            var g0 = window.VAMPS && VAMPS.tempoBack ? VAMPS.tempoBack() : null;
+            tell(g0 || "I'm fine. I do that. It's mostly for the exercise.", "", null);
+            setTimeout(function () {
+              if (mode === "out") putBack();
+            }, 7000);
+          };
+        }, 500);
+      },
+    });
+  }
+  // it happens by itself once in a while, or if you tell it to look behind it
+  var nextHit = Date.now() + 110000 + Math.random() * 70000;
+  setInterval(function () {
+    if (Date.now() < nextHit || document.hidden || Date.now() - still < 1500) return;
+    if (
+      tipOpen ||
+      (window.VAMPY && VAMPY.busy()) ||
+      document.querySelector("dialog[open],.cw-say") ||
+      (window.VAMPCREW && VAMPCREW.locked && VAMPCREW.locked()) ||
+      /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || "")
+    )
+      return;
+    if (attack()) nextHit = Date.now() + 14 * 60000 + Math.random() * 8 * 60000;
+  }, 3000);
   function fly(a, b, quick) {
     from = [x, y, x + (a - x) * 0.5 + (Math.random() - 0.5) * 220, y + (b - y) * 0.5 - 60 - Math.random() * 120];
     to = [a, b];
@@ -571,7 +699,8 @@
       }
     }
 
-    var want = mode === "going" ? 0.12 : near && mode === "out" ? 1.3 : 1;
+    var want =
+      mode === "going" ? 0.12 : mode === "hit" ? 1.45 : mode === "grab" ? 1.25 : near && mode === "out" ? 1.3 : 1;
     if (mode === "going" && to) sc += (Math.max(0.12, 1 - tm * 0.95) - sc) * Math.min(1, dt * 9);
     else if (mode === "in") sc = 0;
     else sc += (want - sc) * Math.min(1, dt * (near ? 9 : 3.2));
@@ -593,8 +722,8 @@
     last = now;
     if (document.hidden) return;
     var away = (window.VAMPY && VAMPY.busy()) || document.querySelector("dialog[open]");
-    box.classList.toggle("away", !force && (!!away || mode === "in"));
-    if (away && !force) {
+    box.classList.toggle("away", !force && ((!!away && mode !== "hit") || mode === "in" || mode === "gone"));
+    if (away && !force && mode !== "hit") {
       if (tipOpen) close();
       return;
     }
@@ -603,12 +732,32 @@
     if (acc > (mode === "in" && !force ? (near ? 0.05 : 0.14) : innerWidth < 700 ? 0.06 : 0.045)) {
       draw(CALM ? 0 : acc);
       acc = 0;
+      if (mode === "gone") wreck();
       if (mode === "in" || mode === "going") {
         pg.clearRect(0, 0, N, N);
         pg.drawImage(cv, 0, 0);
       }
     }
     if (tipOpen) seat();
+  }
+
+  function wreck() {
+    // its spot while it's gone: a little ring of rubble going around nothing
+    pg.clearRect(0, 0, N, N);
+    var th = VAMPT.get();
+    for (var k = 0; k < 40; k++) {
+      var a = k * 2.4 + tt * (0.5 + (k % 5) * 0.12),
+        r = 13 + (k % 7) * 2.4,
+        ex = Math.cos(a) * r,
+        ey = Math.sin(a) * r * 0.4;
+      pg.fillStyle = k % 4 === 0 ? "#fffaf4" : k % 2 ? th.light : th.vamp;
+      pg.fillRect(
+        Math.round(C + ex * 0.95 - ey * 0.31),
+        Math.round(C + ex * 0.31 + ey * 0.95),
+        1 + (k % 3),
+        1 + (k % 3),
+      );
+    }
   }
 
   // ---------- pointing things out ----------
@@ -673,14 +822,38 @@
   function hello() {
     var c = window.VAMPS && VAMPS.tempo ? VAMPS.tempo() : null;
     if (c) {
-      tell(c.say, c.cta, c.act, c.pick);
+      tell(c.say, c.cta, c.act, c.pick || (c.bare ? null : asks()));
       return;
     }
     var p = PILLARS[pil++ % PILLARS.length];
-    tell(p.say, p.cta, function () {
-      if (p.go) location.hash = "#" + p.go;
-      else document.getElementById(p.act).click();
-    });
+    tell(
+      p.say,
+      p.cta,
+      function () {
+        if (p.go) location.hash = "#" + p.go;
+        else document.getElementById(p.act).click();
+      },
+      asks(),
+    );
+  }
+  function asks() {
+    if (CALM) return null;
+    var l = [
+      [
+        "Look behind you",
+        function () {
+          setTimeout(attack, 250);
+        },
+      ],
+    ];
+    if (window.VAMPCREW && VAMPCREW.abduct && Object.keys(VAMPCREW.present()).length)
+      l.push([
+        "Take somebody",
+        function () {
+          setTimeout(VAMPCREW.abduct, 250);
+        },
+      ]);
+    return l;
   }
   function arrive() {
     if (!target || !target.isConnected) {
@@ -834,6 +1007,7 @@
   }
   window.VAMPORB = {
     pass: pass,
+    attack: attack,
     out: letOut,
     back: putBack,
     grab: borrow,

@@ -80,6 +80,7 @@ window.VAMPSHOP = {
     { id: "freelancer", name: "Freelancer", how: "Finished a side quest and got paid.", icon: "q" },
     { id: "fixer", name: "Fixer", how: "Five side quests. People know your name now.", icon: "steam", special: true },
     { id: "sky", name: "Good Hands", how: "Caught TEMPO.", icon: "spark", hidden: true },
+    { id: "heir", name: "Heir to the Crown", how: "Finished all eight of King Vamp's lessons.", icon: "crown", special: true },
     { id: "studio-b", name: "Key Holder", how: "Finished the main story. Studio B is yours.", icon: "crown", special: true },
     { id: "wish", name: "Make a Wish", how: "Caught a shooting star.", icon: "spark" },
     { id: "champion", name: "Champion", how: "Won a mission. King Vamp crowns you himself.", icon: "crown", special: true },
