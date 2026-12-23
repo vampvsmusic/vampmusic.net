@@ -43,14 +43,14 @@
   }
   function lerp(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
   function css(c, a) { return "rgba(" + (c[0] | 0) + "," + (c[1] | 0) + "," + (c[2] | 0) + "," + (a == null ? 1 : a) + ")"; }
-  var W3 = [255, 255, 255];
+  var W3 = [255, 255, 255], DAY = false; // W3 is "brightest": white at night, near black in light mode
 
   // soft round glow, drawn once per colour and stamped with "lighter" so overlaps get brighter
   var glows = {};
   function glow(c) {
     var k = c.join(); if (glows[k]) return glows[k];
     var g = document.createElement("canvas"), x = g.getContext("2d"), f = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.width = g.height = 128;
-    f = x.createRadialGradient(64, 64, 0, 64, 64, 64); f.addColorStop(0, "rgba(255,255,255,1)"); f.addColorStop(.16, css(lerp(c, W3, .55), .95)); f.addColorStop(.42, css(c, .42)); f.addColorStop(1, css(c, 0));
+    f = x.createRadialGradient(64, 64, 0, 64, 64, 64); f.addColorStop(0, DAY ? css(c, 1) : "rgba(255,255,255,1)"); f.addColorStop(.16, css(lerp(c, W3, DAY ? .1 : .55), .95)); f.addColorStop(.42, css(c, .42)); f.addColorStop(1, css(c, 0));
     x.fillStyle = f; x.fillRect(0, 0, 128, 128); return glows[k] = g;
   }
   window.addEventListener("vampcolor", function () { glows = {}; });
@@ -64,7 +64,12 @@
     sr.setAttribute("aria-live", "polite"); cv.setAttribute("aria-hidden", "true");
     pad.tabIndex = 0; pad.setAttribute("role", "group");
     pad.setAttribute("aria-label", "Vote on " + o.title + ". Left and right arrows pick a spot in the song, up votes LIGHT, down votes VAMP, Enter plays from there.");
-    pad.appendChild(cv); box.appendChild(pad); box.appendChild(tug); [nl, say, nv].forEach(function (e) { bar.appendChild(e); }); box.appendChild(bar); box.appendChild(sr);
+    function edge(up) { // a real button on each side: votes on the part that's playing right now
+      var b = document.createElement("button"), i = document.createElement("img"), t = document.createElement("span"); b.type = "button"; b.className = "wv-side " + (up ? "l" : "v"); i.alt = ""; i.width = i.height = 26; i.src = "art/" + (up ? "starmini" : "wingmini") + ".png?v=20261229"; t.textContent = "+1";
+      b.setAttribute("aria-label", (up ? "Vote light" : "Vote vamp") + " on the part that's playing"); b.appendChild(i); b.appendChild(t);
+      b.addEventListener("click", function () { var n = o.now(), k = n.d && n.t ? Math.min(N - 1, Math.floor(n.t / n.d * N)) : pick; pick = k; vote(k, up); if (!n.on) o.play((k + .02) / N); sr.textContent = (up ? "Light" : "Vamp") + " at " + where(k); }); return b;
+    }
+    var row = document.createElement("div"); row.className = "wv-row"; row.appendChild(edge(true)); pad.appendChild(cv); row.appendChild(pad); row.appendChild(edge(false)); box.appendChild(row); box.appendChild(tug); [nl, say, nv].forEach(function (e) { bar.appendChild(e); }); box.appendChild(bar); box.appendChild(sr);
 
     var c = cv.getContext("2d"), w = 0, H = 0, hov = zeros(), heat = zeros(), hl = zeros(), hv = zeros(), balls = [], bits = [], flood = [0, 0], ring = [];
     var back = {}, sec = -1, side = 0, py = 0, pick = 0, down = false, timer = 0, hold = 0, jumped = -1, combo = 0, comboT = 0, me = { cv: cv, on: true, seen: false };
@@ -110,7 +115,8 @@
     function stamp(g, x, y, r, a) { c.globalAlpha = Math.max(0, Math.min(1, a)); c.drawImage(g, x - r, y - r, r * 2, r * 2); }
     function draw() {
       if (!w) return;
-      var th = window.VAMPT.get(), A = window.VAMPT.rgb(th.light), V = window.VAMPT.rgb(th.vamp), bg = window.VAMPT.rgb(th.bg), mid = H / 2, sw = w / N, now = o.now(), played = now.d ? now.t / now.d * N : -1;
+      var th = window.VAMPT.get(), A = window.VAMPT.rgb(th.wl), V = window.VAMPT.rgb(th.wv), bg = window.VAMPT.rgb(th.bg), mid = H / 2, sw = w / N, now = o.now(), played = now.d ? now.t / now.d * N : -1;
+      DAY = !!th.day; W3 = DAY ? [21, 12, 20] : [255, 255, 255];
       var ga = glow(A), gv = glow(V), mx = Math.max(1, Math.max.apply(null, v.L), Math.max.apply(null, v.V)), i;
       c.globalAlpha = 1; c.globalCompositeOperation = "source-over"; c.clearRect(0, 0, w, H);
       for (i = 0; i < N / B; i++) { // blocks behind the bars; the one under the mouse is a touch brighter
@@ -119,14 +125,15 @@
         c.fillStyle = css(V, .08 + .2 * flood[1] + (on && side < 0 ? .16 : 0)); c.fillRect(i * sw * B + 1, mid + 1, sw * B - 2, mid - 1);
       }
       for (i = 0; i < N; i++) {
-        var p = pk[i], h1 = hov[i], g = heat[i], ups = Math.sqrt(v.L[i] / mx), dns = Math.sqrt(v.V[i] / mx), lu = hl[i], ld = hv[i], dim = played >= i ? .12 : .42;
+        var p = pk[i], h1 = hov[i], g = heat[i], ups = Math.sqrt(v.L[i] / mx), dns = Math.sqrt(v.V[i] / mx), lu = hl[i], ld = hv[i], dim = (played >= i ? .34 : .68) - .62 * g; // dark until you come near, then the light follows you
+        var su = side >= 0 ? 1 : .45, sd = side <= 0 ? 1 : .45; // the side you are on lights up more
         var hu = (mid - 5) * Math.min(1, p * (.42 + .4 * ups + .14 * h1) + .34 * lu), hd = (mid - 5) * Math.min(1, p * (.42 + .4 * dns + .14 * h1) + .34 * ld);
-        var x = i * sw + (i % B === 0 ? 1.5 : .5), bw = Math.max(1, sw - (i % B === 0 || i % B === B - 1 ? 1.6 : 1)), up1 = sec === i && side > 0 ? 1 : 0, dn1 = sec === i && side < 0 ? 1 : 0;
+        var x = i * sw + (i % B === 0 ? 1.5 : .5), bw = Math.max(1, sw - (i % B === 0 || i % B === B - 1 ? 1.6 : 1)), up1 = sec === i && side > 0 ? 1 : 0, dn1 = sec === i && side < 0 ? 1 : 0, fat = h1 * 2.4; x -= fat / 2; bw += fat; // the bar under you swells
         // rest colour, then brighter while it cools, white only on the exact spot you're on and on fresh votes
-        c.fillStyle = css(lerp(lerp(lerp(A, bg, Math.max(0, dim - .4 * ups - .4 * flood[0])), lerp(A, W3, .3), Math.max(g * .8, flood[0] * .55)), W3, Math.max(h1 * (up1 ? 1 : .35), lu))); c.fillRect(x, mid - 1 - hu, bw, hu);
-        c.fillStyle = css(lerp(lerp(lerp(V, bg, Math.max(0, dim - .4 * dns - .4 * flood[1])), lerp(V, W3, .26), Math.max(g * .8, flood[1] * .55)), W3, Math.max(h1 * (dn1 ? 1 : .35), ld))); c.fillRect(x, mid + 1, bw, hd);
+        c.fillStyle = css(lerp(lerp(lerp(A, bg, Math.max(0, dim - .22 * ups - .4 * flood[0])), lerp(A, W3, DAY ? .12 : .3), Math.max(g * .7 * su, flood[0] * .55)), W3, Math.max(h1 * (up1 ? 1 : .35), lu))); c.fillRect(x, mid - 1 - hu, bw, hu);
+        c.fillStyle = css(lerp(lerp(lerp(V, bg, Math.max(0, dim - .22 * dns - .4 * flood[1])), lerp(V, W3, DAY ? .12 : .26), Math.max(g * .7 * sd, flood[1] * .55)), W3, Math.max(h1 * (dn1 ? 1 : .35), ld))); c.fillRect(x, mid + 1, bw, hd);
       }
-      c.globalCompositeOperation = "lighter";
+      c.globalCompositeOperation = DAY ? "source-over" : "lighter";
       for (i = 0; i < N; i++) { // bloom off freshly voted bars
         if (hl[i] > .04) stamp(ga, (i + .5) * sw, mid * .55, 14 + 46 * hl[i], hl[i] * .5);
         if (hv[i] > .04) stamp(gv, (i + .5) * sw, mid * 1.45, 14 + 46 * hv[i], hv[i] * .62);
@@ -138,10 +145,10 @@
       bits.forEach(function (q) { stamp(q.up ? ga : gv, q.x, q.y, q.s, q.a); });
       balls.forEach(function (q) { var g2 = q.up ? ga : gv, r = 15 + 13 * q.t; stamp(g2, q.x, q.y, r * 2.4, .55); stamp(g2, q.x, q.y, r, 1); stamp(g2, q.x, q.y + (q.y0 - q.y) * .3, r * .8, .5); });
       c.globalAlpha = 1; c.globalCompositeOperation = "source-over";
-      if (now.d && (now.t || now.on)) { c.fillStyle = "#fff"; c.fillRect(now.t / now.d * w - 1, 0, 2, H); }
+      if (now.d && (now.t || now.on)) { c.fillStyle = css(W3); c.fillRect(now.t / now.d * w - 1, 0, 2, H); }
       if (sec >= 0) { // small white square on the exact spot, with its time
-        var cx = (sec + .5) * sw, sq = Math.max(7, Math.round(sw + 2)), cy = Math.max(sq, Math.min(H - sq, Math.round(py / 4) * 4)); cy = side > 0 ? Math.min(cy, mid - sq / 2 - 2) : Math.max(cy, mid + sq / 2 + 2);
-        c.fillStyle = "rgba(255,255,255,.28)"; c.fillRect(cx - .5, side > 0 ? 0 : mid, 1, mid);
+        var cx = (sec + .5) * sw, sq = Math.max(12, Math.round(sw + 6)), cy = Math.max(sq, Math.min(H - sq, Math.round(py / 4) * 4)); cy = side > 0 ? Math.min(cy, mid - sq / 2 - 2) : Math.max(cy, mid + sq / 2 + 2);
+        c.fillStyle = css(W3, .28); c.fillRect(cx - .5, side > 0 ? 0 : mid, 1, mid);
         c.fillStyle = "#0A0A0C"; c.fillRect(cx - sq / 2 - 1.5, cy - sq / 2 - 1.5, sq + 3, sq + 3); c.fillStyle = "#fff"; c.fillRect(cx - sq / 2, cy - sq / 2, sq, sq);
         c.font = '700 11px "JB", monospace'; c.textBaseline = "top"; var word = (side > 0 ? "LIGHT " : "VAMP ") + where(sec), tw = c.measureText(word).width, tx = Math.min(w - tw - 6, Math.max(6, cx - tw / 2)), ty = side > 0 ? 5 : H - 17;
         c.fillStyle = css(bg, .88); c.fillRect(tx - 5, ty - 4, tw + 10, 19); c.fillStyle = side > 0 ? css(lerp(A, W3, .3)) : css(lerp(V, W3, .5)); c.fillText(word, tx, ty);
@@ -152,9 +159,10 @@
       for (i = 0; i < N; i++) {
         var to = sec < 0 ? 0 : i === sec ? 1 : Math.abs(i - sec) === 1 ? .3 : 0, d = to - hov[i];
         hov[i] = REDUCE ? to : hov[i] + d * (1 - Math.exp(-dt * (d > 0 ? 30 : 6)));    // in fast, out soft
-        if (to) heat[i] = Math.max(heat[i], to); else heat[i] *= REDUCE ? 0 : Math.exp(-dt * 1.1); // colour lingers after the white
+        var near = sec < 0 ? 0 : Math.pow(Math.max(0, 1 - Math.abs(i - sec) / 15), 1.5);
+        if (near) { if (near > heat[i]) { heat[i] = REDUCE ? near : heat[i] + (near - heat[i]) * (1 - Math.exp(-dt * 16)); busy = busy || near - heat[i] > .01; } else heat[i] = Math.max(near, heat[i] * Math.exp(-dt * 1.6)); } else heat[i] *= REDUCE ? 0 : Math.exp(-dt * 1.1); // colour lingers after the white
         hl[i] *= Math.exp(-dt * 2.6); hv[i] *= Math.exp(-dt * 2.6);
-        if (Math.abs(d) > .004 || (!to && heat[i] > .01) || hl[i] > .01 || hv[i] > .01) busy = true;
+        if (Math.abs(d) > .004 || (heat[i] > near + .01) || hl[i] > .01 || hv[i] > .01) busy = true;
       }
       flood[0] *= Math.exp(-dt * 1.9); flood[1] *= Math.exp(-dt * 1.9);
       balls = balls.filter(function (q) { q.t += dt / .17; if (q.t >= 1) { burst(q.i, q.up); return false; } q.y = q.y0 + (H / 2 - q.y0) * q.t * q.t; return true; });
@@ -212,7 +220,8 @@
     Object.keys(store).forEach(function (id) {
       var s = store[id]; if (!s.dirty) return;
       var body = { p_upload: id, p_light: s.pl, p_vamp: s.pv }; s.pl = zeros(); s.pv = zeros(); s.dirty = false;
-      fetch(cfg.api + "rpc/wave_tap", { method: "POST", keepalive: true, headers: { apikey: cfg.key, "Content-Type": "application/json" }, body: JSON.stringify(body) }).catch(function () {});
+      fetch(cfg.api + "rpc/wave_tap", { method: "POST", keepalive: true, headers: { apikey: cfg.key, "Content-Type": "application/json" }, body: JSON.stringify(body) }).then(function (r) { if (!r.ok && r.status !== 404) throw r.status; }).catch(function () { // keep them and try again later
+        for (var i = 0; i < N; i++) { s.pl[i] += body.p_light[i]; s.pv[i] += body.p_vamp[i]; } s.dirty = true; clearTimeout(tm); tm = setTimeout(flush, 20000); });
     });
   }
   window.addEventListener("pagehide", flush);

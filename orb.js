@@ -1,0 +1,106 @@
+// TEMPO: the ball of light that floats around the site. A small storm planet made of music: staff lines for rings,
+// notes and the six things VAMP is about in orbit, and every so often King Vamp's or Chief Rex's face rolls through the clouds.
+// It drifts, it keeps time with whatever is playing, and it goes and points at things you haven't tried yet.
+(function () {
+  "use strict";
+  var CALM = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches, NAME = "TEMPO", N = 104, C = 52, R = 19;
+  function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+  function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x) e.textContent = x; return e; }
+  // the pillars: tap it and it tells you one, then takes you there
+  var PILLARS = [
+    { id: "music", say: "Music. It starts with one song or one beat.", go: "feed", cta: "hear what's up" },
+    { id: "create", say: "Creation. You made something today. Show the rough one.", act: "up", cta: "upload it" },
+    { id: "video", say: "Video. People remember what they saw while they heard it. Post a frame of it.", act: "post", cta: "post it" },
+    { id: "listen", say: "Listening. Tap the part of a song that gets you. The artist sees it.", go: "feed", cta: "go listen" },
+    { id: "people", say: "People. Nobody up here did it alone.", go: "artists", cta: "meet somebody" },
+    { id: "compete", say: "Missions. One beat, one deadline, real money.", go: "missions", cta: "see what's open" }
+  ];
+  // what it points at on its own, once each, when you've been still for a bit
+  var TIPS = {
+    feed: [{ id: "play", hit: ".sv .fp", say: "Press play. I'll keep the time." }, { id: "wave", hit: ".wv-pad", say: "Go over the wave. It lights up where you are. Tap the part you love." }, { id: "sides", hit: ".wv-side", say: "Hands full? These two vote on whatever's playing right now." }],
+    news: [{ id: "next", hit: ".side .next", say: "There's money on this one." }, { id: "shift", hit: ".team .tm-f", say: "That's who's here right now. Tap a face and they'll come over." }],
+    missions: [{ id: "mission", hit: ".mbox", say: "Read the rules, grab the beat, come back with something." }],
+    artists: [{ id: "row", hit: ".ls a", say: "Open somebody's page. Their songs are in there." }], producers: [{ id: "row", hit: ".ls a", say: "Need a beat? Start with a person." }],
+    any: [{ id: "mode", hit: "#mode", say: "Star or wing. Pick who's winning." }]
+  };
+  // little pixel pictures
+  var GL = {
+    music: ["..www", "..w.w", "..w.w", "www.w", "www.."], create: ["....ww", "...www", "..www.", ".www..", "ww....", "w....."], video: ["wwww..", "wwww.w", "wwwwww", "wwww.w", "wwww.."],
+    listen: [".www.", "w...w", "w...w", "ww.ww", "ww.ww"], people: [".w..w.", "wwwwww", ".w..w.", "wwwwww", "wwwwww"], compete: ["..w..", "wwwww", ".www.", ".w.w.", "w...w"]
+  };
+  var FACE = {
+    king: ["....w....w....w....", "...www..www..www...", "...wwwwwwwwwwwww...", "...wwwwwwwwwwwww...", "...................", ".wwwwwwww.wwwwwwww.", ".w..ww..www..ww..w.", ".w..ww..w.w..ww..w.", ".wwwwwwww.wwwwwwww.", "...................", "w.................w", ".ww.............ww.", "..wwww.......wwww..", "...w.wwwwwwwww.w...", "...w...w...w...w..."],
+    rex: ["...wwwwwwww........", "..wwwwwwwwwww......", ".w.w.w.w.w.www.....", "...................", ".wwwwwwwwwwwwww....", ".w....ww.w...ww....", ".ww...ww.ww..ww....", "..wwwww...wwww.....", "................ww.", "wwwwwwwwwwwwwwwwwww", "w.w.w.w.w.w.w.w.w.w", "..................w", ".w.w.w.w.w.w.w.w.w.", ".wwwwwwwwwwwwwwwww."]
+  };
+  var on = store("vamp-orb") !== "0", box = el("button", "orb"), cv = el("canvas"), g = cv.getContext("2d"), ring = el("div", "orb-ring"), say = el("div", "orb-say"), line = el("p"), go = el("button", "orb-go"), hide = el("button", "cw-x", "✕"), live = el("span", "sr");
+  box.type = go.type = hide.type = "button"; box.setAttribute("aria-label", NAME + ". Tap to hear what VAMP is about"); hide.setAttribute("aria-label", "Close"); cv.width = cv.height = N; cv.setAttribute("aria-hidden", "true"); ring.setAttribute("aria-hidden", "true"); live.setAttribute("aria-live", "polite");
+  box.appendChild(cv); say.appendChild(el("b", "", NAME)); say.appendChild(line); say.appendChild(go); say.appendChild(hide); say.hidden = ring.hidden = true; [ring, box, say, live].forEach(function (e) { document.body.appendChild(e); });
+
+  // sphere lookup, worked out once
+  var px = [], i, j; for (j = -R; j <= R; j++) for (i = -R; i <= R; i++) { var q = i * i + j * j; if (q <= R * R + 4) { var z = Math.sqrt(Math.max(0, R * R - q)); px.push([C + i, C + j, Math.atan2(i, z || .01), Math.asin(Math.max(-1, Math.min(1, j / R))), z / R]); } }
+  var img = g.createImageData(N, N), D = img.data, rot = 0, flash = [0, 0], bolt = 0, face = null, faceAt = 4, faceNo = 0, tt = 0, x = innerWidth + 120, y = innerHeight * .3, from = null, to = null, tm = 0, dur = 1, rest = 0, target = null, tipOpen = false, pil = Math.floor(Math.random() * 6), still = Date.now(), last = 0, acc = 0, trail = 0, sparks = [], pop = 0;
+  for (i = 0; i < 26; i++) sparks.push([Math.random() * 6.28, 22 + Math.random() * 27, .25 + Math.random() * .9, Math.random() * 1.2 - .6, Math.random() < .5]);
+  function put(a, b, c, al) { a |= 0; b |= 0; if (a < 0 || b < 0 || a >= N || b >= N) return; var k = (b * N + a) * 4; if (al < 1 && D[k + 3]) { D[k] += (c[0] - D[k]) * al; D[k + 1] += (c[1] - D[k + 1]) * al; D[k + 2] += (c[2] - D[k + 2]) * al; D[k + 3] = 255; } else { D[k] = c[0]; D[k + 1] = c[1]; D[k + 2] = c[2]; D[k + 3] = 255 * al; } }
+  function glyph(rows, a, b, c, al) { for (var v = 0; v < rows.length; v++) for (var u = 0; u < rows[v].length; u++) if (rows[v][u] === "w") put(a + u, b + v, c, al); }
+  function mix(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
+  function draw(dt) {
+    var th = VAMPT.get(), A = VAMPT.rgb(th.light), V = VAMPT.rgb(th.vamp), day = window.VAMPCREW && VAMPCREW.shift ? VAMPCREW.shift() === "day" : false, b = window.VAMPBEAT ? VAMPBEAT() : null, beat = b ? Math.max(0, 1 - (b.phase % 1) * 3) : 0, dark = [16, 7, 22], white = [255, 250, 244];
+    var pal = day ? [mix(dark, V, .25), mix(V, A, .3), mix(V, A, .75), A, mix(A, white, .7)] : [mix(dark, V, .15), mix(dark, V, .6), V, mix(V, A, .55), mix(A, white, .5)];
+    tt += dt * (1 + beat * 1.6 + flash[0] + flash[1]); rot += dt * (.42 + beat * .8 + pop); D.fill(0); bolt -= dt; if (bolt < -2.6 - Math.random() * 5) bolt = .16; pop *= Math.exp(-dt * 2.5);
+    faceAt -= dt; if (faceAt < 0 && !face) { faceNo++; var boss = day ? "rex" : "king", other = day ? "king" : "rex"; face = { m: FACE[faceNo % 3 ? boss : other], x: -1.9 }; } if (face) { face.x += dt * (Math.abs(face.x) < .5 ? .28 : .75); if (face.x > 1.9) { face = null; faceAt = 7 + Math.random() * 8; } }
+    var tilt = .32, k, p;
+    function orbit(front) { // five staff lines around it, notes riding on them
+      for (var s = 0; s < 5; s++) { var rx = 31 + s * 2.6, ry = 7 + s * 1.5, c = s % 2 ? A : V; for (var a = 0; a < 210; a++) { var an = a / 210 * 6.283; if ((Math.sin(an) > 0) !== front) continue; var ex = Math.cos(an) * rx, ey = Math.sin(an) * ry + Math.sin(an * 3 + tt * 2 + s) * (.6 + beat * 1.6); if ((a + Math.floor(tt * 14)) % 9 === 0) continue; put(C + ex * Math.cos(tilt) - ey * Math.sin(tilt), C + ex * Math.sin(tilt) + ey * Math.cos(tilt), c, front ? .85 : .4); } }
+      for (var n = 0; n < 6; n++) { var t = tt * .55 + n * 1.047; if ((Math.sin(t) > 0) !== front) continue; var u = Math.cos(t) * (34 + n % 3 * 2.5), w = Math.sin(t) * (9 + n % 3 * 1.5), gx = C + u * Math.cos(tilt) - w * Math.sin(tilt), gy = C + u * Math.sin(tilt) + w * Math.cos(tilt); var id = PILLARS[n].id, G = n % 2 ? GL[id] : GL[id]; for (k = 0; k < 4; k++) glyph(G, gx - 3 + [1, -1, 0, 0][k], gy - 3 + [0, 0, 1, -1][k], [10, 5, 14], front ? 1 : .6); glyph(G, gx - 3, gy - 3, front ? white : mix(A, dark, .35), 1); }
+    }
+    orbit(false);
+    for (k = 0; k < px.length; k++) { // the storm
+      p = px[k]; var lon = p[2] + rot, lat = p[3] + .22 * p[2], sw = Math.sin(lon * 2 + lat * 3 + tt * .5), v = Math.sin(lat * 7.5 + 1.7 * sw + tt * .35) + .55 * Math.sin(lon * 5 - tt * 1.1 + lat * 9 + sw * 2) + (p[4] - .55) * 1.5 - (p[2] > .5 ? .5 : 0) + beat * .8 + flash[0] * 1.6;
+      if (face) { var fx = Math.round((p[2] - face.x) / 1.75 * 19 + 9.5), fy = Math.round(p[3] / 1.75 * 15 + 7.5), row = face.m[fy]; if (row && row[fx] === "w") v += 2.6; else if (row && fx >= 0 && fx < 19) v -= .9; }
+      var q = Math.max(0, Math.min(4, Math.floor((v + 1.6) * 1.25 + ((p[0] + p[1]) % 2 ? .35 : 0)))), c = pal[q]; if (flash[1] > .05) c = mix(c, V, flash[1] * .6); put(p[0], p[1], c, 1);
+    }
+    for (k = 0; k < 100; k++) { var an = k / 100 * 6.283; put(C + Math.cos(an) * (R + 1.2), C + Math.sin(an) * (R + 1.2), k % 2 ? A : mix(A, white, .5), .8); if (k % 2) put(C + Math.cos(an) * (R + 3 + beat * 2), C + Math.sin(an) * (R + 3 + beat * 2), day ? A : V, .5); }
+    if (bolt > 0) { var bx = C - 8 + Math.sin(tt * 40) * 6, by = C - R + 4; for (k = 0; k < 24; k++) { put(bx, by, white, 1); put(bx + 1, by, A, 1); by++; bx += [1, -1, 0, 2, -2, 1][(k * 7 + (tt * 9 | 0)) % 6]; } }
+    orbit(true);
+    sparks.forEach(function (s) { s[0] += dt * s[2] * (1 + beat * 2); var r2 = s[1] + pop * 6, e = Math.sin(s[0]) * r2 * .9; put(C + Math.cos(s[0]) * r2, C + e * Math.cos(s[3]) + Math.cos(s[0]) * s[3] * 8, s[4] ? A : V, .5 + .5 * Math.abs(Math.sin(s[0] * 5))); });
+    flash[0] *= Math.exp(-dt * 2.4); flash[1] *= Math.exp(-dt * 2.4); g.putImageData(img, 0, 0);
+  }
+
+  // ---------- drifting ----------
+  function Z() { return innerWidth < 700 ? 1 : 1.75; }
+  function free(px2, py2) { var s = N * Z() * .7, bad = 0; document.querySelectorAll(".wv-pad,.btn,.fp,.cw-say,.vampy,.fake-in,.wv-side,h1,.lead,.path,h2,h3,.ls .nm,.hero,.hud,.md p").forEach(function (e) { var r = e.getBoundingClientRect(); bad += Math.max(0, Math.min(r.right, px2 + s / 2) - Math.max(r.left, px2 - s / 2)) * Math.max(0, Math.min(r.bottom, py2 + s / 2) - Math.max(r.top, py2 - s / 2)); }); return bad; }
+  function wander() { var best = null, W = innerWidth, H = innerHeight, sd = document.getElementById("side"), L = W > 768 && sd ? Math.max(0, sd.getBoundingClientRect().right) : 0; for (var n = 0; n < 9; n++) { var e = Math.random() < .72, a = e ? (Math.random() < .75 ? W - 60 * Z() : L + 60 * Z()) : L + (W - L) * (.2 + Math.random() * .6), b = H * (.2 + Math.random() * .5), c = free(a, b) + Math.random() * 900 + (Math.hypot(a - x, b - y) < 140 ? 5000 : 0); if (!best || c < best[2]) best = [a, b, c]; } fly(best[0], best[1]); rest = 9 + Math.random() * 11; }
+  function fly(a, b, quick) { from = [x, y, x + (a - x) * .5 + (Math.random() - .5) * 220, y + (b - y) * .5 - 60 - Math.random() * 120]; to = [a, b]; tm = 0; dur = Math.max(quick ? .9 : 2.6, Math.hypot(a - x, b - y) / (quick ? 620 : 190)); }
+  function move(dt) {
+    if (to) { tm = Math.min(1, tm + dt / dur); var e = tm < .5 ? 2 * tm * tm : 1 - Math.pow(-2 * tm + 2, 2) / 2, u = 1 - e; x = u * u * from[0] + 2 * u * e * from[2] + e * e * to[0]; y = u * u * from[1] + 2 * u * e * from[3] + e * e * to[1]; trail += dt; if (trail > .07 && window.VAMPCREW && VAMPCREW.spark) { trail = 0; VAMPCREW.spark(x + (Math.random() - .5) * 26, y + (Math.random() - .5) * 26); } if (tm >= 1) { to = null; if (target) arrive(); } }
+    else if (!target && !tipOpen) { rest -= dt; if (rest < 0) wander(); }
+    var z2 = Z(), bob = CALM ? 0 : Math.sin(tt * 1.3) * 5; box.style.transform = "translate(" + Math.round(x - N * z2 / 2) + "px," + Math.round(y - N * z2 / 2 + bob) + "px)";
+  }
+  function frame(now) {
+    if (!on) return; requestAnimationFrame(frame); var dt = Math.min(.1, (now - last) / 1000); last = now; if (document.hidden) return; var away = window.VAMPY && VAMPY.busy() || document.querySelector("dialog[open]"); box.classList.toggle("away", !!away); if (away) { if (tipOpen) close(); return; }
+    move(CALM ? 1 : dt); acc += dt; if (acc > (innerWidth < 700 ? .06 : .045)) { draw(CALM ? 0 : acc); acc = 0; } if (tipOpen) seat();
+  }
+
+  // ---------- pointing things out ----------
+  function seat() { var w = say.offsetWidth, h = say.offsetHeight, z2 = Z(), a = x + 40 * z2 + w < innerWidth - 8 ? x + 36 * z2 : Math.max(8, x - 36 * z2 - w), b = Math.max(8, Math.min(innerHeight - h - 8, y - h / 2)); if (innerWidth < 700) { a = Math.max(8, Math.min(innerWidth - w - 8, x - w / 2)); b = y + 46 + h < innerHeight ? y + 46 : y - 46 - h; } say.style.transform = "translate(" + Math.round(a) + "px," + Math.round(b) + "px)"; if (target && target.isConnected) { var r = target.getBoundingClientRect(), s = ring.style; s.left = r.left - 6 + "px"; s.top = r.top - 6 + "px"; s.width = r.width + 12 + "px"; s.height = r.height + 12 + "px"; } }
+  var act = null, shut = 0;
+  function tell(text, cta, f) { line.textContent = text; live.textContent = NAME + ": " + text; go.hidden = !cta; go.textContent = cta || ""; act = f; say.hidden = false; tipOpen = true; seat(); clearTimeout(shut); shut = setTimeout(close, 6500 + text.length * 30); }
+  function close() { clearTimeout(shut); say.hidden = ring.hidden = true; tipOpen = false; target = null; rest = 3; }
+  function arrive() { if (!target || !target.isConnected) { close(); return; } ring.hidden = false; pop = 2; tell(target.orbSay, "", null); }
+  function guide(e, text) { if (!on || !e) return false; close(); target = e; e.orbSay = text; var r = e.getBoundingClientRect(), z2 = Z(), a = r.right + 60 * z2 < innerWidth ? r.right + 44 * z2 : r.left - 60 * z2 > 0 ? r.left - 44 * z2 : Math.min(innerWidth - 40 * z2, r.right - 20), b = Math.max(70, Math.min(innerHeight - 60, r.top + Math.min(r.height / 2, 90))); if (innerWidth < 700) { a = innerWidth - 50; b = Math.min(innerHeight - 190, r.bottom + 44); var v = document.querySelector(".vampy"), vr = v && v.getBoundingClientRect(); if (vr && a > vr.left - 40 && b < vr.bottom + 40) a = 54; } fly(a, b, true); return true; }
+  function told() { try { return JSON.parse(store("vamp-orb-told") || "{}") || {}; } catch (e) { return {}; } }
+  function tip() {
+    if (!on || target || tipOpen || document.hidden || Date.now() - still < 9000 || window.VAMPY && VAMPY.busy() || document.querySelector("dialog[open],.cw-say") || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || "")) return;
+    var h = location.hash.slice(1) || "news", l = (TIPS[h] || []).concat(TIPS.any), t = told(), k = l.filter(function (q) { var e = document.querySelector(q.hit), r = e && e.getBoundingClientRect(); return !t[h + q.id] && !t["any" + q.id] && r && r.width && r.top > 40 && r.top < innerHeight - 60 && r.left >= 0 && r.right <= innerWidth + 2; })[0];
+    if (!k) return; t[(TIPS.any.indexOf(k) > -1 ? "any" : h) + k.id] = 1; store("vamp-orb-told", JSON.stringify(t)); still = Date.now() + 30000; guide(document.querySelector(k.hit), k.say);
+  }
+  setInterval(tip, 3000);
+  ["pointerdown", "keydown", "wheel", "touchstart"].forEach(function (e) { window.addEventListener(e, function (ev) { still = Math.max(still, Date.now()); if (target && !say.contains(ev.target) && !box.contains(ev.target)) close(); }, { passive: true }); });
+  box.addEventListener("click", function () { pop = 5; flash[0] = 1; if (target) { close(); return; } var p = PILLARS[pil++ % PILLARS.length]; to = null; tell(p.say, p.cta, function () { if (p.go) location.hash = "#" + p.go; else document.getElementById(p.act).click(); }); });
+  go.addEventListener("click", function () { var f = act; close(); if (f) f(); }); hide.addEventListener("click", close); document.addEventListener("keydown", function (e) { if (e.key === "Escape" && tipOpen) close(); });
+  window.addEventListener("vamp:moment", function (e) { var t = e.detail.type; if (t === "light" || t === "mode") flash[0] = 1.4; if (t === "vamp") flash[1] = 1.4; if (t === "vote") pop = Math.max(pop, .8); if (t === "sent") { pop = 6; flash[0] = 1.5; } });
+  window.addEventListener("resize", function () { if (!to) { x = Math.min(x, innerWidth - 40); y = Math.min(y, innerHeight - 40); } });
+  function set(v) { if (v === on) return; on = v; store("vamp-orb", v ? "1" : "0"); box.hidden = !v; if (v) { last = performance.now(); requestAnimationFrame(frame); } else close(); }
+  box.hidden = !on; if (on) { if (CALM) { x = innerWidth - 60 * Z(); y = innerHeight * .4; rest = 1e9; } requestAnimationFrame(function (n) { last = n; wander(); frame(n); }); }
+  window.VAMPORB = { name: NAME, on: function (v) { if (v !== undefined) set(v); return on; }, guide: guide, tip: tip, at: function () { return [x, y, target, tipOpen]; }, face: function (w) { face = { m: FACE[w], x: -.45 }; }, go: function (a, b) { fly(a, b, true); rest = 30; } };
+})();

@@ -7,7 +7,7 @@
   "use strict";
   // say = his line. go = channel he opens. hit = what he flies to and points at (first one on screen). mood = how he acts
   var TOUR = [
-    { say: "Yo. You woke me up. I'm Vampy, I run the night shift here. Want the quick tour?", mood: "wave" },
+    { say: "Yo. You woke me up. I'm Vampy, I work the door. Want the quick tour?", mood: "wave" },
     { go: "missions", hit: [".side .next", "#menu"], say: "Missions is where the money's at. Win cash in an Open Verse or a Beat-Off, and run quests in between." },
     { go: "feed", hit: [".wv-pad"], say: "Tap any spot on the wave and the song jumps there. Top half is LIGHT, bottom half is VAMP. Spam the part you love." },
     { go: "feed", hit: ["#up"], say: "Got something? Upload your song or beat right here. We check every one before it goes up." },
@@ -19,7 +19,7 @@
     { who: "vampy", mood: "wave", name: "VAMPY", say: "Yo. This is how quests work. Takes like 20 seconds." },
     { who: "girl", name: "VAMP GIRL", say: "First, claim your page. You get a code, you DM it to us from your Instagram. That's how you get your check.", demo: "claim" },
     { who: "rex", name: "CHIEF REX", say: "Artists. Drop your first song, then 3, then 5. Get one collab in there. One song counts a day, so don't dump them all at once.", demo: "songs" },
-    { who: "humpy", name: "KING HUMPY", say: "Producers. One beat a day counts. Five days in a week clears Night Shift. You get two days off. King's orders.", demo: "week" },
+    { who: "king", name: "KING VAMP", say: "Producers. One beat a day counts. Five days in a week clears Night Shift. You get two days off. King's orders.", demo: "week" },
     { who: "fang", name: "FANGS", say: "Clear a studio quest and you get a reward card with a one-time code. Screenshot it and send it when you book.", demo: "card" },
     { who: "vampy", mood: "money", name: "VAMPY", say: "Win a mission and you take the cash. That's it. Now go cook." }
   ];
@@ -27,13 +27,13 @@
   var FR = {"go":[[0,60],[1,60],[2,60],[3,60],[4,60],[5,60],[6,60],[1,60]],"drop":[[7,90],[8,90],[9,70],[10,70],[11,110],[12,80],[13,80]],"perch":[[14,80],[15,70],[16,70],[17,90],[18,200]],"hover_a":[[19,105],[20,105],[21,105],[22,105],[23,105],[24,105],[19,105],[20,105],[25,105],[22,105],[23,105],[24,105]],"hover_b":[[19,105],[20,105],[21,105],[22,105],[26,105],[27,105],[28,105],[29,105],[30,105],[31,105],[32,105],[33,105]],"hover_c":[[19,105],[20,105],[34,105],[35,105],[23,105],[36,105],[37,105],[38,105],[39,105],[22,105],[23,105],[24,105]],"talk_a":[[40,105],[41,105],[42,105],[43,105],[44,105],[45,105],[40,105],[46,105],[42,105],[43,105],[44,105],[45,105]],"talk_b":[[47,105],[48,105],[49,105],[50,105],[51,105],[52,105],[47,105],[48,105],[49,105],[50,105],[51,105],[52,105]],"talk_c":[[53,105],[54,105],[42,105],[55,105],[56,105],[57,105],[58,105],[59,105],[60,105],[61,105],[62,105],[63,105]],"side_in":[[64,90],[65,60],[66,70],[67,70]],"side_jab":[[68,115],[69,115],[68,115],[70,115],[68,115],[71,115],[72,115],[70,115]],"side_tap":[[73,90],[74,70],[75,90],[74,70],[72,170],[68,130],[68,130],[76,130]],"side_sweep":[[77,120],[78,120],[79,120],[80,120],[77,120],[78,120],[79,120],[80,120]],"side_hold":[[81,260],[82,260],[81,260],[83,340]],"up_in":[[64,90],[84,60],[85,70],[86,70]],"up_jab":[[87,115],[88,115],[87,115],[89,115],[87,115],[90,115],[91,115],[89,115]],"up_tap":[[92,90],[93,70],[94,90],[93,70],[91,170],[87,130],[87,130],[95,130]],"up_sweep":[[96,120],[97,120],[98,120],[99,120],[96,120],[97,120],[98,120],[99,120]],"up_hold":[[100,260],[101,260],[100,260],[102,340]],"down_in":[[64,90],[103,60],[104,70],[105,70]],"down_jab":[[106,115],[107,115],[106,115],[108,115],[106,115],[109,115],[110,115],[108,115]],"down_tap":[[111,90],[112,70],[113,90],[112,70],[110,170],[106,130],[106,130],[114,130]],"down_sweep":[[115,120],[116,120],[117,120],[118,120],[115,120],[116,120],[117,120],[118,120]],"down_hold":[[119,260],[120,260],[119,260],[121,340]],"wave":[[122,110],[123,110],[122,110],[123,110],[124,110],[125,110],[124,110],[125,110]],"hype":[[126,105],[127,105],[128,105],[129,105],[127,105],[128,105],[126,105],[128,105],[126,105],[127,105],[128,105],[129,105],[126,105],[126,105],[127,105],[128,105]],"money":[[130,95],[131,95],[132,95],[133,95],[134,95],[135,95],[136,95],[137,95]],"cape":[[19,320],[138,100],[139,60],[140,70],[141,500],[142,420],[143,260],[144,260],[145,200],[146,50],[147,70],[148,70],[149,120],[150,90],[149,560],[151,240],[152,100]],"bite":[[19,260],[153,200],[154,160],[155,70],[156,70],[157,60],[158,50],[159,50],[159,240],[160,60],[161,60],[159,160],[162,60],[163,60],[164,120],[165,120],[166,520]],"shock":[[167,70],[168,70],[167,70],[168,70],[169,200],[170,200]],"wake":[[171,220],[172,110],[173,260],[174,120],[175,320],[176,60],[177,60],[176,60],[177,60],[178,60],[179,70],[180,80],[181,90],[182,80],[183,90],[184,70],[181,130],[182,80],[183,90],[184,70],[181,130],[185,620],[186,420],[187,110],[18,110]],"bar":[[188,95],[189,95],[190,95],[191,95],[192,95],[193,95],[194,95],[195,95],[196,95],[197,95],[198,95],[199,95],[200,95],[201,95],[202,95],[178,60],[203,80],[181,420],[186,300]],"fly":[[204,75],[205,75],[206,75],[207,75],[208,75],[209,75],[210,75],[211,75],[212,75],[213,75],[214,75],[215,75],[216,75],[217,75],[218,75],[219,75]],"burst":[[171,240],[176,60],[177,60],[176,60],[177,60],[178,60],[179,70],[180,80],[181,90],[181,260],[185,520],[187,100],[220,500]],"sleep":[[221,170],[222,170],[223,170],[224,170],[225,170],[226,170],[227,170],[224,170],[228,170],[229,170],[230,170],[231,170]],"nod":[[232,260],[233,320],[234,130],[235,110],[236,110],[174,260]],"idle":[[237,140],[238,140],[220,140],[220,140],[239,90],[238,140],[220,140],[220,140],[240,140],[241,140],[242,140],[243,140],[237,140],[238,140],[220,140],[220,140]],"tap":[[244,70],[245,80]]};
   var TIPS = {"side":[6,46],"up":[19,3],"down":[20,83]}; // where his claw tip is in each pointing pose
   var STING = {"slam":[[0,200],[1,70],[2,70],[1,70],[2,70],[3,70],[4,110],[5,90],[6,90],[7,45],[8,75],[9,45],[10,75],[11,45],[12,75],[13,45],[14,75],[15,45],[16,75],[17,45],[18,75],[19,45],[20,75],[21,45],[22,75],[23,45],[24,75],[25,70],[26,140],[26,55],[26,55],[27,55],[28,55],[29,55],[30,55],[31,55],[32,55],[33,55],[34,55],[26,55],[35,420],[26,800]],"blood":[[0,200],[1,70],[2,70],[1,70],[2,70],[3,70],[4,110],[5,90],[6,90],[36,180],[36,80],[37,80],[38,80],[39,80],[40,80],[41,80],[42,80],[43,80],[44,80],[45,80],[46,80],[47,80],[47,80],[47,170],[25,70],[26,140],[26,55],[26,55],[27,55],[28,55],[29,55],[30,55],[31,55],[32,55],[33,55],[34,55],[26,55],[35,420],[26,800]],"squad":[[48,65],[49,65],[50,65],[51,65],[52,65],[53,65],[54,65],[55,65],[56,65],[57,65],[58,65],[59,65],[60,80],[61,80],[60,80],[62,70],[63,100],[64,100],[65,100],[66,100],[67,100],[68,70],[69,140],[70,60],[71,60],[72,60],[73,60],[74,60],[75,60],[76,60],[77,60],[78,420],[70,800]]};
-  var CASTROW = { girl: 0, humpy: 1, rex: 2, fang: 3, silver: 4, spirit: 5, dino: 6, dreads: 7 }, CASTCOLS = 19;
-  var CASTANIM = { // 0 rest, 1 bob, 2 blink, 3 talk, 4 talk low, 5 shine, 6 hop
-    c_idle: [[[0, 420], [1, 420], [0, 420], [1, 300], [2, 120]], [[0, 500], [5, 160], [0, 300], [1, 420], [2, 110], [0, 300]], [[1, 340], [0, 340], [1, 340], [5, 140], [0, 120], [5, 140], [0, 400]]],
-    c_talk: [[[3, 110], [0, 90], [4, 110], [1, 90]], [[3, 90], [4, 90], [0, 80], [6, 130], [0, 90]], [[4, 120], [1, 80], [3, 100], [0, 70], [3, 100], [2, 90]]]
+  var CASTROW = { girl: 0, king: 1, rex: 2, fang: 3, silver: 4, spirit: 5, dino: 6, dreads: 7 }, CASTCOLS = 47; // art/crew.png, 120x144 a frame
+  var CASTANIM = {
+    c_idle: [[[0, 240], [1, 240], [2, 240], [3, 240], [4, 130]], [[0, 300], [1, 240], [9, 500], [2, 240], [3, 240]], [[0, 240], [1, 240], [2, 240], [4, 120], [0, 240], [3, 240]]],
+    c_talk: [[[5, 120], [6, 100], [7, 120], [8, 100]], [[5, 100], [8, 90], [7, 130], [6, 110], [5, 100]], [[7, 120], [6, 90], [5, 110], [8, 100]]]
   };
   var ONCE = { wake: 1, nod: 1, drop: 1, perch: 1, tap: 1, side_in: 1, up_in: 1, down_in: 1, slam: 1, blood: 1, squad: 1 };
-  var VARY = { hover: ["hover_a", "hover_b", "hover_c"], talk: ["talk_a", "talk_b", "talk_c"], side: ["side_jab", "side_tap", "side_sweep"], up: ["up_jab", "up_tap", "up_sweep"], down: ["down_jab", "down_tap", "down_sweep"], sting: ["squad", "slam", "blood"], load: ["bar", "fly", "burst"] };
+  var VARY = { hover: ["hover_a", "hover_b", "hover_c"], talk: ["talk_a", "talk_b", "talk_c"], side: ["side_jab", "side_tap", "side_sweep"], up: ["up_jab", "up_tap", "up_sweep"], down: ["down_jab", "down_tap", "down_sweep"], sting: ["slam", "blood"], load: ["bar", "fly", "burst"] };
 
   var main = document.getElementById("main"), bar = document.querySelector(".top");
   if (!main || !bar) return;
@@ -50,10 +50,10 @@
     if (sheets[name]) return sheets[name];
     var s = sheets[name] = { img: new Image(), ok: false, w: w, h: h, cols: cols, wait: [] };
     s.img.onload = function () { s.ok = true; s.wait.forEach(function (f) { f(); }); s.wait = []; };
-    s.img.src = "art/" + name + ".png?v=20261228"; return s;
+    s.img.src = "art/" + name + ".png?v=20261229"; return s;
   }
   var S1 = sheet("vampy", 176, 96, 12);
-  function castSheet() { return sheet("cast", 72, 72, CASTCOLS); }
+  function castSheet() { return sheet("crew", 120, 144, CASTCOLS); }
   function stingSheet() { return sheet("sting", 300, 176, 8); }
   function Sprite(cls, w, h) {
     var c = el("canvas", cls), x = c.getContext("2d"), t = 0, run = 0;
@@ -96,8 +96,9 @@
   // ---------- logo intro ----------
   function sting(done) {
     var d = el("dialog", "stage sting"), s = Sprite("sting-pic", 300, 176), ended = false;
-    d.setAttribute("aria-label", "VAMP MUSIC"); d.appendChild(s.el);
-    function end() { if (ended) return; ended = true; s.stop(); d.classList.add("out"); setTimeout(function () { d.close(); d.remove(); if (done) done(); }, calm ? 0 : 380); }
+    d.setAttribute("aria-label", "VAMP MUSIC"); var st = el("img", "sting-star"); st.alt = ""; st.src = "art/star.png?v=20261229"; var bx = el("div", "sting-box"), sq = el("div", "sting-crew"); bx.appendChild(st); bx.appendChild(s.el); d.appendChild(bx); d.appendChild(sq);
+    var on = window.VAMPCREW && VAMPCREW.present ? Object.keys(VAMPCREW.present()) : ["girl", "king", "rex", "fang"], men = on.slice(0, innerWidth < 700 ? 3 : 5).map(function (w, i) { var c = Sprite("sting-man", 120, 144); c.el.style.animationDelay = .35 + i * .16 + "s"; sq.appendChild(c.el); c.cast(w, "idle"); return c; });
+    function end() { if (ended) return; ended = true; s.stop(); men.forEach(function (c) { c.stop(); }); d.classList.add("out"); setTimeout(function () { d.close(); d.remove(); if (done) done(); }, calm ? 0 : 380); }
     d.addEventListener("click", end); d.addEventListener("cancel", function (e) { e.preventDefault(); end(); }); d.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); end(); } });
     document.body.appendChild(d); d.showModal(); s.sting(vary("sting"), end);
   }
@@ -127,7 +128,7 @@
     function show(n) {
       if (n < 0) return; i = n; var q = QUESTS[i], bat = q.who === "vampy", k = 0;
       clearInterval(typing); if (sp) sp.stop();
-      sp = bat ? Sprite("cut-bat", 176, 96) : Sprite("cut-cast", 72, 72);
+      sp = bat ? Sprite("cut-bat", 176, 96) : Sprite("cut-cast", 120, 144);
       pic.textContent = ""; side.textContent = ""; pic.className = "cut-pic " + ["from-left", "from-right", "from-top"][Math.floor(Math.random() * 3)]; pic.appendChild(sp.el);
       d.dataset.who = q.who; if (q.demo) side.appendChild(demo(q.demo)); set.classList.toggle("solo", !q.demo);
       name.textContent = q.name; live.textContent = q.name + ": " + q.say; line.textContent = "";

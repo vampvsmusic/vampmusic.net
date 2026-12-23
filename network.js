@@ -65,10 +65,12 @@
     upload_types: "slug,label,accepted_mime,max_mb,fields,sort_order",
     quests: "slug,role,title,how,metric,goal,reward,reward_kind,reward_live,sort_order"
   };
+  function soft(p, old) { return p.catch(function () { return old; }); } // one slow table shouldn't take the whole site down: keep what we had
   function get(table, query) {
+    var stop = window.AbortController ? new AbortController() : null, tm = setTimeout(function () { if (stop) stop.abort(); }, 15000);
     return fetch(API + table + "?select=" + COLS[table] + (query ? "&" + query : ""), {
-      headers: { apikey: C.publishableKey, Accept: "application/json" }
-    }).then(function (r) { if (!r.ok) throw new Error(table + " " + r.status); return r.json(); });
+      headers: { apikey: C.publishableKey, Accept: "application/json" }, signal: stop ? stop.signal : undefined
+    }).then(function (r) { clearTimeout(tm); if (!r.ok) throw new Error(table + " " + r.status); return r.json(); });
   }
   function profiles() { // the ✓ column is newer than the first database version: load without it if it's missing
     var q = "order=featured.desc,sort_order,display_name";
@@ -88,11 +90,11 @@
       get("folders", "order=sort_order"),
       profiles(),
       get("missions", "order=closes_at.desc"),
-      get("uploads", "order=created_at.desc&limit=500"),
-      get("posts", "order=created_at.desc&limit=200"),
-      get("announcements", "order=pinned.desc,published_at.desc&limit=100"),
-      get("terms_versions", "is_current=eq.true&limit=1"),
-      get("upload_types", "order=sort_order"),
+      soft(get("uploads", "order=created_at.desc&limit=500"), D.uploads),
+      soft(get("posts", "order=created_at.desc&limit=200"), D.posts),
+      soft(get("announcements", "order=pinned.desc,published_at.desc&limit=100"), D.news),
+      soft(get("terms_versions", "is_current=eq.true&limit=1"), D.terms ? [D.terms] : []),
+      soft(get("upload_types", "order=sort_order"), D.types),
       quests()
     ]).then(function (r) {
       D.folders = r[0]; D.profiles = r[1]; D.missions = r[2]; D.uploads = r[3]; D.posts = r[4];
@@ -119,8 +121,12 @@
       h("small", { text: open.length ? money(open.reduce(function (n, m) { return n + m.payout_cents; }, 0)) + " up for grabs" : "win cash, level up" })));
     D.folders.forEach(function (f) { if (!MERGED[f.slug] && f.slug !== "missions") (groups[f.section] = groups[f.section] || []).push(f); });
     Object.keys(groups).forEach(function (sec) {
-      side.appendChild(h("h2", { text: sec }));
-      var ul = h("ul");
+      var shut = foldState()[sec] === 1, id = "fold-" + sec.replace(/\W+/g, "-");
+      side.appendChild(h("h2", null, h("button", { class: "fold", type: "button", "aria-expanded": shut ? "false" : "true", "aria-controls": id, on: { click: function () {
+        var st = foldState(), on = this.getAttribute("aria-expanded") === "true"; this.setAttribute("aria-expanded", on ? "false" : "true"); $(id).hidden = on; st[sec] = on ? 1 : 0;
+        try { localStorage.setItem("vamp-folds", JSON.stringify(st)); } catch (e) {}
+      } }, text: sec })));
+      var ul = h("ul", { id: id, hidden: shut });
       groups[sec].forEach(function (f) {
         var cur = route.folder === f.slug;
         ul.appendChild(h("li", null, h("a", { href: lk(f.slug), "aria-current": cur ? "page" : null, on: { click: closeMenu } },
@@ -128,6 +134,25 @@
       });
       side.appendChild(ul);
     });
+    side.appendChild(h("div", { class: "sp" }));
+    if (window.VAMPCREW && VAMPCREW.panel) side.appendChild(VAMPCREW.panel());
+    side.appendChild(h("button", { class: "setb", type: "button", on: { click: function () { closeMenu(); openSettings(); } } }, h("i", { "aria-hidden": "true" }), "settings"));
+  }
+  function foldState() { try { return JSON.parse(localStorage.getItem("vamp-folds") || "{}") || {}; } catch (e) { return {}; } }
+  function seg(label, list, now, pick) { // a row of choices, one on at a time
+    return h("div", { class: "seg", role: "group", "aria-label": label }, list.map(function (o) {
+      return h("button", { type: "button", "aria-pressed": o[0] === now ? "true" : "false", on: { click: function () { pick(o[0]); this.parentNode.querySelectorAll("button").forEach(function (q) { q.setAttribute("aria-pressed", "false"); }); this.setAttribute("aria-pressed", "true"); } }, text: o[1] });
+    }));
+  }
+  function setRow(name, note, control) { return h("div", null, h("div", { class: "tx" }, h("b", { text: name }), h("small", { text: note })), control); }
+  function openSettings() {
+    var K = window.VAMPCREW, O = window.VAMPORB;
+    shell("settings", [h("div", { class: "set" },
+      setRow("Mode", "Auto follows the shift: light while Chief Rex is on, vamp when King Vamp takes over.", seg("Mode", [["light", "light"], ["vamp", "vamp"], ["auto", "auto"]], VAMPT.mode(), function (m) { VAMPT.mode(m); })),
+      K ? setRow("The crew", "Chill means fewer visits and no conversations.", seg("The crew", [["on", "on"], ["chill", "chill"], ["off", "off"]], K.mode(), function (m) { K.mode(m); })) : null,
+      O ? setRow(O.name, "The ball of light that floats around and shows you things.", seg(O.name, [["on", "on"], ["off", "off"]], O.on() ? "on" : "off", function (m) { O.on(m === "on"); })) : null,
+      setRow("Colors", "Pick a set or make your own.", h("button", { class: "btn ghost", type: "button", on: { click: function () { closeDlg(); showPal(true); } }, text: "OPEN COLORS" })),
+      window.VAMPY ? setRow("Tour", "Vampy flies you around again.", h("button", { class: "btn ghost", type: "button", on: { click: function () { closeDlg(); var b = document.querySelector(".vampy"); if (b) b.click(); } }, text: "START TOUR" })) : null)]);
   }
   function closeMenu() { if (!window.matchMedia("(max-width:48rem)").matches) return; $("side").classList.remove("open"); $("menu").setAttribute("aria-expanded", "false"); }
 
@@ -142,7 +167,7 @@
   function viewAnnouncements(slug, label) {
     var items = D.news.filter(function (n) { return (MERGED[n.folder_slug] || n.folder_slug) === slug; });
     var leads = { news: "What's happening, how it works, and what changed." };
-    var hero = slug === "news" && window.VAMPY ? h("button", { class: "hero", type: "button", "aria-label": "Play the VAMP MUSIC intro", on: { click: function () { VAMPY.sting(); } } }, h("img", { src: "art/logo.png?v=20261228", alt: "VAMP MUSIC", width: 258, height: 111 })) : null;
+    var hero = slug === "news" && window.VAMPY ? h("button", { class: "hero", type: "button", "aria-label": "Play the VAMP MUSIC intro", on: { click: function () { VAMPY.sting(); } } }, h("img", { class: "h-star", src: "art/star.png?v=20261229", alt: "", width: 258, height: 179 }), h("img", { class: "h-wing", src: "art/logo.png?v=20261229", alt: "VAMP MUSIC", width: 258, height: 111 })) : null;
     return [hero, title(label, leads[slug]),
       items.length ? items.map(function (n) {
         return h("article", { class: "card" },
@@ -657,6 +682,7 @@
   });
   window.addEventListener("resize", function () { if (small()) $("menu").setAttribute("aria-expanded", $("side").classList.contains("open") ? "true" : "false"); });
 
+  $("mode").addEventListener("click", function () { var m = VAMPT.isLight() ? "vamp" : "light"; VAMPT.mode(m); moment({ type: "mode", mode: m }); });
   // colourway picker
   var pal = $("colors"), palBtn = $("color");
   function swatch(t) { return h("i", { class: "sw", "aria-hidden": "true", style: "background:linear-gradient(180deg," + t.light + " 50%," + t.vamp + " 50%)" }); }
@@ -667,8 +693,7 @@
     a.addEventListener("input", own); b.addEventListener("input", own);
     add(pal, [h("p", { text: "pick your colors" }), h("div", { class: "sws" }, VAMPT.LIST.map(function (t) {
       return h("button", { type: "button", "data-t": t.id, on: { click: function () { VAMPT.set(t); moment({ type: "color", color: t.name }); a.value = t.light; b.value = t.vamp; mark(); } } }, swatch(t), h("span", { text: t.name }));
-    })), h("div", { class: "own" }, h("span", { text: "make your own" }), a, b),
-      window.VAMPCREW ? h("div", { class: "crewsw", role: "group", "aria-label": "How much the crew shows up" }, h("span", { text: "the crew" }), ["on", "chill", "off"].map(function (m) { return h("button", { type: "button", "aria-pressed": VAMPCREW.mode() === m ? "true" : "false", on: { click: function () { VAMPCREW.mode(m); this.parentNode.querySelectorAll("button").forEach(function (q) { q.setAttribute("aria-pressed", q.textContent === m ? "true" : "false"); }); } }, text: m }); })) : null]);
+    })), h("div", { class: "own" }, h("span", { text: "make your own" }), a, b)]);
     mark();
   }
   function mark() { var id = VAMPT.get().id; pal.querySelectorAll("[data-t]").forEach(function (x) { x.setAttribute("aria-pressed", x.dataset.t === id ? "true" : "false"); }); }
@@ -715,7 +740,7 @@
   var tsWidget = null, tsToken = "";
   function turnstileInto(slot, action, onToken) {
     function go() {
-      tsWidget = window.turnstile.render(slot, { sitekey: C.turnstileSiteKey, action: action, theme: "dark",
+      tsWidget = window.turnstile.render(slot, { sitekey: C.turnstileSiteKey, action: action, theme: VAMPT.isLight() ? "light" : "dark",
         callback: function (t) { tsToken = t; onToken(); }, "expired-callback": function () { tsToken = ""; onToken(); }, "error-callback": function () { tsToken = ""; onToken(); } });
     }
     tsToken = "";

@@ -78,6 +78,7 @@ Deno.serve(async (req: Request) => {
   const since = new Date(Date.now() - 3600_000).toISOString();
   const counts = await Promise.all(["uploads", "posts", "claims"].map((t) =>
     db.from(t).select("id", { count: "exact", head: true }).eq("rate_key_hash", rate).gte("created_at", since)));
+  if (counts[0].error || counts[1].error) return fail(req, 503, "We can't take uploads for a minute. Try again soon."); // can't count, so don't let anything through
   if (counts.reduce((n, c) => n + (c.count ?? 0), 0) >= MAX_PER_HOUR) return fail(req, 429, "Slow down. Try again in an hour.");
 
   const id = crypto.randomUUID();
