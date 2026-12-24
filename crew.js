@@ -2275,6 +2275,12 @@
     } // tapping them is the same as the arrow
     if (chat && (chat.a === a || chat.b === a)) return;
     if (locked()) return; // somebody else has the floor
+    var s0_ = a.steps[0];
+    if (s0_ && (s0_.walk || !s0_.tick || !s0_.began) && a.on === "floor" && !a.air && a.x > L + 40 && a.x < W - 40) {
+      // out for a stroll, or about to be: they stop where they are when you tap them. Mid jump, they land first
+      a.steps = [];
+      play(a, "idle");
+    }
     var pay = !a.talking && window.VAMPS && VAMPS.claimFor && VAMPS.claimFor(a.who);
     if (pay) {
       a.owes = false;
@@ -2338,12 +2344,6 @@
     }
     if (a.talking) return;
     a.till = Math.max(a.till, Date.now() + 14000);
-    var s0_ = a.steps[0];
-    if (s0_ && (s0_.walk || !s0_.tick || !s0_.began) && a.on === "floor" && !a.air && a.x > L + 40 && a.x < W - 40) {
-      // out for a stroll, or about to be: they stop where they are when you tap them. Mid jump, they land first
-      a.steps = [];
-      play(a, "idle");
-    }
     a.steps = a.steps.filter(function (s) {
       return s.tick;
     });
