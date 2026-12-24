@@ -2338,8 +2338,9 @@
     }
     if (a.talking) return;
     a.till = Math.max(a.till, Date.now() + 14000);
-    if (a.steps.length && a.steps[0].walk && a.on === "floor" && a.x > L + 40 && a.x < W - 40) {
-      // out for a stroll: they stop where they are when you tap them
+    var s0_ = a.steps[0];
+    if (s0_ && (s0_.walk || !s0_.tick || !s0_.began) && a.on === "floor" && !a.air && a.x > L + 40 && a.x < W - 40) {
+      // out for a stroll, or about to be: they stop where they are when you tap them. Mid jump, they land first
       a.steps = [];
       play(a, "idle");
     }
