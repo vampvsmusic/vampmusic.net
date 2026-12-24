@@ -1,5 +1,5 @@
 // =====================================================================
-//  GEMS, SHOP, COFFINS, BADGES, RANKS, MEMBER QUESTS, CHAT EMOTES.
+//  GEMS, SHOP, COFFINS, BADGES, RANKS, MEMBER MISSIONS, CHAT EMOTES.
 //  Everything you'd want to rename or reprice is in this one file.
 //  Two rules baked in: coffins are only ever EARNED (never sold for gems or cash), and gems can't be turned back into cash.
 // =====================================================================
@@ -54,7 +54,7 @@ window.VAMPSHOP = {
     king: { t: 3, name: "King's coffin", gems: [150, 300], item: 100, odds: { rare: 45, cursed: 42, royal: 13 } }
   },
 
-  // everybody starts outside. xp comes from quests and from showing up for other people
+  // everybody starts outside. xp comes from missions and from showing up for other people
   RANKS: [[0, "Outside"], [100, "On the List"], [300, "Front Row"], [700, "Backstage"], [1400, "On the Bus"], [2600, "Headliner"], [5000, "Immortal"]],
   RANKUP: ["", "pine", "blood", "blood", "night", "night", "king"], // the coffin you get for reaching it
 
@@ -77,13 +77,13 @@ window.VAMPSHOP = {
     { id: "connected", name: "Connected", how: "Following 5 people.", icon: "heart" },
     { id: "patron", name: "Patron", how: "Gave gems to an artist.", icon: "gem" },
     { id: "for-hire", name: "For Hire", how: "Put LOOKING FOR WORK on your page.", icon: "ex" },
-    { id: "freelancer", name: "Freelancer", how: "Finished a side quest and got paid.", icon: "q" },
-    { id: "fixer", name: "Fixer", how: "Five side quests. People know your name now.", icon: "steam", special: true },
+    { id: "freelancer", name: "Freelancer", how: "Finished a side mission and got paid.", icon: "q" },
+    { id: "fixer", name: "Fixer", how: "Five side missions. People know your name now.", icon: "steam", special: true },
     { id: "sky", name: "Good Hands", how: "Caught TEMPO.", icon: "spark", hidden: true },
     { id: "heir", name: "Heir to the Crown", how: "Finished all eight of King Vamp's lessons.", icon: "crown", special: true },
     { id: "studio-b", name: "Key Holder", how: "Finished the main story. Studio B is yours.", icon: "crown", special: true },
     { id: "wish", name: "Make a Wish", how: "Caught a shooting star.", icon: "spark" },
-    { id: "champion", name: "Champion", how: "Won a mission. King Vamp crowns you himself.", icon: "crown", special: true },
+    { id: "champion", name: "Champion", how: "Won a championship. King Vamp crowns you himself.", icon: "crown", special: true },
     { id: "night-owl", name: "Night Owl", how: "Was here between 3 and 5 AM, Miami time.", icon: "moon", hidden: true },
     { id: "long-one", name: "Still Here", how: "Stayed so long somebody had to say something.", icon: "sweat", hidden: true },
     { id: "found-you", name: "Found You", how: "Caught 3 people hiding at the edge of the screen.", icon: "q", hidden: true },

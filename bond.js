@@ -69,7 +69,7 @@
       if (t.who === w && t.min >= 45) l.push([t.min, "a story they don't tell everybody"]);
     });
     (K.SIDE2 || []).forEach(function (q) {
-      if (q.needs[0] === w) l.push([q.needs[1], "a side quest: " + q.title]);
+      if (q.needs[0] === w) l.push([q.needs[1], "a side mission: " + q.title]);
     });
     (K.MAIN || []).forEach(function (q) {
       if (q.needs[0] === w) l.push([q.needs[1], "the main story, chapter " + q.ch]);
@@ -574,7 +574,7 @@
         })(),
         h("small", {
           class: "dim",
-          text: "Do their favors, let them finish talking, say the right thing back, and play what they like. Win a mission and everybody goes to 100%.",
+          text: "Do their favors, let them finish talking, say the right thing back, and play what they like. Win a championship and everybody goes to 100%.",
         }),
       ),
       h(

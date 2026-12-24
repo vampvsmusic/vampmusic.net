@@ -70,7 +70,7 @@
   // ---------- views ----------
   var tab = "queue";
   function nav() {
-    return h("div", { class: "ftabs", role: "group", "aria-label": "Admin sections" }, [["queue", "review queue"], ["news", "post news"], ["people", "add person"], ["missions", "missions"], ["rewards", "rewards"]].map(function (t) {
+    return h("div", { class: "ftabs", role: "group", "aria-label": "Admin sections" }, [["queue", "review queue"], ["news", "post news"], ["people", "add person"], ["missions", "championships"], ["rewards", "rewards"]].map(function (t) {
       return h("button", { type: "button", "aria-pressed": tab === t[0] ? "true" : "false", on: { click: function () { tab = t[0]; route(); } }, text: t[1] });
     }), h("span", { class: "sp" }), h("button", { type: "button", on: { click: signOut }, text: "sign out" }));
   }
@@ -107,7 +107,7 @@
         var listen = h("button", { class: "btn ghost", type: "button", text: "▶ LISTEN" });
         listen.addEventListener("click", function () { listen.disabled = true; signedUrl(u.file_path).then(function (src) { player.textContent = ""; player.appendChild(h("audio", { controls: true, src: src, autoplay: true })); listen.remove(); }).catch(function (e) { alertIn(card, e.message); }); });
         add(card, [h("b", { text: (u.type_slug || "").toUpperCase() + " · " + u.title }),
-          h("div", { class: "meta", text: [u.creator_name, u.ig_handle ? "@" + u.ig_handle : null, u.city, u.extra && u.extra.bpm ? u.extra.bpm + " BPM" : null, u.mission_id ? "entry: " + (ms[u.mission_id] || "mission") : null, Math.round((u.size_bytes || 0) / 104857.6) / 10 + " MB", when(u.created_at)].filter(Boolean).join(" · ") }),
+          h("div", { class: "meta", text: [u.creator_name, u.ig_handle ? "@" + u.ig_handle : null, u.city, u.extra && u.extra.bpm ? u.extra.bpm + " BPM" : null, u.mission_id ? "entry: " + (ms[u.mission_id] || "championship") : null, Math.round((u.size_bytes || 0) / 104857.6) / 10 + " MB", when(u.created_at)].filter(Boolean).join(" · ") }),
           listen, player, decide(u, "uploads", card)]);
         list.appendChild(card);
       });
@@ -190,7 +190,7 @@
   function missionsView() {
     show([nav(), h("p", { class: "dim", text: "loading…" })]);
     rest("GET", "missions?select=id,slug,title,opens_at,closes_at,published&order=closes_at.desc").then(function (ms) {
-      show([nav(), h("h1", { text: "missions" }), h("p", { class: "dim", text: "New missions: add a row in Supabase (missions table) for now." }),
+      show([nav(), h("h1", { text: "championships" }), h("p", { class: "dim", text: "New championships: add a row in Supabase (missions table) for now." }),
         h("div", { class: "adm-q" }, ms.map(function (m) {
           var card = h("article", { class: "adm-item" }), open = Date.now() < Date.parse(m.closes_at);
           var pub = h("button", { class: "btn ghost", type: "button", text: m.published ? "HIDE FROM SITE" : "SHOW ON SITE" });
@@ -261,7 +261,7 @@
     var who = h("select", { "aria-label": "Winner" }, ps.filter(function (p) { return p.verified; }).map(function (p) { return h("option", { value: p.id, text: p.display_name }); })), st = studioPick(), box = h("div", { class: "adm-item" });
     var b = h("button", { class: "btn ok", type: "button", disabled: !who.options.length, text: "MAKE WINNER CODE" });
     b.addEventListener("click", function () { b.disabled = true; rest("POST", "reward_codes", { quest_slug: "mission-win", profile_id: who.value, code: newCode(), studio: st.value }).then(rewardsView).catch(function (x) { b.disabled = false; alertIn(box, x.message); }); });
-    add(box, [h("b", { text: "Mission winner · " + q.reward }), h("div", { class: "acts2" }, who, st, b)]);
+    add(box, [h("b", { text: "Championship winner · " + q.reward }), h("div", { class: "acts2" }, who, st, b)]);
     return box;
   }
   function fail(e) { show([nav(), h("p", { class: "fld err", role: "alert", text: e.message })]); }

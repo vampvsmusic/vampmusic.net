@@ -211,7 +211,7 @@
   }
 
   // ---------- sidebar ----------
-  var MERGED = { quests: "missions", "instructions-and-updates": "news" }; // old channels and where they live now
+  var MERGED = { quests: "missions", championships: "missions", "instructions-and-updates": "news" }; // old channels and where they live now
   function renderSide(route) {
     var side = $("side");
     side.textContent = "";
@@ -225,11 +225,11 @@
           "a",
           {
             class: "next",
-            href: lk("missions"),
-            "aria-current": route.folder === "missions" ? "page" : null,
+            href: lk("championships"),
+            "aria-current": route.folder === "missions" && route.raw !== "missions" ? "page" : null,
             on: { click: closeMenu },
           },
-          h("b", { text: "MISSIONS" }),
+          h("b", { text: "CHAMPIONSHIPS" }),
           open.length ? h("span", { class: "live", text: "● live" }) : null,
           h("small", {
             text: open.length
@@ -238,8 +238,22 @@
                     return n + m.payout_cents;
                   }, 0),
                 ) + " up for grabs"
-              : "win cash, level up",
+              : "win cash",
           }),
+        ),
+      );
+    if (D.loaded)
+      side.appendChild(
+        h(
+          "a",
+          {
+            class: "next nx2",
+            href: lk("missions"),
+            "aria-current": route.folder === "missions" && route.raw === "missions" ? "page" : null,
+            on: { click: closeMenu },
+          },
+          h("b", { text: "MISSIONS" }),
+          h("small", { text: "get paid in gems" }),
         ),
       );
     if (D.loaded && window.VAMPS) add(side, VAMPS.side(route));
@@ -989,7 +1003,7 @@
                       setMe(p.id);
                     },
                   },
-                  text: "see quests",
+                  text: "see missions",
                 }),
               )
             : null,
@@ -1034,7 +1048,7 @@
       ),
       h("h2", { class: "sec", text: "//01 uploads" }),
       tracks(mine, "No uploads yet."),
-      missions.length ? [h("h2", { class: "sec", text: "//02 missions" }), missionList(missions)] : null,
+      missions.length ? [h("h2", { class: "sec", text: "//02 championships" }), missionList(missions)] : null,
     ];
   }
 
@@ -1075,14 +1089,16 @@
       return missionState(m) === "closed";
     });
     return [
-      title("missions", "Win cash in an Open Verse or Beat-Off. Level up with quests in between. All free."),
+      title("championships", "Win cash in an Open Verse or Beat-Off. Free to enter."),
       h("h2", { class: "sec", text: "//01 win cash" }),
       open.length
         ? missionList(open)
-        : h("p", { class: "empty", text: "No mission open right now. Next one drops soon, check #news." }),
+        : h("p", { class: "empty", text: "No championship open right now. Next one drops soon, check #news." }),
+      past.length ? [h("h2", { class: "sec", text: "//02 past championships" }), missionList(past)] : null,
+      h("h2", { class: "ttl2", id: "missions-top", text: "missions" }),
+      h("p", { class: "lead", text: "Things to do between championships. They pay gems and move you up." }),
       window.VAMPS ? VAMPS.quests() : null,
       viewQuests(),
-      past.length ? [h("h2", { class: "sec", text: "//05 past missions" }), missionList(past)] : null,
     ];
   }
 
@@ -1091,7 +1107,7 @@
     var m = D.missions.filter(function (x) {
       return x.slug === slug;
     })[0];
-    if (!m) return [title("not found"), h("p", { class: "empty", text: "That mission isn't on the network." })];
+    if (!m) return [title("not found"), h("p", { class: "empty", text: "That championship isn't on the network." })];
     var st = missionState(m),
       sponsor = profileById(m.sponsor_profile_id);
     var entries = D.uploads.filter(function (u) {
@@ -1504,13 +1520,13 @@
     }
     var acct = C.igAccount || "vampmusicnetwork",
       word = "REWARD " + q.slug.toUpperCase();
-    shell("quest complete", [
+    shell("mission complete", [
       h("p", { text: q.title + ": " + q.reward + "." }),
       h("p", { text: "DM this to @" + acct + " from @" + handle(p.ig_handle) + ":" }),
       h("p", { class: "code", text: word }),
       h("p", {
         class: "dim",
-        text: "Say which studio you want. We check your quest and send back your reward card with a one-time code. Screenshot it and send it to the studio when you book.",
+        text: "Say which studio you want. We check your mission and send back your reward card with a one-time code. Screenshot it and send it to the studio when you book.",
       }),
       cardSample(q, p),
       h(
@@ -1546,12 +1562,12 @@
       return s.agreed || C.previewCards;
     });
     return [
-      h("h2", { class: "sec", text: "//03 where to use it" }),
+      h("h2", { class: "sec", text: "//04 where to use it" }),
       h(
         "ol",
         { class: "steps" },
         [
-          ["Finish the quest", "Get your reward card with a one-time code."],
+          ["Finish the mission", "Get your reward card with a one-time code."],
           ["Screenshot the card", "Your name, the deal and the date it runs out are on it."],
           ["Send it to the studio", "Send the screenshot when you book, and they knock the price down."],
         ].map(function (x) {
@@ -1576,8 +1592,8 @@
       h(
         "p",
         { class: "win" },
-        h("b", { text: "Win a mission, get more." }),
-        " Quests get you a discount. Mission winners get free studio time on top of the cash. ",
+        h("b", { text: "Win a championship, get more." }),
+        " Missions get you a discount. Championship winners get free studio time on top of the cash. ",
         h("span", { class: "dim", text: "Coming soon." }),
       ),
     ];
@@ -1684,7 +1700,7 @@
       ? null
       : h(
           "div",
-          { class: "ftabs", role: "group", "aria-label": "Quest line" },
+          { class: "ftabs", role: "group", "aria-label": "Mission line" },
           ["artist", "producer"].map(function (r) {
             return h("button", {
               type: "button",
@@ -1717,9 +1733,9 @@
       h("h2", {
         class: "sec",
         id: "quests-start",
-        text: "//02 level up · " + (prod ? "producer" : "artist") + " quests",
+        text: "//03 level up · " + (prod ? "producer" : "artist") + " missions",
       }),
-      h("p", { class: "lead", text: "Post music, clear quests, get studio time for less." }),
+      h("p", { class: "lead", text: "Post music, clear missions, get studio time for less." }),
       window.VAMPY
         ? h(
             "div",
@@ -1732,7 +1748,7 @@
                   VAMPY.cutscene();
                 },
               },
-              text: "▶ HOW QUESTS WORK",
+              text: "▶ HOW MISSIONS WORK",
             }),
           )
         : null,
@@ -1747,7 +1763,7 @@
         }),
       ),
       useIt(),
-      h("h2", { class: "sec", text: "//04 this week's board" }),
+      h("h2", { class: "sec", text: "//05 this week's board" }),
       board.length
         ? h(
             "ol",
@@ -1788,7 +1804,7 @@
               ".",
             "One song and one beat count per day. Everything else still shows on your page.",
             "It has to be yours and it has to be approved. It counts for the day you sent it, not the day we got to it.",
-            "Free to play. No random prizes: finish the quest and you earn what it says.",
+            "Free to play. No random prizes: finish the mission and you earn what it says.",
             "Studio rewards need a verified page, work once, and depend on the studio's open hours.",
           ].map(function (t) {
             return h("li", { text: t });
@@ -2031,7 +2047,7 @@
     }
     if (/^m-/.test(raw)) return { folder: "missions", view: "mission", id: raw.slice(2) };
     if (/^search-/.test(raw)) return { folder: "", view: "search", id: raw.slice(7) };
-    return { folder: MERGED[raw] || raw || "news", view: "folder" };
+    return { folder: MERGED[raw] || raw || "news", view: "folder", raw: raw === "quests" ? "missions" : raw };
   }
   var lastKey = "";
   function render(force) {
@@ -2057,7 +2073,7 @@
       setPath([r.folder || "people", (profileById(r.id) || {}).display_name || r.id]);
     } else if (r.view === "mission") {
       out = viewMission(r.id);
-      setPath(["missions", r.id]);
+      setPath(["championships", r.id]);
     } else if (r.view === "search") {
       out = (window.VAMPS && VAMPS.search(r.id)) || viewSearch(r.id);
       setPath(["search"]);
@@ -2068,7 +2084,7 @@
       var f = D.folders.filter(function (x) {
         return x.slug === r.folder;
       })[0];
-      setPath([r.folder]);
+      setPath([r.raw === "championships" ? r.raw : r.folder]);
       if (!f)
         out = [title("not found"), emote("shock"), h("p", { class: "empty", text: "That channel doesn't exist." })];
       else if (r.folder === "missions") out = viewMissions();
@@ -2082,6 +2098,13 @@
     document.title = (t ? t.textContent + " · " : "") + "THE VAMP NETWORK";
     if (!keepScroll && !force) {
       window.scrollTo(0, 0);
+      // championships sit at the top of the page, missions start under them
+      var ms = r.raw === "missions" && $("missions-top");
+      if (ms)
+        window.scrollTo(
+          0,
+          ms.getBoundingClientRect().top - document.querySelector("header").getBoundingClientRect().height - 20,
+        );
     }
   }
   window.addEventListener("hashchange", function () {
@@ -2508,7 +2531,7 @@
       var mSel = h(
         "select",
         null,
-        h("option", { value: "", text: "Not for a mission" }),
+        h("option", { value: "", text: "Not for a championship" }),
         openMissions.map(function (m) {
           return h("option", { value: m.id, selected: mission && mission.id === m.id, text: m.title });
         }),
@@ -2541,7 +2564,7 @@
         ),
         field("u-city", "City", h("input", { type: "text", maxlength: "60", autocomplete: "address-level2" })),
         extra,
-        openMissions.length ? field("u-mission", "Entering a mission?", mSel) : null,
+        openMissions.length ? field("u-mission", "Entering a championship?", mSel) : null,
         t.el,
         h("div", { class: "fld" }, h("span", { class: "hint", text: "SPAM CHECK" }), ts),
         prog,

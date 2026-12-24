@@ -248,7 +248,7 @@ window.VAMPCREW = {
     { id: "front-desk", who: "girl", when: "idle+new", again: 48, nodes: {
       start: { say: "You've got the look of somebody who hasn't been shown around. Did the shift lead fall asleep again?", mood: "q", pick: [["What do I do here?", "do"], ["I'm good", "good"], ["He's snoring", "snore"]] },
       do: { say: "Three things. Listen, vote, talk to people. If you make music, there's money too.", mood: "spark", pick: [["Where's the money?", "money"], ["Where are the people?", "people"], ["Got it", "good"]] },
-      money: { say: "Missions. It's free to enter. Read the rules, I'm not reading them to you.", pick: [["Take me there", "", "#missions"], ["Later", ""]] },
+      money: { say: "Championships. It's free to enter. Read the rules, I'm not reading them to you.", pick: [["Take me there", "", "#championships"], ["Later", ""]] },
       people: { say: "Groups. There's always somebody in there arguing about snares.", pick: [["Take me there", "", "#groups"], ["Later", ""]] },
       snore: { say: "He's a shift lead. That's him leading.", mood: "moon" },
       good: { say: "Okay. I'm at the desk if you're lying." } } },
@@ -279,7 +279,7 @@ window.VAMPCREW = {
       nocar: { say: "Bus works. If you can hear the words on a bus, you're done.", mood: "note" } } },
     { id: "studio-time", who: "silver", when: "studios", again: 12, nodes: {
       start: { say: "You booking time, or hiding from the heat?", mood: "q", pick: [["Booking", "book"], ["Hiding", "hide"], ["What should I bring?", "bring"]] },
-      book: { say: "Know your song before you walk in. The clock doesn't care that you're still writing.", pick: [["Show me the studio quests", "", "#missions"], ["Okay", ""]] },
+      book: { say: "Know your song before you walk in. The clock doesn't care that you're still writing.", pick: [["Show me the studio missions", "", "#missions"], ["Okay", ""]] },
       bring: { say: "The beat as a WAV, the words printed, water. Leave three of your friends at home.", pick: [["Which three?", "three"], ["Got it", ""]] },
       three: { say: "You already know.", mood: "dots" },
       hide: { say: "Take the corner. It hums a little. I like it." } } },
@@ -294,12 +294,12 @@ window.VAMPCREW = {
       feat: { say: "Cheating. Smart cheating. Half this place is looking for one.", mood: "fire", pick: [["Who's open?", "", "beats"], ["I'll ask around", "", "#groups"]] } } },
     { id: "judge-me", who: "king", when: "idle", again: 8, nodes: {
       start: { say: "You may ask me one question.", mood: "crown", pick: [["How do I win?", "win"], ["Who made you king?", "who"], ["Can I have your crown?", "crown"]] },
-      win: { say: "Enter. You'd be surprised how many people skip that part.", pick: [["Take me to the missions", "", "#missions"], ["That's it?", "it"]] },
+      win: { say: "Enter. You'd be surprised how many people skip that part.", pick: [["Take me to the championships", "", "#championships"], ["That's it?", "it"]] },
       it: { say: "Also be good. I thought that was implied." },
       who: { say: "There was a vote. I counted it.", pick: [["How many votes?", "votes"], ["Congratulations", "thanks"]] },
       votes: { say: "One. Decisive.", mood: "sweat" },
       thanks: { say: "Finally. Somebody with manners. Here.", mood: "gem", pick: [["Take the gems", "", "gems:5"]] },
-      crown: { say: "No. Win a mission and I'll put one on you myself.", mood: "vein", pick: [["Deal", "deal"], ["I'll just buy one", "buy"]] },
+      crown: { say: "No. Win a championship and I'll put one on you myself.", mood: "vein", pick: [["Deal", "deal"], ["I'll just buy one", "buy"]] },
       deal: { say: "Then stop talking to me and go record.", mood: "fire" },
       buy: { say: "The shop sells hats. Crowns are given. Learn the difference.", mood: "steam" } } },
     { id: "what-year", who: "spirit", when: "late", again: 12, nodes: {
@@ -315,7 +315,7 @@ window.VAMPCREW = {
       page: { say: "Frame first, name second. People see the circle before they read." },
       count: { say: "That's how Rex started. Now he's a general manager.", mood: "sweat" } } },
     { id: "broke", who: "rex", when: "shop+broke", again: 6, nodes: {
-      start: { say: "Little short? Vote on a few songs, leave somebody a nice comment. It adds up.", mood: "heart", pick: [["Show me the quests", "", "#missions"], ["Spot me five", "five"]] },
+      start: { say: "Little short? Vote on a few songs, leave somebody a nice comment. It adds up.", mood: "heart", pick: [["Show me the missions", "", "#missions"], ["Spot me five", "five"]] },
       five: { say: "Here. That's a loan. It's not a loan.", mood: "gem", pick: [["Thank you", "", "gems:5"]] } } },
     { id: "long-rex", who: "rex", when: "toolong", again: 1, nodes: {
       start: { say: "Hey. You. I've done a whole sandwich and a nap since you got here. You've been on this website the whole time.", mood: "vein", pick: [["Five more minutes", "five"], ["I'm making music", "music"], ["Okay, I'm going", "go", "break"]] },

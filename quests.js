@@ -123,7 +123,7 @@
       how: "Post on 10 different days.",
       metric: "beats",
       goal: 10,
-      reward: "In the running for the next mission's beat",
+      reward: "In the running for the next championship's beat",
       reward_kind: "vamp",
       reward_live: true,
       sort_order: 30,

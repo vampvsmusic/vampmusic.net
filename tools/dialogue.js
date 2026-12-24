@@ -87,8 +87,8 @@
       if (t.day) put("tour", "halo", "stop " + (i + 1), t, "day");
     });
     Y.QUESTS.forEach(function (t, i) {
-      put("quest intro", t.who, "part " + (i + 1), t, "say");
-      if (t.day) put("quest intro", "halo", "part " + (i + 1), t, "day");
+      put("mission intro", t.who, "part " + (i + 1), t, "say");
+      if (t.day) put("mission intro", "halo", "part " + (i + 1), t, "day");
     });
   }
   ["halo", "vampy"].forEach(function (w) {
@@ -105,7 +105,7 @@
     });
   });
   function kind(q) {
-    return q.arc ? "the training" : q.ch ? "main story" : "side quests";
+    return q.arc ? "the training" : q.ch ? "main story" : "side missions";
   }
   function replies(w, where, set) {
     // what you can say back, and what they say to that

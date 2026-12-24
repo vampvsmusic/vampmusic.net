@@ -41,7 +41,12 @@
       cta: "go listen",
     },
     { id: "people", say: "People. Nobody up here did it alone.", go: "artists", cta: "meet somebody" },
-    { id: "compete", say: "Missions. One beat, one deadline, real money.", go: "missions", cta: "see what's open" },
+    {
+      id: "compete",
+      say: "Championships. One beat, one deadline, real money.",
+      go: "championships",
+      cta: "see what's open",
+    },
   ];
   // what it points at on its own, once each, when you've been still for a bit
   var TIPS = {
@@ -961,7 +966,7 @@
       /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || "")
     )
       return;
-    var h = location.hash.slice(1) || "news",
+    var h = (location.hash.slice(1) || "news").replace("championships", "missions"),
       l = (TIPS[h] || []).concat(TIPS.any),
       t = told(),
       k = l.filter(function (q) {

@@ -2340,9 +2340,6 @@ div.gr {
 .cw-a button:focus-visible {
   outline: 3px solid #1f6bff;
 }
-.cw-say.asks {
-  max-width: min(25rem, 88vw);
-}
 .vsay > .vrow {
   justify-content: space-between;
 }
@@ -2766,7 +2763,7 @@ div.gr {
 }
 .ld-say::after {
   top: auto !important;
-  bottom: 100% !important;
+  bottom: calc(100% + 6px) !important;
   transform: scaleY(-1);
 }
 /* side quests */
@@ -2938,7 +2935,6 @@ body {
 /* the arrow at the end of what they say */
 .cw-say.can {
   cursor: pointer;
-  padding-bottom: 1.35rem;
 }
 .cw-n {
   position: absolute;
@@ -2998,7 +2994,7 @@ body {
   outline-offset: -3px;
 }
 .cw-say.yell {
-  padding: 0.45rem 0.8rem 0.55rem;
+  padding-right: 0.25rem;
 }
 .cw-say.yell p {
   color: #8c0f1f;
@@ -3489,7 +3485,7 @@ body {
   align-self: start;
 }
 .ld-say.up::after {
-  top: 100% !important;
+  top: calc(100% + 6px) !important;
   bottom: auto !important;
   transform: none;
 }

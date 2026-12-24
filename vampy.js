@@ -41,9 +41,9 @@
     },
     {
       go: "missions",
-      hit: [".sideq", ".mq", ".side .next", "#menu"],
-      say: "Missions is where the money's at. Side quests too. Somebody asks a favor, you do it, then you go find them to get paid. That's freelance.",
-      day: "Missions. Real cash up top. Side quests under it. Somebody asks a favor, you do it, then you go find them to collect. We call that follow-up.",
+      hit: [".sideq", ".mq", ".side .nx2", "#menu"],
+      say: "Championships are where the money's at. Side missions too. Somebody asks a favor, you do it, then you go find them to get paid. That's freelance.",
+      day: "Championships. Real cash up top. Side missions under it. Somebody asks a favor, you do it, then you go find them to collect. We call that follow-up.",
     },
     {
       go: "me",
@@ -146,8 +146,8 @@
       mood: "wave",
       name: "VAMPY",
       role: "shift lead",
-      say: "Yo. This is how quests work. Takes like 20 seconds.",
-      day: "Good morning, team. Quests. Twenty seconds. I timed it.",
+      say: "Yo. This is how missions work. Takes like 20 seconds.",
+      day: "Good morning, team. Missions. Twenty seconds. I timed it.",
     },
     {
       who: "girl",
@@ -170,15 +170,15 @@
     {
       who: "fang",
       name: "FANGS",
-      say: "Clear a studio quest and you get a reward card with a one-time code. Screenshot it and send it when you book.",
+      say: "Clear a studio mission and you get a reward card with a one-time code. Screenshot it and send it when you book.",
       demo: "card",
     },
     {
       who: "vampy",
       mood: "money",
       name: "VAMPY",
-      say: "Win a mission and you take the cash. That's it. Now go cook.",
-      day: "Win a mission, take the cash. That's the whole policy. I wanted it longer. Go on.",
+      say: "Win a championship and you take the cash. That's it. Now go cook.",
+      day: "Win a championship, take the cash. That's the whole policy. I wanted it longer. Go on.",
     },
   ];
   // each frame is [picture number, milliseconds]
@@ -977,7 +977,7 @@
         b.appendChild(w);
       }
     if (kind === "card") {
-      b.appendChild(el("small", "", "QUEST COMPLETE"));
+      b.appendChild(el("small", "", "MISSION COMPLETE"));
       b.appendChild(el("b", "", "STUDIO TIME"));
       b.appendChild(el("span", "", studioLive ? "one use" : "studios coming soon"));
     }
@@ -1001,7 +1001,7 @@
       live = el("p", "sr"),
       row = el("div", "cut-row"),
       dots = el("div", "cut-dots");
-    d.setAttribute("aria-label", "How quests work");
+    d.setAttribute("aria-label", "How missions work");
     line.setAttribute("aria-hidden", "true");
     live.setAttribute("aria-live", "polite");
     dots.setAttribute("aria-hidden", "true");
@@ -1332,7 +1332,7 @@
     // speech box goes beside him, never over the thing or his face
     var z = zoom(),
       g = 12,
-      bw = Math.min(352, innerWidth - 2 * g),
+      bw = Math.min(280, innerWidth - 2 * g),
       bh,
       r = target && target.isConnected ? rect(target) : null,
       b = { x: p.x + 58 * z, y: p.y + 14 * z, w: 60 * z, h: 62 * z },
@@ -1344,10 +1344,10 @@
         : null,
       cx = b.x + b.w / 2 - bw / 2;
     [
-      [cx, b.y + b.h + 16],
-      [cx, b.y - bh - 16],
-      [b.x + b.w + 30 * z, b.y + 10],
-      [b.x - bw - 30 * z, b.y + 10],
+      [cx, b.y + b.h + 9],
+      [cx, b.y - bh - 9],
+      [b.x + b.w + 14 * z, b.y + 10],
+      [b.x - bw - 14 * z, b.y + 10],
       [cx + bw * 0.4, b.y + b.h + 16],
       [cx - bw * 0.4, b.y + b.h + 16],
       [b.x - bw - 24 * z, r ? r.y - bh - 18 : b.y],

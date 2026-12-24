@@ -186,19 +186,13 @@ main.has-vampy::before {
 .vsay {
   position: fixed;
   z-index: 47;
-  width: 22rem;
-  padding: 1rem 1rem 0.5rem;
-  background: var(--ink);
+  width: 17.5rem;
+  padding: 0.1rem 0.3rem 0;
+  border: 9px solid transparent;
+  border-image: url("art/bub.png?v=1") 9 fill / 9px stretch;
   color: #0a0a0c;
-  box-shadow:
-    0 -4px 0 #0a0a0c,
-    0 4px 0 #0a0a0c,
-    -4px 0 0 #0a0a0c,
-    4px 0 0 #0a0a0c,
-    0 -8px 0 var(--blood),
-    0 8px 0 var(--blood),
-    -8px 0 0 var(--blood),
-    8px 0 0 var(--blood);
+  font-size: 0.875rem;
+  line-height: 1.4;
   animation: vpop 0.16s steps(3);
 }
 @keyframes vpop {
@@ -210,32 +204,32 @@ main.has-vampy::before {
 .vsay::after {
   content: "";
   position: absolute;
-  width: 16px;
-  height: 8px;
-  background: var(--ink);
-  clip-path: polygon(0 0, 100% 0, 100% 50%, 75% 50%, 75% 100%, 25% 100%, 25% 50%, 0 50%);
+  width: 12px;
+  height: 9px;
+  background: url("art/bub-tip.png?v=1") 0 0 / 12px 9px no-repeat;
+  image-rendering: pixelated;
 }
 .vsay[data-tail="b"]::after {
-  top: 100%;
-  left: calc(var(--tail) - 8px);
+  top: calc(100% + 6px);
+  left: calc(var(--tail) - 15px);
 }
 .vsay[data-tail="t"]::after {
-  bottom: 100%;
-  left: calc(var(--tail) - 8px);
+  bottom: calc(100% + 6px);
+  left: calc(var(--tail) - 15px);
   transform: scaleY(-1);
 }
 .vsay[data-tail="l"]::after {
-  right: calc(100% - 4px);
-  top: calc(var(--tail) - 4px);
+  right: calc(100% + 4px);
+  top: calc(var(--tail) - 14px);
   transform: rotate(90deg);
 }
 .vsay[data-tail="r"]::after {
-  left: calc(100% - 4px);
-  top: calc(var(--tail) - 4px);
+  left: calc(100% + 4px);
+  top: calc(var(--tail) - 14px);
   transform: rotate(-90deg);
 }
 .vsay p {
-  margin: 0 0 0.4rem;
+  margin: 0;
   font-weight: 700;
 }
 .vsay > div {

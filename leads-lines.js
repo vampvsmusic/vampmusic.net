@@ -1,5 +1,5 @@
 // =====================================================================
-//  THE TWO SHIFT LEADS, and every SIDE QUEST. Change any words in here.
+//  THE TWO SHIFT LEADS, and every SIDE MISSION. Change any words in here.
 //
 //  HALO runs days (8 AM to 8 PM Miami time). She's the star from the logo. Management voice, laminates things, thinks naps are "alignment".
 //  VAMPY runs nights. He's the bat from the logo. Slept in his suit. Technically your boss.
@@ -7,7 +7,7 @@
 //
 //  LOUD    what the one asleep at the top says when a beat wakes them up. Short, not mad.
 //  TALKS   the two of them going back and forth. when: any, day, night, change (8 o'clock), loud (right after a beat woke somebody)
-//  SIDE    side quests. from = who hands it to you, to = who pays you. The person who pays has to be FOUND: page + hint.
+//  SIDE    side missions. from = who hands it to you, to = who pays you. The person who pays has to be FOUND: page + hint.
 //          ev is what gets counted (list at the bottom). Keep "how" plain, put the jokes in the rest.
 //  HALO is a placeholder name.
 // =====================================================================
@@ -80,7 +80,7 @@
   };
 
   // =====================================================================
-  //  SIDE QUESTS
+  //  SIDE MISSIONS
   //  ev: beat song (play one) | light vamp (votes) | visit (pages in the list) | comment react follow group crew | lights (flip the mode)
   //      hider (catch somebody peeking) | tempo (catch TEMPO) | open (open a post in explore)
   //  to: a crew name, "lead" (whoever's on shift up top) or "tempo"

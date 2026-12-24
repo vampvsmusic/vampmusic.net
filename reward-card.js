@@ -51,7 +51,7 @@
       x.fillStyle = "#D4142A";
       x.fillRect(43, 43, 994, 128);
       t("> VAMP_NETWORK", 124, 46, "#FFFFFF", true);
-      t(o.winner ? "MISSION WINNER" : "QUEST COMPLETE", 260, 36, "#FF8A3D", true);
+      t(o.winner ? "CHAMPIONSHIP WINNER" : "MISSION COMPLETE", 260, 36, "#FF8A3D", true);
       wrap(o.reward || "", 350, 72);
       t("AT", 540, 28, "#A8999E");
       t(o.studio, 594, 46, "#FFFFFF", true);

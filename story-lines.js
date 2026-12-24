@@ -6,7 +6,7 @@
 //  BACK   answers for everything else they say, a few sets for each person. They have to make sense after any line.
 //  TAKES  King Vamp thinking out loud. Same shape as TALKS, with the answers right in it (re)
 //  TRAIN  "The Training of a King", in order. Same shape as MAIN in bond-lines.js
-//  FAVORS more side quests. Same shape as SIDE in leads-lines.js. Two extra events: met (talk with somebody on staff), star (catch a meteor)
+//  FAVORS more side missions. Same shape as SIDE in leads-lines.js. Two extra events: met (talk with somebody on staff), star (catch a meteor)
 //  Each answer only counts once a day, so nobody can farm it.
 // =====================================================================
 (function () {

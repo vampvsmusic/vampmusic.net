@@ -288,7 +288,7 @@
         h(
           "div",
           null,
-          h("h2", { text: "Everybody's quests" }),
+          h("h2", { text: "Everybody's missions" }),
           h("p", { class: "dim", text: "No music needed. Show up for people and get paid in gems." }),
         ),
         h(
@@ -421,7 +421,7 @@
     save();
     redraw();
     var h0 = location.hash.slice(1);
-    if (q.ev === "visit") side("visit", h0);
+    if (q.ev === "visit") side("visit", h0 === "championships" ? "missions" : h0);
     setTimeout(function () {
       showQuest(id);
     }, 700);
@@ -534,10 +534,10 @@
     if (S.side.count === 1) badge("freelancer");
     if (S.side.count === 5) {
       badge("fixer");
-      coffin("blood", "for five side quests");
+      coffin("blood", "for five side missions");
     }
     // everybody's in: the crew you've helped remembers it
-    if (S.side.count === 12) coffin("night", "for twelve side quests");
+    if (S.side.count === 12) coffin("night", "for twelve side missions");
     save();
     promote();
     redraw();
@@ -748,21 +748,26 @@
         }
       : null;
   }
+  function at() {
+    // championships and missions share one page, so they count as the same place
+    var p = location.hash.slice(1).split("-")[0] || "news";
+    return p === "championships" ? "missions" : p;
+  }
   function near() {
     // are you on the page where somebody's waiting to pay you?
-    var h0 = location.hash.slice(1).split("-")[0] || "news";
+    var h0 = at();
     var q = SQ.filter(function (x) {
       return ready(x) && x.page === h0 && K.CAST[x.to];
     })[0];
     if (!q || !K.wait) return;
     if (!K.wait(q.to))
       setTimeout(function () {
-        if ((location.hash.slice(1).split("-")[0] || "news") === h0) near();
+        if (at() === h0) near();
       }, 2500);
   }
   window.addEventListener("hashchange", function () {
     var h0 = location.hash.slice(1);
-    side("visit", h0.split("-")[0]);
+    side("visit", at());
     if (/^explore-/.test(h0)) side("open", h0);
     setTimeout(near, 900);
   });
@@ -881,7 +886,7 @@
       save();
       return {
         say: w0.say,
-        cta: "see the mission",
+        cta: "see the championship",
         act: function () {
           location.hash = w0.go;
         },
@@ -1060,7 +1065,7 @@
         h(
           "div",
           null,
-          h("h2", { text: "Side quests" }),
+          h("h2", { text: "Side missions" }),
           h("p", { class: "dim", text: "Favors for people around here. Finish one and go find whoever's paying." }),
         ),
       ),
@@ -1240,7 +1245,7 @@
           h("b", { text: W.unit + " " + q.ch + ": " + q.title }),
           h("p", {
             text: on
-              ? "You're on it. It's in your side quests."
+              ? "You're on it. It's in your side missions."
               : ok
                 ? here
                   ? who.name + " wants to talk to you about it."
@@ -1863,7 +1868,7 @@
         h("summary", { text: "What's in the coffins" }),
         h("p", {
           class: "dim",
-          text: "You can't buy a coffin. You earn them from quests and from ranking up. If you already own what comes out, you get gems instead.",
+          text: "You can't buy a coffin. You earn them from missions and from ranking up. If you already own what comes out, you get gems instead.",
         }),
         h("p", {
           class: "dim",
@@ -1954,7 +1959,7 @@
               "You're " + (it.cost - S.gems) + " short for " + it.name + ". Voting, commenting and reacting all pay.",
           }),
         ),
-        h("a", { class: "btn", href: lk("missions"), on: { click: N.closeDlg }, text: "SHOW ME THE QUESTS" }),
+        h("a", { class: "btn", href: lk("missions"), on: { click: N.closeDlg }, text: "SHOW ME THE MISSIONS" }),
       ]);
       return;
     }
@@ -2845,7 +2850,7 @@
         ["songs", "songs"],
         ["posts", "posts"],
         ["places", "places"],
-        ["missions", "missions"],
+        ["missions", "championships"],
       ],
       out = [
         h("h1", { class: "sr", text: "Results for " + q }),
@@ -4116,7 +4121,7 @@
           "For",
           [
             ["song", "a song"],
-            ["mission", "a mission"],
+            ["mission", "a championship"],
             ["studio", "studio time"],
             ["hang", "just talking"],
           ],
@@ -4319,7 +4324,7 @@
     );
     return h(
       "section",
-      { class: "cwnw", "aria-label": "How this mission works" },
+      { class: "cwnw", "aria-label": "How this championship works" },
       s,
       h(
         "ol",

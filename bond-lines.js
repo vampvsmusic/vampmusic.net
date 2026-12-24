@@ -8,7 +8,7 @@
 //  ANSWERS  answers in the question trees that move the number: tree, step, your answer, points
 //  TALKS    a few lines in a row. The arrow (or tapping them) goes to the next one. min = how much they have to like you first
 //  TREES2   question trees that only open once they like you enough (min)
-//  SIDE2    side quests that only open once they like you enough (needs). Same shape as SIDE in leads-lines.js
+//  SIDE2    side missions that only open once they like you enough (needs). Same shape as SIDE in leads-lines.js
 //  MAIN     the main story, in order. Each chapter opens after the one before it (after) and once somebody likes you enough (needs)
 //  EVENTS   the random stuff: TEMPO takes somebody, a shift lead scoops somebody up
 //  ROOM     pieces for your studio. gems = price, or need = [who, points] to be given it
@@ -34,7 +34,7 @@
   };
 
   // ev: genre-love genre-like genre-hate talk talk-end cut annoy side-done side-drop main-done vamp light comment react follow group give-gem skin found abducted break morning late win upload room
-  // who: "them" is whoever it happened with, "giver" and "payer" are the side quest people
+  // who: "them" is whoever it happened with, "giver" and "payer" are the side mission people
   K.RULES = [
     { id: "love", ev: "genre-love", who: "them", pts: 5, cap: 3, feel: "heart", mood: "in a great mood", note: "You play a song with a tag they love, and they're on shift." },
     { id: "like", ev: "genre-like", who: "them", pts: 2, cap: 3, feel: "note", mood: "vibing", note: "You play a song with a tag they like." },
@@ -42,9 +42,9 @@
     { id: "talk", ev: "talk-end", who: "them", pts: 3, cap: 4, feel: "spark", mood: "chatty", note: "You let them finish what they were saying." },
     { id: "cut", ev: "cut", who: "them", pts: -1, cap: 1, feel: "dots", mood: "a little hurt", note: "You close them in the middle of a sentence." },
     { id: "annoy", ev: "annoy", who: "them", pts: -2, cap: 1, feel: "vein", mood: "annoyed", note: "You tap them over and over after they've run out of things to say." },
-    { id: "giver", ev: "side-done", who: "giver", pts: 6, cap: 0, feel: "ex", mood: "impressed", note: "You finish their side quest." },
+    { id: "giver", ev: "side-done", who: "giver", pts: 6, cap: 0, feel: "ex", mood: "impressed", note: "You finish their side mission." },
     { id: "payer", ev: "side-done", who: "payer", pts: 3, cap: 0, feel: "gem", mood: "generous", note: "You come find them to get paid." },
-    { id: "drop", ev: "side-drop", who: "giver", pts: -3, cap: 0, feel: "gloom", mood: "let down", note: "You drop a quest after saying yes." },
+    { id: "drop", ev: "side-drop", who: "giver", pts: -3, cap: 0, feel: "gloom", mood: "let down", note: "You drop a mission after saying yes." },
     { id: "main", ev: "main-done", who: "giver", pts: 10, cap: 0, feel: "crown", mood: "proud", note: "You finish a chapter of the main story with them." },
     { id: "vamp", ev: "vamp", who: "king", pts: 1, cap: 3, feel: "crown", mood: "smug", note: "You vote VAMP. Once a song." },
     { id: "vamp2", ev: "vamp", who: "vampy", pts: 1, cap: 2, feel: "moon", mood: "smug, asleep", note: "You vote VAMP. Once a song." },
@@ -65,7 +65,7 @@
     { id: "upload", ev: "upload", who: "dreads", pts: 4, cap: 1, feel: "fire", mood: "proud, won't say it", note: "You post a song or a beat." },
     { id: "uploadf", ev: "upload", who: "fang", pts: 3, cap: 1, feel: "sweat", mood: "threatened", note: "You post a song or a beat." },
     { id: "room", ev: "room", who: "halo", pts: 2, cap: 1, feel: "spark", mood: "organized", note: "You move something in your studio." },
-    { id: "win", ev: "win", who: "king", pts: 15, cap: 0, feel: "crown", mood: "threatened", note: "You win a mission. He crowns you himself, and everybody else goes to 100 too." }
+    { id: "win", ev: "win", who: "king", pts: 15, cap: 0, feel: "crown", mood: "threatened", note: "You win a championship. He crowns you himself, and everybody else goes to 100 too." }
   ];
 
   K.ANSWERS = [

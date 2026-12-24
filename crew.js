@@ -596,24 +596,36 @@
       if (pal && !pal.dead) {
         // two of them talking: each one keeps to their own half, so you can always tell who said what
         var mid = (h.x + head(pal).x) / 2;
-        if (a.duo < 0) hi = Math.max(lo + 150, mid - 5);
-        else lo = Math.min(hi - 150, mid + 5);
-        b.style.width = Math.min(336, hi - lo) + "px";
-      } else if (th_) b.style.width = "";
+        if (a.duo < 0) hi = Math.max(lo + 140, mid - 5);
+        else lo = Math.min(hi - 140, mid + 5);
+        b.style.maxWidth = Math.min(232, hi - lo) + "px";
+      } else if (th_) b.style.maxWidth = "";
+      if (!b.sd) b.sd = a.duo || (h.x > W / 2 ? -1 : 1); // which way it opens. Picked once, so it doesn't jump when they turn around
       var bw = b.offsetWidth,
         bh = b.offsetHeight,
-        bx = Math.max(
-          lo,
-          Math.min(
-            hi - bw,
-            h.x + (a.duo ? (a.duo < 0 ? 26 * s - bw : -26 * s) : th_ ? -44 : a.dir > 0 ? -bw * 0.25 : -bw * 0.75),
-          ),
-        ),
-        by = Math.max(barBottom() + 6, h.y - bh - 14);
+        bx = Math.max(lo, Math.min(hi - bw, h.x + (b.sd < 0 ? 30 - bw : -30))),
+        by = Math.max(barBottom() + 6, h.y - bh - 7), // right on top of their head, the point touching it
+        an = b.ans;
       if (a.held) {
         bx = Math.max(8, Math.min(W - bw - 8, h.x + (h.x > W / 2 ? -40 * s - bw : 40 * s)));
         by = h.y + 26 * s;
       } else if (by + bh > h.y + 14 * s) bx = h.x + 34 * s + bw < W - 8 ? h.x + 34 * s : Math.max(8, h.x - 34 * s - bw); // no room above: go beside them
+      if (an) {
+        // what you can say back stands next to them. No room there (a phone, or a lot of choices): it goes over their words.
+        // Either way it never comes between them and what they said
+        var room = Math.max(h.x, W - h.x) - 44 * s - 14;
+        an.style.width = Math.min(304, W - 16) + "px";
+        var aw = an.offsetWidth,
+          ah = an.offsetHeight,
+          ax = b.sd < 0 ? h.x - 44 * s - aw : h.x + 44 * s,
+          ay = Math.min(H - 10, h.y + Math.max(ah, 100 * s)) - ah;
+        if (room < aw || ay < h.y - 2) {
+          ax = Math.max(8, Math.min(W - 8 - aw, b.sd < 0 ? bx + bw - aw : bx));
+          ay = Math.max(barBottom() + 6, by - ah - 8);
+          by = Math.max(by, ay + ah + 8);
+        } else ax = Math.max(8, Math.min(W - 8 - aw, ax));
+        an.style.transform = "translate(" + Math.round(ax - bx) + "px," + Math.round(ay - by) + "px)";
+      }
       b.style.transform = "translate(" + Math.round(bx) + "px," + Math.round(by) + "px)";
       if (th_) {
         // the point of the bubble goes to their mouth
@@ -621,7 +633,7 @@
         if (lm)
           lm.style.setProperty(
             "--tail",
-            Math.round(Math.max(14, Math.min(lm.offsetWidth - 30, h.x - bx - lm.offsetLeft - 8))) + "px",
+            Math.round(Math.max(9, Math.min(lm.offsetWidth - 21, h.x - bx - lm.offsetLeft - 6))) + "px",
           );
       } else b.style.setProperty("--tail", Math.max(14, Math.min(bw - 14, h.x - bx)) + "px");
     }
@@ -1240,7 +1252,6 @@
     b.dataset.who = a.who;
     nm.type = "button";
     nm.setAttribute("aria-label", c.name + ", " + (c.role || "staff") + ". Open their page");
-    if (c.role) nm.appendChild(el("i", "", c.role));
     nm.addEventListener("click", function (e) {
       e.stopPropagation();
       if (window.VAMPB) VAMPB.open(a.who);
@@ -1254,14 +1265,16 @@
       cast.slice().forEach(leave);
       quietTo = Date.now() + 90000;
     });
-    // it reads like a text thread: theirs white, yours blue, coming out of whoever said it. Their name sits on the first one
+    // one small box on their head: their name on the edge of it, the line inside. What was said before doesn't pile up
     var hd = el("div", "cw-h"),
       task = window.VAMPS && VAMPS.task && VAMPS.task(a.who);
     hd.appendChild(nm);
     hd.appendChild(x);
     if (task) {
       // what they've got going on with you. Tap it and you're there
-      var tb = el("button", "cw-t " + task.kind, task.text);
+      var tb = el("button", "cw-t " + task.kind);
+      tb.title = task.text;
+      tb.setAttribute("aria-label", task.text);
       tb.type = "button";
       tb.addEventListener("click", function (e) {
         e.stopPropagation();
@@ -1280,11 +1293,6 @@
     }
     b.appendChild(hd);
     if (a.duo) b.classList.add("duo", a.duo < 0 ? "lf" : "rt");
-    th.slice(a.duo ? -1 : -3).forEach(function (q) {
-      var o = el("div", "cw-m old" + (q.me ? " me" : ""));
-      o.appendChild(el("p", "", q.t));
-      log.appendChild(o);
-    });
     m.appendChild(tx);
     log.appendChild(m);
     b.lm = m;
@@ -1442,6 +1450,8 @@
     if (v) {
       clearTimeout(cineOff);
       cineOff = 0;
+      // the bars are for the story and the king's lessons. Everyday talk only dims the page a little
+      cine.classList.toggle("big", !!(chat && chat.tree && /^side-[mt]\d+$/.test(chat.tree.id)));
       cine.classList.add("on");
     } else if (!cineOff)
       cineOff = setTimeout(function () {
@@ -1636,6 +1646,7 @@
       row.appendChild(q);
     });
     b.appendChild(row);
+    b.ans = row;
     a.till = Date.now() + 90000;
     a.after = setTimeout(function () {
       a.after = 0;
@@ -2510,6 +2521,7 @@
         shop: "shop",
         studios: "studios",
         missions: "missions",
+        championships: "missions",
         artists: "people",
         producers: "people",
         members: "people",

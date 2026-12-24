@@ -1533,6 +1533,22 @@ h2.sec {
   background: color-mix(in srgb, var(--blood) 14%, transparent);
   color: var(--hi);
 }
+/* missions sit right under championships, quieter: gems, not cash */
+.side .next:has(+ .nx2) {
+  margin-bottom: 0.4rem;
+}
+.side .nx2 {
+  padding: 0.5rem 0.75rem;
+  border-color: var(--line);
+  background: none;
+}
+.ttl2 {
+  margin: 3.5rem 0 0.4rem;
+  font-size: 1.5rem;
+  line-height: 1.1;
+  text-transform: uppercase;
+  color: var(--hi);
+}
 .side .next b {
   font-size: 1rem;
 }
