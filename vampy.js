@@ -1052,7 +1052,8 @@
       d.dataset.who = q.who;
       if (q.demo) side.appendChild(demo(q.demo));
       set.classList.toggle("solo", !q.demo);
-      name.textContent = (bat ? who().name : q.name) + " ";
+      var nm_ = bat ? who().name : ((window.VAMPCREW || {}).CAST || {})[q.who] ? VAMPCREW.CAST[q.who].name : q.name;
+      name.textContent = nm_ + " ";
       name.appendChild(
         el(
           "i",
@@ -1063,7 +1064,7 @@
         ),
       );
       var qs = say(q);
-      live.textContent = (bat ? who().name : q.name) + ": " + qs;
+      live.textContent = nm_ + ": " + qs;
       line.textContent = "";
       if (bat) sp.play(q.mood || "talk");
       else sp.cast(q.who, "talk");

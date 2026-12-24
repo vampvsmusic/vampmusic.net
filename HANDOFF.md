@@ -24,11 +24,15 @@ Not in this job: new game features, buying gems, cash gifts, voice rooms.
 ## Settled
 - Vamp Girl and Spirit: painted faces on the crew's bodies. One-piece sprites and restyled versions were turned down.
 - **Names:** a championship is a cash competition, a mission is what pays gems. The code and database still say `missions` for championships and `quests` for missions, so don't rename those tables. `#championships` and `#missions` open the same page.
+- Everybody on the crew is ??? until they tell you their name in a first-time talk (`flow-lines.js`). HALO and Vampy say theirs in the tour. No side missions from somebody you haven't met.
+- You always see two answers. Right is +2, wrong is -1, letting somebody finish is +1. Longer lists of answers stay in the files and take turns.
+- Silver is Don now (the code still says `silver`). Iggy is only a name Don mentions. Ask Javi who he is.
+- Talks Javi writes on the preview's #write page are in its `flows` storage. Read them there, then move them into `flow-lines.js`.
 - Speech boxes are small, pixel-edged and sit on the speaker's head. Answers stand beside them, or above the box on a phone. Only story chapters and the king's lessons get the movie bars. TEMPO has no button. The jet attack is rare.
 - Gems never turn back into cash, and coffins are never sold for money.
 
 ## Waiting on Javi
-- Real names for HALO, Fangs, Silver, Spirit, Dino and Dreads
+- Real names for HALO, Fangs, Spirit, Dino and Dreads
 - A yes on splitting the big files, and a separate go for any database change
 - Copyright contact, age rule, terms, and who answers reports
 - 5 people to watch using the preview, and real songs from artists he knows

@@ -1355,6 +1355,14 @@
       clearInterval(a.typing);
       a.talking = false;
       tx.textContent = text;
+      if (opt.meet && K.meet(a.who)) {
+        // that was their name. The tag stops saying ???
+        nm.firstChild.textContent = c.name + " ";
+        nm.classList.add("new");
+        nm.setAttribute("aria-label", c.name + ", " + c.role + ". Open their page");
+        a.hit.setAttribute("aria-label", c.name + ". Tap to talk");
+        if (window.VAMPS && VAMPS.toast) VAMPS.toast("heart", "You met " + c.name, c.role);
+      }
       if (arrow) b.classList.add("done");
       if (!a.leaving && !a.steps.length) play(a, a.peek ? "idle" : rest(a));
       if (opt.pick) {
@@ -1385,7 +1393,7 @@
       a.after = setTimeout(function () {
         a.after = 0;
         if (done) done();
-      }, 620);
+      }, opt.beat || 620);
       return;
     }
     live.textContent = c.name + ": " + text;
@@ -1494,13 +1502,7 @@
     a.told = true;
     b.classList.add("asks");
     scene(true);
-    var row = shuffled(set);
-    if (canGive(a.who)) row.push(["Offer something", 0, "", "give"]);
-    answers(a, b, row, function (o) {
-      if (o[3] === "give") {
-        tray(a, done);
-        return;
-      }
+    answers(a, b, set, function (o) {
       typing(a, function () {
         var n = window.VAMPB ? VAMPB.reply(a.who, o[0], o[1]) : 0;
         speak(
@@ -1583,6 +1585,17 @@
       },
     );
   }
+  K.watch = function (tree) {
+    // the writing page: play this talk right now
+    cast.slice().forEach(function (q) {
+      leave(q);
+    });
+    chat = null;
+    var a = enter(tree.who, "pop", 60000);
+    a.into = Date.now();
+    ask(tree, null, a);
+    return a;
+  };
   K.offer = function (who) {
     // from their page: they come over and see what you've got
     if (!canGive(who) || struck()) return false;
@@ -1617,14 +1630,24 @@
         })
       : null;
   }
+  function two(list) {
+    // two things you can say back: the best one there is, and one that isn't. In no particular order
+    if (list.length < 3 || list[0][4]) return list;
+    var v = function (o) {
+        return +(typeof o[1] === "number" ? o[1] : o[3]) || 0;
+      },
+      l = shuffled(list).sort(function (p, q) {
+        return v(q) - v(p);
+      });
+    return shuffled([l[0], pick(l.slice(1))]);
+  }
   function answers(a, b, list, done) {
-    // up to four things you can say back
     if (b.querySelector(".cw-a")) return;
+    list = two(list);
     var row = el("div", "cw-a");
     list.forEach(function (o) {
       var q = el("button", "", o[4] ? "" : edited(o[0]));
       q.type = "button";
-      if (o[3] === "give") q.className = "gv";
       if (o[4]) {
         // something you can hand them: the picture, what it is, what it costs, and how it went last time
         var kn = VAMPS.knows(a.who, o[3]);
@@ -1671,6 +1694,7 @@
     return (K.TREES || []).filter(function (t) {
       return (
         (!who || t.who === who) &&
+        !!t.meet === !K.met(t.who) &&
         (who || on[t.who] != null) &&
         t.when.split("+").every(function (q) {
           return q.charAt(0) === "!" ? !f[q.slice(1)] : f[q];
@@ -1686,6 +1710,7 @@
     store("vamp-asked", JSON.stringify(asked));
     a = a || enter(t.who, way || pick(["walk", "pop"]), 60000);
     if (!a) return false;
+    if (t.meet) a.tried = true;
     var me = (chat = { a: a, b: null, tree: t });
     function node(id) {
       var n = t.nodes[id];
@@ -1723,7 +1748,7 @@
             a.till = Date.now() + 2500;
           }
         },
-        { mood: n.mood, pick: n.pick, solo: true },
+        { mood: n.mood, pick: n.pick, solo: true, more: !!n.then, meet: n.meet, beat: t.flow ? 1500 : 0 },
       );
     }
     whenReady(a, function () {
@@ -1870,6 +1895,8 @@
       !window.VAMPS ||
       !VAMPS.S ||
       !VAMPS.S.me ||
+      !K.met(a.who) ||
+      !K.met(b.who) ||
       Date.now() - lastSide < 150000 ||
       Math.random() > 0.6
     )
@@ -1906,7 +1933,7 @@
         if (lose.say) hush(lose);
         a.told = b.told = true;
         typing(win, function () {
-          if (o[3]) VAMPB.reply(win.who, "side" + Math.floor(Date.now() / 6e5), 2);
+          if (o[3]) VAMPB.reply(win.who, "side" + Math.floor(Date.now() / 6e5), 5);
           speak(
             win,
             o[3] ? S_.won[win.who] : S_.both[win.who],
@@ -1928,7 +1955,6 @@
         pick: [
           ["I'm with " + n(a), 0, "", a.who],
           ["I'm with " + n(b), 0, "", b.who],
-          ["You're both wrong", 0, "", ""],
         ],
       },
     );
@@ -2306,6 +2332,17 @@
         );
       });
       return;
+    }
+    if (!K.met(a.who) && !a.tried) {
+      // you two haven't met. That comes before anything else, and if it goes badly they'll try again next time they're out
+      var hi = K.TREES.filter(function (t) {
+        return t.meet && t.who === a.who;
+      })[0];
+      if (hi) {
+        a.tried = true;
+        ask(hi, null, a);
+        return;
+      }
     }
     var k = (a.turn = (a.turn || 0) + 1),
       fav = window.VAMPS && VAMPS.offer && (a.want || k % 3 === 0) ? VAMPS.offer([a.who], !!a.want) : null;

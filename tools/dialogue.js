@@ -44,8 +44,8 @@
     row(section, w, where, g[0], g[1], extra);
   }
   Object.keys(K.CAST).forEach(function (w) {
-    put("names", w, "name", K.CAST[w], "name");
-    put("names", w, "role", K.CAST[w], "role");
+    put("names", w, "name", K.CAST[w], "real");
+    put("names", w, "role", K.CAST[w], "job");
   });
   if (K.ABOUT) put("front desk", "girl", "sign on the desk", K, "ABOUT");
   K.WELCOME.forEach(function (n) {
@@ -56,6 +56,7 @@
   });
   put("front desk", "girl", "you're in", K, "WELCOMED");
   K.TREES.forEach(function (t) {
+    if (t.flow) return; // those live on the "write a talk" page
     Object.keys(t.nodes).forEach(function (k) {
       var n = t.nodes[k];
       put("questions", t.who, t.id + " / " + k, n, "say", { tree: t.id });
@@ -329,7 +330,7 @@
         notes: "ON THE LIST",
       };
     Object.keys(K.CAST).forEach(function (w) {
-      names[w] = K.CAST[w].name;
+      names[w] = K.CAST[w].real;
     });
     function draw() {
       out.textContent = "";

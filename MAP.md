@@ -9,6 +9,7 @@ Start here when you want to change something. Files marked (words) hold only tex
 | What HALO and Vampy say, their arguments, the tour text | `leads-lines.js` (words), tour in `vampy.js` under `TOUR` |
 | Relationship levels, likes, the main story, studio furniture | `bond-lines.js` (words) |
 | What you can say back to people, King Vamp's thoughts and his training, extra side missions | `story-lines.js` (words) |
+| Talks where you pick an answer and it branches, and the first time you meet somebody | `flow-lines.js` (words, read by `flows.js`). Javi writes them on the preview's #write page, `tools/write.js` |
 | Your job here (intern and up), what you can offer people, picking a side | `job-lines.js` (words) |
 | Turning a whole feature on or off | `network-config.js` |
 | Pages: news, feed, directories, championships, profile | `network.js` |

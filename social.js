@@ -367,7 +367,7 @@
         : "the shift lead"
       : to === "tempo"
         ? "TEMPO"
-        : K.CAST[to].name;
+        : K.real(to); // you can know a name before you know the face
   }
   function ready(q) {
     var x = S.side.on[q.id];
@@ -473,7 +473,6 @@
           pick: [
             ["I'm in", "yes", "side:" + q.id],
             ["What's it pay?", "pay"],
-            ["Not today", "no"],
           ],
         },
         pay: {
@@ -496,14 +495,14 @@
       !!S.me &&
       open_() < MAXS &&
       SQ.some(function (q) {
-        return q.from === who && free_(q);
+        return q.from === who && K.met(who) && free_(q);
       })
     );
   }
   function offer(who, force) {
     if (!ON || !S.me || open_() >= MAXS || (!force && Date.now() - S.side.last < 60000)) return null;
     var l = SQ.filter(function (q) {
-      return who.indexOf(q.from) > -1 && free_(q);
+      return who.indexOf(q.from) > -1 && K.met(q.from) && free_(q);
     });
     if (!l.length) return null;
     var big = l.filter(function (q) {
@@ -927,7 +926,6 @@
                 };
               },
             ],
-            ["Not today", no],
           ],
         };
       }
@@ -1463,7 +1461,7 @@
         h(
           "div",
           { class: "desk-say" },
-          h("b", null, "VAMP GIRL ", h("i", { text: "front desk" })),
+          h("b", null, K.CAST.girl.name + " ", h("i", { text: "front desk" })),
           h("p", { "aria-hidden": "true" }),
           h("span", { class: "sr lv", "aria-live": "polite" }),
         ),
@@ -1559,7 +1557,7 @@
         h(
           "div",
           { class: "desk-say" },
-          h("b", null, "VAMP GIRL ", h("i", { text: "front desk" })),
+          h("b", null, K.CAST.girl.name + " ", h("i", { text: "front desk" })),
           h("p", { "aria-hidden": "true" }),
           h("span", { class: "sr lv", "aria-live": "polite" }),
         ),
@@ -3382,7 +3380,7 @@
       fx: q[1],
       anim: P.POSE[q[1]] || "idle",
       size: size || 76,
-      label: K.CAST[q[0]].name.toLowerCase() + ", " + q[1],
+      label: K.real(q[0]).toLowerCase() + ", " + q[1],
     });
   }
   function myEmotes() {
@@ -4512,6 +4510,7 @@
         }, 0);
         return { path: ["feed"], out: viewExplore("") };
       }
+      if (raw === "write" && window.VAMPWRITE) return { path: ["write"], out: VAMPWRITE.view(N) };
       if (raw === "dialogue" && window.VAMPD) return { path: ["dialogue"], out: VAMPD.view(N) };
       return null;
     },

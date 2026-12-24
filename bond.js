@@ -152,14 +152,14 @@
       add(w, r.pts, r.feel, r.mood);
     });
   }
-  // answering somebody: the right thing is worth 5, a normal answer 2, the wrong thing takes 2 back
+  // answering somebody: the right thing is worth 2, a normal answer nothing, the wrong thing takes 1 back
   function worth(n) {
-    return n == null ? 2 : n >= 3 ? 5 : n > 0 ? 2 : n < 0 ? -2 : 0;
+    return n >= 3 ? 2 : n < 0 ? -1 : 0;
   }
   function answer(t, id, o) {
     var fav = !t.id.indexOf("side-"),
-      n = fav ? (/^side:/.test(o[2] || "") ? 2 : 0) : worth(o[3]);
-    if (n) add(t.who, n, null, n > 2 ? "pleased" : n > 0 ? null : "not thrilled");
+      n = fav ? (/^side:/.test(o[2] || "") ? 1 : 0) : worth(!t.flow && o[3] === 2 ? 3 : o[3]);
+    if (n) add(t.who, n, null, n > 1 ? "pleased" : n > 0 ? null : "not thrilled");
     return n;
   }
   function reply(w, key, n) {
@@ -173,7 +173,7 @@
     if (r[k]) return 0;
     r[k] = 1;
     n = worth(n);
-    add(w, n, n > 2 ? "heart" : n < 0 ? "vein" : null, n > 2 ? "pleased" : n < 0 ? "not thrilled" : null);
+    add(w, n, n > 1 ? "heart" : n < 0 ? "vein" : null, n > 1 ? "pleased" : n < 0 ? "not thrilled" : null);
     return n;
   }
   // you won a mission: everybody's all the way in, for good
