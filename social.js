@@ -531,6 +531,28 @@
     function fill() {
       if (!own) ms.value = INV[k].replace("{name}", nm.value.trim() || "...");
     }
+    var more = h("div");
+    function sent() {
+      var name = nm.value.trim(),
+        who = name.toLowerCase();
+      if (!who) return;
+      S.list = S.list || {};
+      if (S.list[who]) {
+        note.textContent = name + " is already on the list. Somebody new counts.";
+        return;
+      }
+      S.list[who] = Date.now();
+      save();
+      side("invite", who);
+      note.textContent = name + " is on the list.";
+      nm.value = "";
+      own = false;
+      k = (k + 1) % INV.length;
+      if (ready(q) || !S.side.on[q.id])
+        setTimeout(function () {
+          N.closeDlg();
+        }, 1800);
+    }
     nm.addEventListener("input", fill);
     ms.addEventListener("input", function () {
       own = true;
@@ -548,45 +570,19 @@
       h(
         "div",
         { class: "rowbtns" },
-        btn("btn", "COPY IT", function () {
-          var who = nm.value.trim().toLowerCase();
+        btn("btn", "SEND IT", function () {
+          var who = nm.value.trim();
           if (!who) {
             note.textContent = "Who's it for? They need a name on the list.";
             nm.focus();
             return;
           }
-          S.list = S.list || {};
-          function ok_(copied) {
-            if (S.list[who]) {
-              note.textContent = nm.value.trim() + " is already on the list. Somebody new counts.";
-              return;
-            }
-            S.list[who] = Date.now();
-            save();
-            side("invite", who);
-            note.textContent = (copied ? "Copied. " : "Select it and copy it. ") + nm.value.trim() + " is on the list.";
-            nm.value = "";
-            own = false;
-            k = (k + 1) % INV.length;
-            if (ready(q) || !S.side.on[q.id])
-              setTimeout(function () {
-                N.closeDlg();
-              }, 1400);
-          }
-          try {
-            navigator.clipboard.writeText(ms.value).then(
-              function () {
-                ok_(true);
-              },
-              function () {
-                ms.select();
-                ok_(false);
-              },
-            );
-          } catch (e) {
-            ms.select();
-            ok_(false);
-          }
+          VAMPSHARE.open({ title: "VAMP", text: ms.value }, sent, function () {
+            // no share sheet here, so the links go right under the message
+            more.textContent = "";
+            more.appendChild(VAMPSHARE.links({ title: "VAMP", text: ms.value, bare: true }, sent));
+            more.scrollIntoView({ block: "nearest" });
+          });
         }),
         btn("btn ghost", "ANOTHER ONE", function () {
           k = (k + 1) % INV.length;
@@ -594,10 +590,11 @@
           fill();
         }),
       ),
+      more,
       note,
       h("p", {
         class: "dim small",
-        text: "Writing it is what counts for now. Once accounts are on, it'll count when they join. If they ask, yes, you get gems for it.",
+        text: "Sending it is what counts for now. Once accounts are on, it'll count when they join. If they ask, yes, you get gems for it.",
       }),
     ]);
   }

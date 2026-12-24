@@ -724,6 +724,10 @@
   cursor: pointer;
 }
 @media (max-width: 699px) {
+  .cw-say,
+  .cw-say.th .cw-a button {
+    font-size: 0.875rem;
+  }
   .orb {
     width: 104px;
     height: 104px;

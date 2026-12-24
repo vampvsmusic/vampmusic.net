@@ -679,21 +679,21 @@
       return it.k === feedTab.replace(/s$/, "");
     });
   }
-  function share(btn, hash) {
-    var url = location.origin + location.pathname + "#" + hash;
-    var ok = function () {
-      btn.textContent = "link copied";
-      setTimeout(function () {
-        btn.textContent = "share";
-      }, 1800);
-    };
-    try {
-      navigator.clipboard.writeText(url).then(ok, function () {
-        btn.textContent = url;
-      });
-    } catch (e) {
-      btn.textContent = url;
-    }
+  function share(o) {
+    VAMPSHARE.open({ head: o.head, title: o.title, text: o.text, url: VAMPSHARE.link(o.hash) });
+  }
+  function shareBtn(o, cls) {
+    return h("button", {
+      class: cls || "btn ghost",
+      type: "button",
+      "aria-label": "Share " + o.title,
+      text: cls ? "share" : "SHARE",
+      on: {
+        click: function () {
+          share(o);
+        },
+      },
+    });
   }
   function feedCard(it) {
     var x = it.p || it.u,
@@ -761,10 +761,14 @@
           h("span", { class: "sr", text: "(opens in a new tab)" }),
         ),
       );
-    var sb = h("button", { class: "fb", type: "button", text: "share" });
-    sb.addEventListener("click", function () {
-      share(sb, it.p ? "feed" : prof ? "p-" + prof.id : "feed");
-    });
+    var sb = shareBtn(
+      {
+        title: it.p ? name + " on VAMP" : x.title + " by " + name,
+        text: it.p ? name + " on VAMP:" : 'Vote on "' + x.title + '" by ' + name + ":",
+        hash: window.VAMPS ? "explore-" + (it.p ? "p-" : "u-") + x.id : prof ? "p-" + prof.id : "feed",
+      },
+      "fb",
+    );
     add(actions, sb);
     var cap = it.p
       ? x.image_url || x.image_path
@@ -1032,6 +1036,7 @@
               sub: p.ig_handle ? "@" + handle(p.ig_handle) : "on THE VAMP NETWORK",
               seed: p.id,
             }),
+            shareBtn({ title: p.display_name + " on VAMP", text: p.display_name + " on VAMP:", hash: "p-" + p.id }),
             !p.verified
               ? h("button", {
                   class: "btn ghost",
@@ -1197,6 +1202,7 @@
                 : "entries closed",
           seed: m.id,
         }),
+        shareBtn({ title: m.title, text: m.title + " on VAMP. Free to enter:", hash: "m-" + (m.slug || m.id) }),
         m.slug === "tournament-1"
           ? h("a", { class: "btn ghost", href: "/missions/tournament-1/", text: "> OPEN THE ORIGINAL PAGE" })
           : null,
@@ -1900,19 +1906,30 @@
         ".png",
       { type: "image/png" },
     );
-    if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      navigator.share({ files: [file], title: o.title, text: "vampmusic.net" }).catch(function () {});
-      return;
+    var url = URL.createObjectURL(blob),
+      send = { title: o.title, text: "vampmusic.net", files: [file] };
+    function card() {
+      shell("story card", [
+        h("p", {
+          class: "dim",
+          text: "Press and hold the picture to save it, then post it to your story. Add a link sticker to vampmusic.net.",
+        }),
+        h("img", { class: "storyimg", src: url, alt: "Story card for " + o.title }),
+        h(
+          "div",
+          { class: "rowbtns" },
+          h("a", { class: "btn", href: url, download: file.name, text: "> SAVE PICTURE" }),
+          h("a", {
+            class: "btn ghost",
+            href: "https://www.instagram.com/",
+            target: "_blank",
+            rel: "noopener",
+            text: "OPEN INSTAGRAM",
+          }),
+        ),
+      ]);
     }
-    var url = URL.createObjectURL(blob);
-    shell("story card", [
-      h("p", {
-        class: "dim",
-        text: "Save this picture and post it to your Instagram story. Add a link sticker to vampmusic.net.",
-      }),
-      h("img", { class: "storyimg", src: url, alt: "Story card for " + o.title }),
-      h("a", { class: "btn", href: url, download: file.name, text: "> SAVE PICTURE" }),
-    ]);
+    VAMPSHARE.open(send, null, card);
   }
 
   // ---------- claim your page: DM a code from your IG, Javi verifies ----------

@@ -1,10 +1,10 @@
 """Makes the private preview from the site: python3 tools/preview.py OUT_FOLDER. Same files, plus a banner and pretend data, minus the frame guard."""
 import re,shutil,sys,os
 o=sys.argv[1]; os.makedirs(o+'/art',exist_ok=True)
-for f in 'theme.js network.css vampy.css crew.css social.css network-config.js quests.js reward-card.js wave.js halo-frames.js vampy.js crew-lines.js leads-lines.js bond-lines.js story-lines.js job-lines.js say-lines.js flow-lines.js flows.js bond.js room.js sky.js fx.js banner.js crew.js orb.js social-data.js social.js aura.js preview.mp3'.split(): shutil.copy(f,o)
+for f in 'theme.js share.js network.css vampy.css crew.css social.css network-config.js quests.js reward-card.js wave.js halo-frames.js vampy.js crew-lines.js leads-lines.js bond-lines.js story-lines.js job-lines.js say-lines.js flow-lines.js flows.js bond.js room.js sky.js fx.js banner.js crew.js orb.js social-data.js social.js aura.js preview.mp3'.split(): shutil.copy(f,o)
 shutil.copy('tools/dialogue.js',o); shutil.copy('tools/write.js',o)
 for f in os.listdir('art'): shutil.copy('art/'+f,o+'/art')
-n=open('network.js').read(); g='  if (window.top !== window.self) {\n    window.top.location = window.self.location;\n    return;\n  }\n'; assert g in n; open(o+'/network.js','w').write(n.replace(g,'  // (preview copy: frame guard removed so it runs inside the Claude preview)\n'))
+n=open('network.js').read(); g='  if (window.top !== window.self) {\n    window.top.location = window.self.location;\n    return;\n  }\n'; assert g in n; n=n.replace('href: "/missions/tournament-1/"','href: "https://vampmusic.net/", target: "_blank"'); open(o+'/network.js','w').write(n.replace(g,'  // (preview copy: frame guard removed so it runs inside the Claude preview)\n'))
 h=open('index.html').read(); h=h[h.index('<!DOCTYPE'):] if '<!DOCTYPE' in h else h
 h=re.sub(r'<meta http-equiv="Content-Security-Policy"[^>]*>\n','',h); h=re.sub(r'<link rel="preconnect"[^>]*>\n','',h); h=re.sub(r'\?v=\d+','',h)
 h=h.replace('<title>THE VAMP NETWORK</title>','<title>VAMP Network preview</title>\n<meta name="claude:search" content="A private preview of THE VAMP NETWORK website: news, a music feed with waveform voting, artist, producer and studio directories, cash championships, missions that pay gems, a pixel crew that works day and night shifts, and light and vamp modes.">')
