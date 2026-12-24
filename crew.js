@@ -203,13 +203,6 @@
   function phone() {
     return innerWidth < 700;
   }
-  // on a phone there's one spot, in the bottom corner across from the messages circle. Everybody uses it, nobody leaves it
-  function home() {
-    var d = document.querySelector(".dock"),
-      r = d && d.getBoundingClientRect(),
-      x = 62;
-    return r && r.width && r.left + r.width / 2 < W / 2 ? W - x : x;
-  }
   function size() {
     // Safari's bar slides in and out while you scroll and changes the height every time. That's not a new screen, so nobody moves
     if (phone() && W === innerWidth && Math.abs(H - innerHeight) < 160) return;
@@ -227,7 +220,7 @@
     edge();
     cast.forEach(function (a) {
       if (a.on === "floor") {
-        a.x = phone() ? home() : Math.max(L + 30, Math.min(W - 30, a.x));
+        a.x = Math.max(L + 30, Math.min(W - 30, a.x));
         settle(a);
       }
     });
@@ -249,9 +242,9 @@
   function lanes() {
     return W < 700
       ? [
-          [2, 52],
-          [2, 52],
-          [2, 52],
+          [1.75, 54],
+          [1.5, 46],
+          [1.25, 36],
         ]
       : W > 1500 && H > 850
         ? [
@@ -919,7 +912,6 @@
   // ---------- four ways in. Nobody slides. ----------
   function spotX(s) {
     // somewhere along the floor that doesn't sit on the song you're using or on somebody else
-    if (phone()) return home();
     var best = null,
       c = [0.09, 0.2, 0.34, 0.5, 0.66, 0.8, 0.91];
     c.forEach(function (f) {
@@ -1083,11 +1075,7 @@
       a.doing = r < 0.2 ? "nap" : a.on === "swing" ? "swing" : "sit";
       return;
     }
-    if (phone() && Math.abs(a.x - home()) > 4) {
-      a.steps.push(walk(home())); // somebody moved them. Back to the spot
-      return;
-    }
-    var d = phone() ? 0.3 + Math.random() * 0.7 : Math.random();
+    var d = Math.random();
     if (d < 0.22) {
       var x = spotX();
       a.doing = "stroll";
@@ -1987,13 +1975,7 @@
       )
         way = "pop";
     }
-    if (phone()) {
-      if (way !== "walk") way = "pop";
-      cast.slice().forEach(function (q) {
-        if (q !== a) gone(q); // one at a time
-      });
-      chat = null;
-    }
+    if (way === "swing" && phone()) way = "pop";
     if (CALM && way !== "ledge") way = "still";
     lane(a);
     if (way === "still") {
@@ -2056,7 +2038,7 @@
   function second(a, x) {
     // someone they work with walks in, does their own thing, then the two of them get talking
     var f = free();
-    if (phone() || !f.length || a.dead || a.leaving || locked()) return false;
+    if (!f.length || a.dead || a.leaving || locked()) return false;
     var b = enter(pick(f), a.on === "floor" ? pick(["walk", "walk", "pop"]) : null);
     a.till = b.till = Date.now() + 40000;
     setTimeout(
@@ -2072,7 +2054,7 @@
   function peek() {
     // easter eggs: half a face or just a hand. Catch them and they come out.
     var f = free();
-    if (!f.length || CALM || (phone() && cast.length)) return false;
+    if (!f.length || CALM) return false;
     edge();
     var a = Actor(pick(f)),
       k = Math.random(),

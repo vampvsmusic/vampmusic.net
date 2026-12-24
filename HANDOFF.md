@@ -32,7 +32,11 @@ Not in this job: new game features, buying gems, cash gifts, voice rooms.
 - Friendship is 4 levels (Stranger, Cool, Friend, Family), each with its own face. Under the hood it's still 0 to 100, a level every 25.
 - Nobody gets abducted or carried off, and you don't hand out gifts anymore. Javi asked for both to go.
 - Invite missions pay for writing the invite. Once there are accounts, pay when the friend joins. Never pay for follows, shares or Discord joins: Meta and Discord don't allow it (see the research report).
-- On a phone everybody uses one spot, bottom corner across from the messages circle, one at a time, at size 2. `home()` in `crew.js`.
+- The crew wanders on phones too (sizes 1.75, 1.5, 1.25 in `lanes()`). Safari's bar sliding in and out doesn't move them.
+- `feel.js` and `feel.css`: the sliding menu, the lights on it, pressed buttons, the ? help tips, home screen install. For good or bad news anywhere: `dispatchEvent(new CustomEvent("vamp:feel", { detail: "good" }))` or `"bad"`.
+- `post.js` is the post steps. `network.js` still does the sending. On phones UPLOAD is hidden because POST asks what it is first.
+- The left 24px of the screen belongs to the iPhone's own back swipe. Don't put a gesture there except the arrow tab.
+- Not checked on a real iPhone: swiping, the home screen icon, lock screen play button.
 - Every share button goes through `share.js`. Links always point at vampmusic.net, so ones to new pages only work once this branch is live.
 - Speech boxes are small, pixel-edged and sit on the speaker's head. Answers stand beside them, or above the box on a phone. Only story chapters and the king's lessons get the movie bars. TEMPO has no button. The jet attack is rare.
 - Gems never turn back into cash, and coffins are never sold for money.

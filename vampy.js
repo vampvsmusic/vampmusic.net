@@ -114,7 +114,7 @@
     },
     {
       more: 1,
-      hit: ["#up"],
+      hit: ["#up", "#post"],
       say: "Got something? Upload your song or beat right here. We check every one before it goes up.",
       day: "Made something? It goes in here. A person listens to every one. A real one. We pay him in sandwiches.",
     },
@@ -1164,6 +1164,17 @@
       tapped();
     }),
     dots = el("span", "vdots"),
+    been = [],
+    back = btn("vback", "back", function () {
+      if (step < 0 || waking || waiting || !been.length) return;
+      var n = been.pop();
+      clearInterval(typing);
+      typing = 0;
+      cancelAnimationFrame(raf);
+      box.hidden = true;
+      step = -2; // so talk() doesn't put this stop on the list again
+      talk(n);
+    }),
     bye = btn("vbye", "skip", function () {
       if (step >= 0 && TOUR[step].end) {
         all = true;
@@ -1197,6 +1208,7 @@
   }
   pips();
   row.className = "vrow";
+  row.appendChild(back);
   row.appendChild(bye);
   row.appendChild(dots);
   row.appendChild(cue);
@@ -1519,6 +1531,7 @@
     var s = TOUR[i],
       n = 0;
     step = i;
+    back.hidden = !been.length;
     clearInterval(typing);
     clearTimeout(later);
     box.hidden = true;
@@ -1562,7 +1575,7 @@
         live.textContent = sy;
         line.textContent = calm ? sy : "";
         var fin = s.end || i === TOUR.length - 1;
-        cue.textContent = fin ? "DONE" : i === 0 ? "LET'S GO" : s.act ? "SKIP THIS PART" : "NEXT";
+        cue.textContent = fin ? "DONE" : i === 0 ? "LET'S GO" : s.act ? "SKIP IT" : "NEXT";
         cue.classList.toggle("quiet", !!s.act);
         bat.classList.toggle("thru", !!s.act);
         bye.textContent = s.end ? "show me everything" : "skip";
@@ -1603,6 +1616,7 @@
       return;
     }
     var n = nextStep();
+    been.push(step);
     clearInterval(typing);
     typing = 0;
     box.hidden = true;
@@ -1641,6 +1655,7 @@
     live.textContent = "";
     cue.textContent = "SHOW ME";
     bye.hidden = false;
+    back.hidden = true;
     dots.hidden = true;
     box.hidden = false;
     seat(m);
@@ -1648,6 +1663,7 @@
   }
   function start() {
     waiting = false;
+    been = [];
     all = false;
     pips();
     dots.hidden = false;

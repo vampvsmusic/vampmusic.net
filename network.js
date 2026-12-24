@@ -213,7 +213,11 @@
   // ---------- sidebar ----------
   var MERGED = { quests: "missions", championships: "missions", "instructions-and-updates": "news" }; // old channels and where they live now
   function renderSide(route) {
-    var side = $("side");
+    var side = $("side"),
+      was = side.scrollTop; // it gets redrawn while you're looking at it. Stay where you were
+    setTimeout(function () {
+      if (was) side.scrollTop = was;
+    }, 0);
     side.textContent = "";
     var groups = {},
       open = D.missions.filter(function (m) {
@@ -473,6 +477,32 @@
             text: "OPEN COLORS",
           }),
         ),
+        window.VAMPFEEL
+          ? setRow(
+              "Moving lights",
+              "The light that runs along the menu. It still jumps for good and bad news when this is off.",
+              tog("Moving lights", VAMPFEEL.lights(), function (v) {
+                VAMPFEEL.lights(v);
+              }),
+            )
+          : null,
+        window.VAMPFEEL && !VAMPFEEL.installed()
+          ? setRow(
+              "Put it on your phone",
+              "Opens full screen from your home screen, like an app.",
+              h("button", {
+                class: "btn ghost",
+                type: "button",
+                on: {
+                  click: function () {
+                    var t = VAMPFEEL.install();
+                    if (t) this.parentNode.querySelector("small").textContent = t;
+                  },
+                },
+                text: "HOW",
+              }),
+            )
+          : null,
         window.VAMPY
           ? setRow(
               "Tour",
@@ -495,9 +525,7 @@
     ]);
   }
   function closeMenu() {
-    if (!window.matchMedia("(max-width:48rem)").matches) return;
-    $("side").classList.remove("open");
-    $("menu").setAttribute("aria-expanded", "false");
+    if (window.VAMPFEEL) VAMPFEEL.close();
   }
 
   // ---------- views ----------
@@ -1249,6 +1277,24 @@
     if (!b || au.paused) return null;
     return { phase: (au.currentTime * (b > 115 ? b / 2 : b)) / 60, on: true };
   };
+  // the song's name and the play button on your lock screen
+  if ("mediaSession" in navigator) {
+    au.addEventListener("play", function () {
+      if (!curU || !window.MediaMetadata) return;
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: curU.title,
+        artist: curU.creator_name || "VAMP",
+        artwork: [{ src: new URL("art/app-512.png", location.href).href, sizes: "512x512", type: "image/png" }],
+      });
+    });
+    ["play", "pause"].forEach(function (k) {
+      try {
+        navigator.mediaSession.setActionHandler(k, function () {
+          au[k]();
+        });
+      } catch (e) {}
+    });
+  }
   au.addEventListener("ended", function () {
     moment({ type: "end" });
   });
@@ -2125,8 +2171,39 @@
         );
     }
   }
+  // Back puts you where you were on the page, not at the top
+  var spots = {},
+    here = "";
+  try {
+    history.scrollRestoration = "manual";
+  } catch (e) {}
+  function key() {
+    var k = history.state && history.state.k;
+    if (!k) {
+      k = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      try {
+        history.replaceState(Object.assign({}, history.state, { k: k }), "");
+      } catch (e) {}
+    }
+    return k;
+  }
+  here = key();
+  window.addEventListener(
+    "scroll",
+    function () {
+      spots[here] = window.scrollY;
+    },
+    { passive: true },
+  );
   window.addEventListener("hashchange", function () {
+    here = key();
+    var back = spots[here],
+      v = $("view");
     render(false);
+    if (back !== undefined) window.scrollTo(0, back);
+    v.classList.remove("came");
+    void v.offsetWidth;
+    v.classList.add("came");
     var m = $("main");
     if (m) m.focus({ preventScroll: true });
   });
@@ -2136,7 +2213,8 @@
     if (window.VAMPS && VAMPS.on) return; // it has its own search panel
     var q = this.value.trim();
     qt = setTimeout(function () {
-      location.hash = q ? "#search-" + encodeURIComponent(q) : "#news";
+      // one step in Back for the whole search, not one for every letter
+      location.replace(q ? "#search-" + encodeURIComponent(q) : "#news");
     }, 250);
   });
   // desktop sidebar: drag the edge to size it, drag it shut or tap the edge to tuck it away
@@ -2208,13 +2286,14 @@
     e.preventDefault();
     setSide(true);
   });
-  window.addEventListener("resize", function () {
-    if (small()) $("menu").setAttribute("aria-expanded", $("side").classList.contains("open") ? "true" : "false");
-  });
 
   $("mode").addEventListener("click", function () {
-    var m = VAMPT.isLight() ? "vamp" : "light";
+    var m = VAMPT.isLight() ? "vamp" : "light",
+      b = this;
     VAMPT.mode(m);
+    b.classList.remove("burst");
+    void b.offsetWidth;
+    b.classList.add("burst");
     moment({ type: "mode", mode: m });
   });
   // colourway picker
@@ -2304,15 +2383,7 @@
       setSide(true);
       return;
     }
-    var open = $("side").classList.toggle("open");
-    this.setAttribute("aria-expanded", open ? "true" : "false");
-    if (open) {
-      var a = $("side").querySelector("a");
-      if (a) a.focus();
-    }
-  });
-  document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape") closeMenu();
+    VAMPFEEL.toggle();
   });
 
   // ---------- upload + post dialogs ----------
@@ -2457,313 +2528,16 @@
     ]);
   }
 
+  // the steps themselves are in post.js
   function openUpload(file, mission, kind, who) {
-    if (!D.loaded) return;
-    var types = D.types.length
-      ? D.types
-      : [
-          { slug: "beat", label: "Beat", accepted_mime: [], max_mb: 50, fields: [] },
-          { slug: "song", label: "Song", accepted_mime: [], max_mb: 50, fields: [] },
-        ];
-    var openMissions = D.missions.filter(function (m) {
-      return missionState(m) === "open";
-    });
-    var state = { type: null, file: file || null };
-    var err = h("p", { class: "fld err", role: "alert" });
-    var step2 = h("div", { hidden: true, style: "display:flex;flex-direction:column;gap:1rem" });
-    var choice = h(
-      "fieldset",
-      { class: "choice" },
-      h("legend", { class: "sr", text: "What are you uploading?" }),
-      types.map(function (t) {
-        return h(
-          "label",
-          null,
-          h("input", {
-            type: "radio",
-            name: "kind",
-            value: t.slug,
-            on: {
-              change: function () {
-                state.type = t;
-                build();
-              },
-            },
-          }),
-          t.label.toUpperCase(),
-        );
-      }),
-    );
-    var fileIn = h("input", {
-      type: "file",
-      accept: "audio/mpeg,audio/wav,audio/x-wav,audio/mp4,audio/x-m4a,.mp3,.wav,.m4a",
-    });
-    fileIn.addEventListener("change", function () {
-      state.file = fileIn.files[0] || null;
-      fileNote();
-    });
-    var fnote = h("p", { class: "file" });
-    function fileNote() {
-      fnote.textContent = state.file
-        ? "> " + state.file.name + " · " + (state.file.size / 1048576).toFixed(1) + " MB"
-        : "No file yet. Drag one in or choose it below.";
-    }
-    fileNote();
-    var sendBtn = h("button", { class: "btn", type: "button", disabled: true, text: "> SEND FOR REVIEW" });
-    var bar = h("i"),
-      prog = h("div", { class: "prog", hidden: true }, bar);
-    var t = termsBlock(ready),
-      ts = h("div");
-    function ready() {
-      sendBtn.disabled = !(t.ok() && tsToken && state.type && state.file);
-    }
-    function build() {
-      step2.hidden = false;
-      step2.textContent = "";
-      var who = state.type.slug === "beat" ? "Producer name" : "Artist name";
-      var extra = (state.type.fields || []).map(function (f) {
-        if (f.type === "select")
-          return field(
-            "x-" + f.key,
-            f.label,
-            h(
-              "select",
-              { name: f.key },
-              [h("option", { value: "", text: "pick one" })].concat(
-                (f.options || []).map(function (o) {
-                  return h("option", { value: o, text: o });
-                }),
-              ),
-            ),
-          );
-        return field(
-          "x-" + f.key,
-          f.label,
-          h("input", {
-            type: f.type === "number" ? "number" : "text",
-            name: f.key,
-            inputmode: f.type === "number" ? "numeric" : null,
-          }),
-        );
-      });
-      var mSel = h(
-        "select",
-        null,
-        h("option", { value: "", text: "Not for a championship" }),
-        openMissions.map(function (m) {
-          return h("option", { value: m.id, selected: mission && mission.id === m.id, text: m.title });
-        }),
-      );
-      add(step2, [
-        h(
-          "div",
-          { class: "fld" },
-          fnote,
-          h("label", { class: "sr", for: "fi", text: "Choose a file" }),
-          ((fileIn.id = "fi"), fileIn),
-        ),
-        field("u-name", who, h("input", { type: "text", required: true, autocomplete: "nickname", maxlength: "80" })),
-        field(
-          "u-title",
-          state.type.slug === "beat" ? "Beat name" : "Song name",
-          h("input", { type: "text", required: true, maxlength: "120" }),
-        ),
-        field(
-          "u-ig",
-          "Instagram handle",
-          h("input", {
-            type: "text",
-            maxlength: "31",
-            placeholder: "@yourhandle",
-            autocapitalize: "off",
-            spellcheck: "false",
-          }),
-          "So people can find you. Optional.",
-        ),
-        field("u-city", "City", h("input", { type: "text", maxlength: "60", autocomplete: "address-level2" })),
-        extra,
-        openMissions.length ? field("u-mission", "Entering a championship?", mSel) : null,
-        t.el,
-        h("div", { class: "fld" }, h("span", { class: "hint", text: "SPAM CHECK" }), ts),
-        prog,
-        err,
-        sendBtn,
-      ]);
-      if (!tsWidget) turnstileInto(ts, "upload", ready);
-      ready();
-      var first = step2.querySelector("#u-name");
-      if (first) first.focus();
-    }
-    sendBtn.addEventListener("click", function () {
-      err.textContent = "";
-      var val = function (id) {
-        var e = $(id);
-        return e ? e.value.trim() : "";
-      };
-      if (!val("u-name") || !val("u-title")) {
-        err.textContent = "Add your name and the " + (state.type.slug === "beat" ? "beat" : "song") + " name.";
-        return;
-      }
-      var extra = {};
-      (state.type.fields || []).forEach(function (f) {
-        var v = val("x-" + f.key);
-        if (v) extra[f.key] = f.type === "number" ? Number(v) : v;
-      });
-      sendBtn.disabled = true;
-      prog.hidden = false;
-      bar.style.width = "2%";
-      Promise.race([
-        VAMPW.peaksOf(state.file),
-        new Promise(function (ok) {
-          setTimeout(ok, 8000);
-        }),
-      ])
-        .catch(function () {})
-        .then(function (pk) {
-          if (pk) extra.peaks = pk;
-          return call({
-            kind: "upload",
-            token: tsToken,
-            terms_version: D.terms && D.terms.version,
-            type_slug: state.type.slug,
-            title: val("u-title"),
-            creator_name: val("u-name"),
-            ig_handle: val("u-ig"),
-            city: val("u-city"),
-            mission_id: val("u-mission") || null,
-            extra: extra,
-            file: { name: state.file.name, size: state.file.size, type: state.file.type },
-          });
-        })
-        .then(function (r) {
-          return putFile(r.upload_url, state.file, bar);
-        })
-        .then(function () {
-          done("Your upload is in. It shows up on the network once it's reviewed, usually within a day.", true);
-        })
-        .catch(function (e) {
-          err.textContent = e.message;
-          prog.hidden = true;
-          if (tsWidget != null && window.turnstile) window.turnstile.reset(tsWidget);
-          tsToken = "";
-          ready();
-        });
-    });
-    if (!D.terms) {
-      shell("upload to ~/vamp", [h("p", { text: "Uploads open as soon as the terms are published. Check #news." })]);
-      return;
-    }
-    shell("upload to ~/vamp", [
-      h("p", { class: "dim", text: "Everything is reviewed before it goes up. Pick what it is:" }),
-      choice,
-      step2,
-    ]);
     if (mission && !kind) kind = mission.kind === "beat_off" ? "beat" : "song";
-    if (kind) {
-      var r = choice.querySelector('input[value="' + kind + '"]');
-      if (r) {
-        r.checked = true;
-        state.type = types.filter(function (x) {
-          return x.slug === kind;
-        })[0];
-        build();
-      }
-    }
-    if (kind && who && $("u-name")) {
-      $("u-name").value = who.display_name;
-      $("u-ig").value = who.ig_handle ? "@" + handle(who.ig_handle) : "";
-      $("u-city").value = who.city || "";
-    }
+    VAMPPOST.open({ file: file, mission: mission, kind: kind || (file ? "song" : ""), who: who });
   }
-
   function openPost() {
-    if (!D.loaded) return;
-    if (!D.terms) {
-      shell("post to the vamp network", [
-        h("p", { text: "Posting opens as soon as the terms are published. Check #news." }),
-      ]);
-      return;
-    }
-    var err = h("p", { class: "fld err", role: "alert" });
-    var body = h("textarea", { maxlength: "500", required: true });
-    var count = h("span", { class: "hint", "aria-live": "polite", text: "0 / 500" });
-    body.addEventListener("input", function () {
-      count.textContent = body.value.length + " / 500";
-      ready();
-    });
-    var pic = h("input", { type: "file", accept: "image/jpeg,image/png,image/webp" });
-    var sendBtn = h("button", { class: "btn", type: "button", disabled: true, text: "> POST FOR REVIEW" });
-    var bar = h("i"),
-      prog = h("div", { class: "prog", hidden: true }, bar);
-    var t = termsBlock(ready),
-      ts = h("div");
-    function ready() {
-      sendBtn.disabled = !(t.ok() && tsToken && body.value.trim());
-    }
-    sendBtn.addEventListener("click", function () {
-      err.textContent = "";
-      var name = $("p-name").value.trim();
-      if (!name) {
-        err.textContent = "Add your name.";
-        return;
-      }
-      var f = pic.files[0] || null;
-      sendBtn.disabled = true;
-      call({
-        kind: "post",
-        token: tsToken,
-        terms_version: D.terms.version,
-        body: body.value.trim(),
-        author_name: name,
-        ig_handle: $("p-ig").value.trim(),
-        image: f ? { name: f.name, size: f.size, type: f.type } : null,
-      })
-        .then(function (r) {
-          if (f && r.upload_url) {
-            prog.hidden = false;
-            return putFile(r.upload_url, f, bar);
-          }
-        })
-        .then(function () {
-          done("Posted for review. It shows up in #feed once it's approved.");
-        })
-        .catch(function (e) {
-          err.textContent = e.message;
-          prog.hidden = true;
-          if (tsWidget != null && window.turnstile) window.turnstile.reset(tsWidget);
-          tsToken = "";
-          ready();
-        });
-    });
-    shell("post to the vamp network", [
-      h("p", { class: "dim", text: "Posts are reviewed before they go live." }),
-      field("p-body", "What's up?", body),
-      count,
-      field("p-pic", "Picture (optional)", pic, "JPG, PNG or WEBP, up to 10 MB."),
-      field("p-name", "Your name", h("input", { type: "text", maxlength: "80", autocomplete: "nickname" })),
-      field(
-        "p-ig",
-        "Instagram handle",
-        h("input", {
-          type: "text",
-          maxlength: "31",
-          placeholder: "@yourhandle",
-          autocapitalize: "off",
-          spellcheck: "false",
-        }),
-        "Optional.",
-      ),
-      t.el,
-      h("div", { class: "fld" }, h("span", { class: "hint", text: "SPAM CHECK" }), ts),
-      prog,
-      err,
-      sendBtn,
-    ]);
-    turnstileInto(ts, "post", ready);
-    body.focus();
+    VAMPPOST.open();
   }
   $("up").addEventListener("click", function () {
-    openUpload();
+    openUpload(null, null, "song");
   });
   $("post").addEventListener("click", function () {
     openPost();
@@ -2790,7 +2564,9 @@
     dragDepth = 0;
     drop.hidden = true;
     var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
-    if (f && !dlg.open) openUpload(f);
+    if (!f || dlg.open) return;
+    if (/^image/.test(f.type)) VAMPPOST.open({ file: f, kind: "picture" });
+    else openUpload(f);
   });
 
   // ---------- what the other files can use ----------
@@ -2805,6 +2581,43 @@
     feedCard: feedCard,
     missionList: missionList,
     shell: shell,
+    field: field,
+    frame: function (e) {
+      dlg.textContent = "";
+      add(dlg, e);
+      if (!dlg.open) dlg.showModal();
+    },
+    send: {
+      call: call,
+      put: putFile,
+      terms: termsBlock,
+      spam: turnstileInto,
+      done: done,
+      token: function () {
+        return tsToken;
+      },
+      again: function () {
+        if (tsWidget != null && window.turnstile) window.turnstile.reset(tsWidget);
+        tsToken = "";
+      },
+      drop: function () {
+        if (tsWidget != null && window.turnstile)
+          try {
+            window.turnstile.remove(tsWidget);
+          } catch (e) {}
+        tsWidget = null;
+        tsToken = "";
+      },
+      peaks: function (f) {
+        // the shape of the song. If it takes too long, send it without
+        return Promise.race([
+          VAMPW.peaksOf(f),
+          new Promise(function (ok) {
+            setTimeout(ok, 8000);
+          }),
+        ]).catch(function () {});
+      },
+    },
     seg: seg,
     setRow: setRow,
     closeDlg: closeDlg,

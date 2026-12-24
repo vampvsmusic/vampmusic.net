@@ -200,12 +200,16 @@
   // =====================================================================
   //  GEMS, QUESTS, BADGES, RANKS
   // =====================================================================
+  function feel(k) {
+    window.dispatchEvent(new CustomEvent("vamp:feel", { detail: k })); // the lights on the menu
+  }
   function gems(n, why) {
     S.gems = Math.max(0, S.gems + n);
     save();
     document.querySelectorAll("[data-gems]").forEach(function (e) {
       e.textContent = S.gems.toLocaleString();
     });
+    if (n > 0) feel("good");
     if (n > 0 && why) toast("gem", "+" + n + " gems", why);
   }
   function xp(n) {
@@ -231,6 +235,7 @@
     if (S.show.length < 3) S.show.push(id);
     save();
     toast(b.icon, b.hidden ? "Hidden badge: " + b.name : "Badge: " + b.name, b.how);
+    feel("good");
     if (id === "champion") window.dispatchEvent(new CustomEvent("vamp:win"));
   }
   function qk(q) {
@@ -1498,6 +1503,23 @@
     };
     return e;
   }
+  function does(R, L) {
+    return (
+      (S.me.does || [])
+        .map(function (k) {
+          return L[k];
+        })
+        .filter(Boolean)
+        .slice(0, 3)
+        .join(" · ") || R[S.me.role]
+    );
+  }
+  // the rest of the site only needs to know: songs, beats, both or neither
+  function roleOf(d) {
+    var a = d.indexOf("artist") > -1 || d.indexOf("writer") > -1,
+      p = d.indexOf("producer") > -1;
+    return a && p ? "both" : p ? "producer" : a ? "artist" : "fan";
+  }
   function maker(a) {
     return /artist|producer|both/.test(a.role || "");
   }
@@ -1617,6 +1639,7 @@
           inp.focus();
         }, 60);
       } else {
+        if (q.type === "many") ans.appendChild(h("p", { class: "pickn", text: "Pick as many as you want" }));
         var set = a[q.id] || (q.type === "many" ? [] : "");
         q.pick.forEach(function (o) {
           var b = btn("pickb", edit(o[1]), function () {
@@ -1647,7 +1670,8 @@
     function finish() {
       S.me = {
         name: a.name || "Somebody",
-        role: a.role || "fan",
+        role: roleOf(a.role || []),
+        does: a.role || [],
         want: a.want || [],
         city: a.city || "",
         work: false,
@@ -3320,6 +3344,16 @@
       a = P.RANKS[n],
       b = P.RANKS[n + 1],
       ROLE = { artist: "ARTIST", producer: "PRODUCER", both: "ARTIST AND PRODUCER", fan: "MEMBER" },
+      DOES = {
+        artist: "ARTIST",
+        producer: "PRODUCER",
+        writer: "SONGWRITER",
+        engineer: "ENGINEER",
+        dj: "DJ",
+        manager: "MANAGER",
+        visual: "VIDEO AND ART",
+        fan: "FAN",
+      },
       pct = b ? ((S.xp - a[0]) / (b[0] - a[0])) * 100 : 100;
     var bar = h(
       "div",
@@ -3369,7 +3403,7 @@
         h(
           "div",
           { class: "info" },
-          h("div", { class: "role", text: ROLE[S.me.role] + (S.me.city ? " · " + S.me.city : "") }),
+          h("div", { class: "role", text: does(ROLE, DOES) + (S.me.city ? " · " + S.me.city : "") }),
           h(
             "h1",
             null,
@@ -3446,6 +3480,7 @@
       btn("btn", "SAVE", function () {
         S.me.name = $("m-n").value.trim() || S.me.name;
         S.me.city = $("m-c").value.trim();
+        if (S.me.role !== role) S.me.does = [];
         S.me.role = role;
         save();
         N.closeDlg();

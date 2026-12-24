@@ -337,7 +337,7 @@ window.VAMPCREW = {
   // the front desk, first visit. type: text, one or many. Answers go on their page
   WELCOME: [
     { id: "name", type: "text", say: "Front desk. I need a name for the list. Stage name's fine, everybody lies to me anyway.", mood: "q", hint: "your name", max: 24 },
-    { id: "role", type: "one", say: "{name}. Okay. And what do you do, {name}?", mood: "note", pick: [["artist", "I make songs"], ["producer", "I make beats"], ["both", "Both"], ["fan", "I just listen"]] },
+    { id: "role", type: "many", say: "{name}. Okay. And what do you do, {name}?", mood: "note", pick: [["artist", "Artist"], ["producer", "Producer"], ["writer", "Songwriter"], ["engineer", "Engineer"], ["dj", "DJ"], ["manager", "Manager"], ["visual", "Video and art"], ["fan", "Fan"]] },
     { id: "want", type: "many", say: "What are you here for? Pick as many as you want, I'm not paid per question.", mood: "spark", pick: [["beats", "Beats for my songs"], ["collab", "People to work with"], ["win", "Win some money"], ["studio", "Studio time"], ["listen", "New music"], ["friends", "Somebody to talk to"]] },
     { id: "city", type: "text", say: "Last thing. Where are you coming from? Leave it empty if that's your business.", mood: "heart", hint: "city", max: 40, optional: true }
   ],

@@ -1,4 +1,4 @@
-"""Phone: one spot, bigger people, nothing slides, and every share button opens something."""
+"""Phone: people wander, a bit bigger, nothing slides, and every share button opens something."""
 import sys; sys.path.insert(0,'/home/claude/vampmusic.net/tools/tests')
 from playwright.sync_api import sync_playwright
 from v1h import me
@@ -15,8 +15,8 @@ with sync_playwright() as pw:
             E("()=>{VAMPCREW.TREES.forEach(t=>{t.when='x'});VAMPS.wants=()=>false;VAMPCREW.test.time(13*60);VAMPCREW.test.clear()}"); W(600); xs=set(); mx=0
             for w in ('rex','dino','silver','rex'):
                 E("w=>{VAMPCREW.test.enter(w,null,9e6)}",w); W(4500)
-                for i in range(4): xs.add(E("()=>Math.round(VAMPCREW.test.cast()[0].x)")); mx=max(mx,E("()=>VAMPCREW.test.here().length")); W(700)
-            ok('everybody uses one spot',len(xs)==1,xs); ok('one at a time',mx==1); p.screenshot(path='/tmp/p1.png')
+                for i in range(4): xs|=set(E("()=>VAMPCREW.test.cast().map(a=>Math.round(a.x))")); mx=max(mx,E("()=>VAMPCREW.test.here().length")); W(700)
+            ok('they wander',len(xs)>2,xs); ok('more than one can be out',mx>1); ok('nobody leaves the screen',min(xs)>=0 and max(xs)<=393); p.screenshot(path='/tmp/p1.png')
             y=E("()=>VAMPCREW.test.cast()[0].hit.getBoundingClientRect().bottom-innerHeight"); p.set_viewport_size(dict(width=393,height=672)); W(500); ok('Safari bar moving does not move them',abs(E("()=>VAMPCREW.test.cast()[0].hit.getBoundingClientRect().bottom-innerHeight")-y)<2,[E("()=>VAMPCREW.test.cast()[0].hit.getBoundingClientRect().bottom-innerHeight"),y]); p.set_viewport_size(dict(width=393,height=760)); W(400)
             E("()=>{VAMPCREW.test.warm('rex');const a=VAMPCREW.test.cast()[0];VAMPCREW.test.poke(a)}"); W(2600); p.screenshot(path='/tmp/p2.png')
             E("()=>{const a=VAMPCREW.test.cast()[0];VAMPCREW.test.speak(a,'Hold on. You eat today?',()=>{},{pick:[['Not yet.','','',5],[\"Who's asking?\",'','',-2]],solo:true})}"); W(1500); E("()=>VAMPCREW.test.cast()[0].next()"); W(600); p.screenshot(path='/tmp/p3.png')

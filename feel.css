@@ -1,0 +1,849 @@
+/* HOW THE SITE FEELS: the sliding menu, the moving lights, pressed buttons, the help tips, the top bar */
+:root {
+  --ease: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* ---------- the lights: segments a light runs through ---------- */
+.rail {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 4px;
+  pointer-events: none;
+}
+.rail-s {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--vamp) 34%, var(--bg));
+  -webkit-mask: repeating-linear-gradient(#000 0 14px, transparent 14px 18px);
+  mask: repeating-linear-gradient(#000 0 14px, transparent 14px 18px);
+}
+.rail .run {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 45%;
+  background: linear-gradient(transparent, var(--vamp) 55%, var(--light) 88%, #fff 97%, transparent);
+  transform: translateY(-110%);
+  animation: run 6s linear infinite;
+}
+@keyframes run {
+  0% {
+    transform: translateY(-110%);
+  }
+  70%,
+  100% {
+    transform: translateY(230%);
+  }
+}
+.rail .pop,
+.rail .aura {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+.rail .aura {
+  left: -2px;
+  right: -44px;
+}
+[data-glow="good"] .rail .pop {
+  background: linear-gradient(var(--light), #fff 50%, var(--light));
+  animation: spread 1.4s var(--ease);
+}
+[data-glow="good"] .rail .aura {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--light) 85%, transparent), transparent);
+  animation: swell 1.4s ease-out;
+}
+[data-glow="bad"] .rail .pop {
+  background: #ff1f3a;
+  animation: swell 1.4s ease-out;
+}
+[data-glow="bad"] .rail .aura {
+  background: linear-gradient(90deg, #ff1f3acc, transparent);
+  animation: swell 1.4s ease-out;
+}
+@keyframes spread {
+  0% {
+    opacity: 1;
+    transform: scaleY(0);
+  }
+  45% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes swell {
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+/* a light runs around the championships box too */
+@property --turn {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+.side .next:not(.nx2) {
+  position: relative;
+  border-color: transparent;
+}
+.side .next:not(.nx2)::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  padding: 2px;
+  pointer-events: none;
+  background: conic-gradient(
+    from var(--turn),
+    color-mix(in srgb, var(--vamp) 40%, transparent) 0 62%,
+    var(--vamp) 82%,
+    var(--light) 94%,
+    #fff 98%,
+    color-mix(in srgb, var(--vamp) 40%, transparent)
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  animation: turn 6s linear infinite;
+}
+@keyframes turn {
+  to {
+    --turn: 360deg;
+  }
+}
+.still .rail .run,
+.still .side .next::before {
+  animation: none !important;
+}
+.side:not(.show) .next::before {
+  animation-play-state: paused;
+}
+.grip .rail {
+  left: calc(50% - 2px);
+}
+.folded .grip .rail {
+  opacity: 0.6;
+}
+
+/* ---------- the menu melts into the page: no boxes, no hard lines ---------- */
+.side {
+  scrollbar-width: none;
+}
+.side::-webkit-scrollbar {
+  display: none;
+}
+.side:focus {
+  outline: none;
+}
+.side .nx2 {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--panel) 70%, transparent);
+}
+.side .mains {
+  border-bottom: 0;
+}
+.side a,
+.side button {
+  transition:
+    background-color 0.18s,
+    color 0.18s;
+}
+.grip {
+  position: sticky;
+  border-left: 0;
+}
+.grip::before {
+  position: relative;
+  z-index: 1;
+  background: var(--hi);
+}
+
+@media (min-width: 48.01rem) {
+  .scrim,
+  .pull {
+    display: none;
+  }
+  .side .next::before {
+    animation-play-state: running !important;
+  }
+}
+@media (max-width: 48rem) {
+  html {
+    touch-action: pan-y pinch-zoom;
+  }
+  .side {
+    align-self: stretch; /* without this it grows as tall as what's in it, and then there's nothing to scroll */
+    height: auto;
+    width: min(19rem, 84vw);
+    padding: 1.25rem 0.75rem calc(2rem + env(safe-area-inset-bottom));
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    touch-action: pan-y pinch-zoom;
+    z-index: 51;
+    transform: translate3d(-100%, 0, 0);
+    transition: none;
+    will-change: transform;
+  }
+  .side.open {
+    box-shadow: none;
+    transform: translate3d(0, 0, 0);
+    transition: none;
+  }
+  .side.show {
+    visibility: visible;
+  }
+  .scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 49;
+    background: rgba(0, 0, 0, 0.62);
+    opacity: 0;
+    touch-action: none;
+  }
+  .pull {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    z-index: 52;
+  }
+  .sliding .side,
+  .sliding .pull {
+    transition: transform 0.28s var(--ease);
+  }
+  .sliding .scrim {
+    transition: opacity 0.28s var(--ease);
+  }
+  .tab {
+    position: absolute;
+    left: 0;
+    top: 38%;
+    width: 44px;
+    height: 88px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--on);
+    cursor: pointer;
+    touch-action: none;
+    -webkit-touch-callout: none;
+  }
+  .tab::before {
+    content: "";
+    position: absolute;
+    left: 3px;
+    top: 8px;
+    bottom: 8px;
+    width: 19px;
+    background: var(--blood);
+    clip-path: polygon(0 0, 100% 10px, 100% calc(100% - 10px), 0 100%);
+    transition: background-color 0.16s;
+  }
+  .tab svg {
+    position: absolute;
+    left: 7px;
+    top: 50%;
+    margin-top: -8.5px;
+    transition: transform 0.28s var(--ease);
+  }
+  .tab[aria-expanded="true"] svg {
+    transform: scaleX(-1);
+  }
+  .tab:active::before {
+    background: var(--ember);
+  }
+  .tab:focus-visible {
+    outline-offset: -4px;
+  }
+  .pull.nudge .tab {
+    animation: nudge 1.1s var(--ease) 2;
+  }
+  @keyframes nudge {
+    40% {
+      transform: translateX(12px);
+    }
+  }
+}
+
+/* ---------- the top bar ---------- */
+.lg {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  flex: none;
+}
+.star {
+  position: absolute;
+  inset: 0;
+  background: url("art/star-vamp.png?v=1") center/100% no-repeat;
+}
+[data-mode="light"] .star {
+  background-image: url("art/star-light.png?v=1");
+}
+.logo .lg {
+  margin-right: 0;
+}
+.logo .star {
+  inset: -4px;
+}
+.icob {
+  position: relative;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  background: none;
+  border: 1px solid color-mix(in srgb, var(--hi) 34%, transparent);
+  border-radius: 50%;
+  color: var(--hi);
+  font:
+    700 1rem/1 "JB",
+    monospace;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.modesw::before {
+  display: none;
+}
+.modesw .star {
+  inset: -3px;
+}
+.modesw.burst .star {
+  animation: burst 0.6s var(--ease);
+}
+@keyframes burst {
+  0% {
+    transform: scale(0.3) rotate(-60deg);
+    filter: brightness(2);
+  }
+  55% {
+    transform: scale(1.35);
+  }
+  100% {
+    transform: none;
+  }
+}
+/* the color wheel everybody knows */
+.wheel {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, #fff 0, transparent 62%),
+    conic-gradient(#ff2020, #ffd400, #22d835, #00d5ff, #2b3bff, #ff1fd0, #ff2020);
+}
+.icob[aria-expanded="true"],
+.icob[aria-pressed="true"] {
+  border-color: var(--hi);
+  background: color-mix(in srgb, var(--hi) 14%, transparent);
+}
+.plus {
+  width: 12px;
+  height: 12px;
+  flex: none;
+  background:
+    linear-gradient(currentColor 0 0) center/12px 2.5px no-repeat,
+    linear-gradient(currentColor 0 0) center/2.5px 12px no-repeat;
+}
+@media (max-width: 48rem) {
+  .top {
+    gap: 0.5rem;
+    padding: 0.4rem 0.75rem;
+  }
+  .acts {
+    display: contents;
+  }
+  .logo {
+    flex: 1 1 auto;
+    min-width: 0;
+    letter-spacing: 0.03em;
+  }
+  .top .search {
+    order: 5;
+    flex: 1 1 8rem;
+  }
+  .top #help {
+    order: 6;
+  }
+  .top #post {
+    order: 7;
+    flex: none;
+    padding: 0 1rem;
+  }
+  .top #up {
+    display: none; /* it's the first question when you tap POST */
+  }
+}
+@media (max-width: 22.4rem) {
+  .logo .nt {
+    display: none;
+  }
+}
+
+/* ---------- pressing things ---------- */
+a,
+button,
+summary,
+label,
+[role="button"] {
+  -webkit-tap-highlight-color: transparent;
+}
+.btn,
+.icob,
+.menu,
+.pickb,
+.seg button,
+.x-close,
+.setb,
+.fold,
+.side a,
+.side .mains button,
+.blip,
+.tog,
+.vsay button,
+.wv-go {
+  transition:
+    scale 0.22s var(--ease),
+    background-color 0.18s,
+    border-color 0.18s,
+    color 0.18s,
+    filter 0.22s;
+}
+:is(
+    .btn,
+    .menu,
+    .pickb,
+    .seg button,
+    .x-close,
+    .setb,
+    .fold,
+    .side a,
+    .side .mains button,
+    .tog,
+    .vsay button,
+    .wv-go
+  ):active:not(:disabled, [aria-disabled="true"]) {
+  scale: 0.96;
+  filter: brightness(1.25);
+  transition-duration: 0.05s;
+}
+:is(.icob, .blip):active {
+  scale: 0.9;
+  filter: brightness(1.3);
+  transition-duration: 0.05s;
+}
+[data-mode="light"] :is(.btn, .icob, .menu, .pickb, .side a, .setb):active {
+  filter: brightness(0.88);
+}
+@media (hover: none) {
+  /* a phone has no mouse to move away, so hover colors used to stay stuck on after a tap */
+  .btn:hover {
+    background: var(--blood);
+    color: var(--on);
+    border-color: var(--blood);
+  }
+  .btn.ghost:hover {
+    background: none;
+    color: var(--hi);
+    border-color: color-mix(in srgb, var(--hi) 34%, transparent);
+  }
+  .btn:disabled:hover,
+  .btn[aria-disabled="true"]:hover {
+    background: none;
+    color: var(--ash);
+    border-color: var(--line);
+  }
+  .side a:not([aria-current="page"]):hover,
+  .side .mains button:hover {
+    background: none;
+    color: var(--ash);
+  }
+}
+
+/* a page comes in with one small move */
+.came {
+  animation: came 0.24s var(--ease);
+}
+@keyframes came {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* ---------- what does this do? ---------- */
+.tip {
+  position: fixed;
+  z-index: 71;
+  width: max-content;
+  max-width: min(17rem, calc(100vw - 20px));
+  padding: 0.75rem 0.9rem;
+  background: var(--hi);
+  color: var(--bg);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  pointer-events: none;
+  animation: came 0.18s var(--ease);
+}
+.tip b {
+  display: block;
+}
+.helpbar {
+  position: fixed;
+  z-index: 70;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom));
+  background: var(--panel);
+  border-top: 1px solid var(--line);
+  color: var(--hi);
+}
+.helping .has-help {
+  outline: 2px dashed var(--ember) !important;
+  outline-offset: 2px;
+  cursor: help;
+}
+
+/* ---------- posting, one thing at a time ---------- */
+.dlg:has(.pw) {
+  width: min(27rem, 100vw);
+  max-width: none;
+  overflow: hidden;
+}
+.pw {
+  --t: var(--vamp);
+  display: flex;
+  flex-direction: column;
+  height: min(40rem, 88dvh);
+}
+.pw-h {
+  display: grid;
+  grid-template-columns: 5rem 1fr 5rem;
+  align-items: center;
+  padding: 0.5rem;
+  flex: none;
+}
+.pw-h h2 {
+  grid-column: 2;
+  text-align: center;
+  font-size: 0.875rem;
+}
+.pw-h button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 0.6rem;
+  border: 0;
+  background: none;
+  color: var(--hi);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  justify-self: start;
+}
+.pw-h .pw-n {
+  justify-self: end;
+  color: var(--ember);
+}
+.pw-h .pw-n:disabled {
+  color: var(--ash);
+  cursor: default;
+}
+.pw-p {
+  height: 4px;
+  display: flex;
+  gap: 4px;
+  padding: 0 0.75rem;
+  flex: none;
+}
+.pw-p i {
+  flex: 1;
+  background: var(--line);
+  transition: background-color 0.3s;
+}
+.pw-p .on {
+  background: var(--light);
+}
+.pw-b {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+.pw-b > * {
+  flex: none;
+}
+.pw-b.fwd {
+  animation: pwf 0.3s var(--ease);
+}
+.pw-b.bck {
+  animation: pwb 0.3s var(--ease);
+}
+@keyframes pwf {
+  from {
+    transform: translateX(40%);
+    opacity: 0;
+  }
+}
+@keyframes pwb {
+  from {
+    transform: translateX(-40%);
+    opacity: 0;
+  }
+}
+.pw-q {
+  margin: 0;
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--hi);
+  text-wrap: balance;
+}
+.pw .err {
+  margin: 0;
+  color: var(--red-text);
+  font-size: 0.8125rem;
+}
+.pw .err:empty {
+  display: none;
+}
+/* 1. what is it: four big doors */
+.pw-k {
+  flex: 1 0 auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-auto-rows: minmax(9rem, 1fr);
+  gap: 0.6rem;
+}
+.pw-k button {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 0.9rem;
+  border: 0;
+  background: var(--c);
+  color: var(--i);
+  font: inherit;
+  font-weight: 700;
+  font-size: 1.0625rem;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    scale 0.22s var(--ease),
+    filter 0.22s;
+}
+.pw-k button:active {
+  scale: 0.96;
+  filter: brightness(1.15);
+  transition-duration: 0.05s;
+}
+.pw-k svg {
+  width: 44px;
+  height: 44px;
+}
+.pw-k small {
+  display: block;
+  font-weight: 400;
+  font-size: 0.75rem;
+  margin-top: 0.15rem;
+}
+/* 2. the picture: edge to edge, nothing else */
+.pw-b.pic {
+  padding: 0;
+  gap: 0;
+}
+.pw-drop {
+  flex: 1 1 auto;
+  min-height: 20rem;
+  position: relative;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 0.75rem;
+  background: var(--panel);
+  color: var(--hi);
+  font-weight: 700;
+  cursor: pointer;
+  overflow: hidden;
+}
+.pw-drop input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.pw-drop:focus-within {
+  outline: 2px solid var(--flare);
+  outline-offset: -4px;
+}
+.pw-drop svg {
+  width: 64px;
+  height: 64px;
+  color: var(--ember);
+}
+.pw-drop small {
+  font-weight: 400;
+  color: var(--ash);
+}
+.pw-drop img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #000;
+}
+.pw-ch {
+  position: absolute;
+  bottom: 1rem;
+  padding: 0.6rem 1rem;
+  background: #000c;
+  color: #fff;
+  font-size: 0.8125rem;
+}
+.pic .err:not(:empty) {
+  padding: 1rem;
+}
+/* 3. the words: a blank page */
+.pw-b.words {
+  background: var(--panel);
+}
+.pw-w {
+  display: flex;
+  gap: 0.9rem;
+  align-items: center;
+}
+.pw-w img {
+  width: 64px;
+  height: 64px;
+  object-fit: cover;
+}
+.pw-b textarea {
+  flex: 1 1 auto;
+  min-height: 9rem;
+  width: 100%;
+  resize: none;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--hi);
+  font: inherit;
+  font-size: 1.125rem !important;
+  line-height: 1.5;
+}
+.pw-b textarea:focus-visible {
+  outline: none;
+}
+.pw-b ::placeholder {
+  color: var(--ash);
+  opacity: 1;
+}
+.pw-c {
+  color: var(--ash);
+  font-size: 0.75rem;
+  text-align: right;
+}
+/* the big single answer: the name of the song, your name */
+.pw-big {
+  width: 100%;
+  min-height: 60px;
+  padding: 0;
+  border: 0;
+  border-bottom: 3px solid var(--light);
+  background: none;
+  color: var(--hi);
+  font: inherit;
+  font-weight: 700;
+  font-size: 1.5rem !important;
+}
+.pw-big:focus-visible {
+  outline: none;
+  border-color: var(--flare);
+}
+/* last look */
+.pw-card {
+  border: 1px solid var(--line);
+  background: var(--panel);
+}
+.pw-card img {
+  display: block;
+  width: 100%;
+  max-height: 15rem;
+  object-fit: cover;
+}
+.pw-card div {
+  padding: 0.9rem;
+  overflow-wrap: anywhere;
+}
+.pw-card b {
+  color: var(--hi);
+}
+.pw-card p {
+  margin: 0.25rem 0 0;
+  white-space: pre-wrap;
+}
+.pw-go {
+  min-height: 56px;
+  justify-content: center;
+  font-size: 1rem;
+}
+
+@media (max-width: 48rem) {
+  .dlg:has(.pw) {
+    margin: auto 0 0;
+    width: 100vw;
+    border-width: 1px 0 0;
+    max-height: none;
+  }
+  .dlg[open]:has(.pw) {
+    animation: sheet 0.32s var(--ease);
+  }
+  @keyframes sheet {
+    from {
+      transform: translateY(100%);
+    }
+  }
+  .pw {
+    height: 92dvh;
+  }
+}
+.vsay .vback,
+.vsay .vbye {
+  min-width: 44px;
+}
+.vsay .vback[hidden] {
+  display: none;
+}
+.pickn {
+  width: 100%;
+  margin: 0;
+  color: var(--ash);
+  font-size: 0.8125rem;
+}

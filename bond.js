@@ -97,7 +97,10 @@
     if (md) B.mood[w] = [md, Date.now() + 45 * 60000];
     B.p[w] = b;
     save();
-    if (b !== a) pulse(w, b - a);
+    if (b !== a) {
+      pulse(w, b - a);
+      window.dispatchEvent(new CustomEvent("vamp:feel", { detail: b > a ? "good" : "bad" }));
+    }
     var on = K.seeing && K.seeing(w);
     if (on) {
       if (feel && !on.say) K.feel(on, feel, 2200);
