@@ -12,7 +12,7 @@ with sync_playwright() as pw:
         p.goto('http://localhost:8811/index.html#feed'); W(2500)
         quiet="()=>{VAMPCREW.TREES.forEach(t=>{t.when='x'});VAMPCREW.TALKS.length=0;VAMPCREW.test.time(13*60);VAMPCREW.test.clear()}"
         E(quiet); E("()=>{window.F=VAMPS.wants;VAMPS.wants=()=>false}"); W(800)
-        E("()=>{window.A=VAMPCREW.test.enter('rex','pop',9e6)}"); W(3000); ok(n+' triangle is up',E("()=>A.cue")=='talk',E("()=>A.hit.getAttribute('aria-label')")); 
+        E("()=>{window.A=VAMPCREW.test.enter('rex','pop',9e6);A.asked=true}"); W(3000); ok(n+' triangle is up',E("()=>A.cue")=='talk',E("()=>A.hit.getAttribute('aria-label')")); 
         for i in range(3): p.screenshot(path=f'/tmp/k{i}_{n}.png'); W(250)
         seen=[]
         def say():
@@ -30,6 +30,8 @@ with sync_playwright() as pw:
         for k in range(9):
             t=say(); seen.append(t); end(); 
             if k==0:
+                E("()=>{A.asked=true}") # keep a second person from walking in and taking the floor
+                if E("()=>VAMPCREW.test.chatting()"): print('NOTE',n,'somebody else had the floor',E("()=>VAMPCREW.test.here()"))
                 bye=say(); ok(n+' too soon: something short',bye in E("()=>[VAMPCREW.BYE.rex[0],...VAMPCREW.BYE_ALL[0]]"),bye); end(); ok(n+' no triangle while it cools down',E("()=>{A.cueAt=0;return new Promise(r=>setTimeout(()=>r(A.cue),700))}")=='')
             E("()=>{VAMPCREW.test.warm&&VAMPCREW.test.warm('rex')}")
         s=[x for x in seen if x in E("()=>VAMPCREW.SAYS.filter(q=>q[0]=='rex').map(q=>q[1])")]; ok(n+' no line twice',len(s)==len(set(s)) and len(s)>=4,[len(s),len(set(s))])
