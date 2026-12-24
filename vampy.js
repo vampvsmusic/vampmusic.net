@@ -1925,6 +1925,22 @@
       }
       return LEAD;
     },
+    // what toss.js needs to pick up whoever's asleep
+    hand: {
+      nest: nest,
+      idle: idleNow,
+      bubble: bubble,
+      make: function (cls) {
+        return Sprite(cls, 176, 96);
+      },
+      hold: function (on) {
+        dozing = on;
+        hint.hidden = true;
+        nest.classList.toggle("away", on);
+        if (on) nsp.stop();
+        else nsp.play("sleep");
+      },
+    },
     leadName: function () {
       return who().name;
     },

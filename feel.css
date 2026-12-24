@@ -847,3 +847,305 @@ label,
   color: var(--ash);
   font-size: 0.8125rem;
 }
+
+/* ---------- up and down the menu ---------- */
+.ud {
+  position: absolute;
+  left: calc(var(--mw, 19rem) * -1);
+  width: var(--mw, 19rem);
+  height: 48px;
+  padding: 0;
+  border: 0;
+  color: var(--hi);
+  cursor: pointer;
+  background: linear-gradient(transparent, var(--bg) 55%);
+  touch-action: manipulation;
+}
+.ud svg {
+  margin-top: 14px;
+}
+.ud-u {
+  top: 0;
+  transform: scaleY(-1);
+}
+.ud-d {
+  bottom: 0;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.ud:active svg {
+  translate: 0 3px;
+}
+@media (min-width: 48.01rem) {
+  .side {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--vamp) 60%, var(--line)) transparent;
+  }
+}
+
+/* ---------- a mission showing you where ---------- */
+.gd {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 43;
+  pointer-events: none;
+  border: 3px solid var(--light);
+  box-shadow:
+    0 0 0 2px #0a0a0c,
+    0 0 0 200vmax rgba(0, 0, 0, 0.5);
+  animation: gd 1.1s ease-in-out 4;
+}
+[data-mode="light"] .gd {
+  border-color: var(--blood);
+  box-shadow:
+    0 0 0 2px #fff,
+    0 0 0 200vmax rgba(40, 20, 20, 0.38);
+}
+@keyframes gd {
+  50% {
+    border-color: #fff;
+    outline: 3px solid color-mix(in srgb, var(--light) 60%, transparent);
+    outline-offset: 5px;
+  }
+}
+.gd-t {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 44;
+  display: flex;
+  align-items: center;
+  max-width: calc(100vw - 20px);
+  background: #f6f0ea;
+  color: #0a0a0c;
+  font-weight: 700;
+  font-size: 0.875rem;
+}
+.gd-t span {
+  padding: 0.5rem 0 0.5rem 0.9rem;
+}
+.gd-t button {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.gd[hidden],
+.gd-t[hidden] {
+  display: none;
+}
+
+/* ---------- the count, top right ---------- */
+.pp {
+  position: fixed;
+  right: 10px;
+  z-index: 48;
+  display: grid;
+  gap: 8px;
+  justify-items: end;
+  pointer-events: none;
+}
+.pp-c {
+  position: relative;
+  display: block;
+  width: 14.5rem;
+  max-width: calc(100vw - 20px);
+  padding: 0.7rem 0.9rem 0.75rem;
+  border: 0;
+  background: #f6f0ea;
+  color: #0a0a0c;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.pp-c.in {
+  animation: ppin 0.42s var(--ease);
+}
+@keyframes ppin {
+  from {
+    transform: translateX(110%);
+  }
+}
+.pp-c b {
+  display: block;
+  font-size: 1.125rem;
+  line-height: 1.3;
+}
+.pp-c span,
+.pp-c small {
+  display: block;
+  font-size: 0.8125rem;
+  color: #4a4048;
+}
+.pp-c small {
+  color: #a30f22;
+  font-weight: 700;
+}
+.pp-b {
+  display: flex;
+  gap: 3px;
+  height: 8px;
+  margin: 0.45rem 0 0.3rem;
+}
+.pp-b i {
+  flex: 1;
+  background: #d8cdc6;
+}
+.pp-b .on {
+  background: #d4142a;
+}
+.pp-c.in .pp-b .on:last-of-type,
+.pp-c.done .pp-b .on {
+  animation: seg 0.5s 0.3s var(--ease) backwards;
+}
+.pp-c.done {
+  background: #ffcf3a;
+}
+.pp-c.done span {
+  color: #3a2600;
+}
+.pp-c.done .pp-b .on {
+  background: #7a2a00;
+}
+@keyframes seg {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+/* ---------- the sun and the moon ---------- */
+.dayn {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 90;
+  opacity: 0;
+  pointer-events: none;
+  image-rendering: pixelated;
+}
+
+/* ---------- throwing the shift lead ---------- */
+.tossv {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 62;
+  pointer-events: none;
+  will-change: transform;
+}
+.tossv canvas {
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+.tossv.mad canvas {
+  filter: sepia(1) saturate(5) hue-rotate(-50deg) brightness(1.05);
+}
+.ld-say {
+  z-index: 63 !important;
+}
+.ld-say.scream {
+  font-size: 1.0625rem;
+}
+.eagle {
+  position: fixed;
+  inset: 0;
+  z-index: 61;
+  overflow: hidden;
+  pointer-events: none;
+  background: rgba(6, 2, 10, 0.55);
+  animation: came2 0.5s;
+}
+@keyframes came2 {
+  from {
+    opacity: 0;
+  }
+}
+.eagle-h {
+  position: absolute;
+  left: 50%;
+  bottom: 14%;
+  width: min(20rem, 82vw);
+  transform: translateX(-50%);
+  color: #fff;
+}
+.eagle-h b {
+  font-size: 1.25rem;
+}
+.eagle-h span {
+  float: right;
+  line-height: 2rem;
+  font-size: 0.8125rem;
+}
+.eagle-h i {
+  display: block;
+  clear: both;
+  height: 12px;
+  background: #d4142a;
+  box-shadow:
+    0 0 0 3px #0a0a0c,
+    0 0 0 5px #fff;
+  transform-origin: left;
+  animation: drain 1.6s steps(9) 0.3s forwards;
+}
+@keyframes drain {
+  to {
+    transform: scaleX(0);
+  }
+}
+.eagle-x {
+  position: absolute;
+  width: 84px;
+  height: 84px;
+  margin: -42px;
+  background:
+    linear-gradient(#ff3b52 0 0) 50% 0/4px 24px no-repeat,
+    linear-gradient(#ff3b52 0 0) 50% 100%/4px 24px no-repeat,
+    linear-gradient(#ff3b52 0 0) 0 50%/24px 4px no-repeat,
+    linear-gradient(#ff3b52 0 0) 100% 50%/24px 4px no-repeat;
+  animation: lockon 1.4s var(--ease) 0.4s backwards;
+}
+@keyframes lockon {
+  from {
+    transform: scale(3.4) rotate(90deg);
+    opacity: 0;
+  }
+}
+.eagle.hit {
+  background: none;
+  transition: background-color 0.2s;
+}
+.eagle.hit .eagle-x,
+.eagle.hit .eagle-h {
+  display: none;
+}
+.claw {
+  position: absolute;
+  width: 16px;
+  height: 250px;
+  margin: -125px -8px;
+  background: #d4142a;
+  outline: 4px solid #0a0a0c;
+  clip-path: polygon(40% 0, 100% 22%, 78% 60%, 60% 100%, 0 62%, 22% 28%);
+  rotate: 24deg;
+  animation: claw 1s var(--ease) both;
+}
+@keyframes claw {
+  0% {
+    clip-path: polygon(40% 0, 60% 0, 60% 0, 50% 0, 40% 0, 40% 0);
+  }
+  18%,
+  60% {
+    clip-path: polygon(40% 0, 100% 22%, 78% 60%, 60% 100%, 0 62%, 22% 28%);
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}

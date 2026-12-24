@@ -34,6 +34,11 @@ Not in this job: new game features, buying gems, cash gifts, voice rooms.
 - Invite missions pay for writing the invite. Once there are accounts, pay when the friend joins. Never pay for follows, shares or Discord joins: Meta and Discord don't allow it (see the research report).
 - The crew wanders on phones too (sizes 1.75, 1.5, 1.25 in `lanes()`). Safari's bar sliding in and out doesn't move them.
 - `feel.js` and `feel.css`: the sliding menu, the lights on it, pressed buttons, the ? help tips, home screen install. For good or bad news anywhere: `dispatchEvent(new CustomEvent("vamp:feel", { detail: "good" }))` or `"bad"`.
+- `toss.js` and `toss-lines.js`: picking people up and throwing them. The crew by the head, the shift lead off his nest. Second throw of the lead is the eagle. Each real throw is -3.
+- `guide.js` draws the ring and the count in the top right. `whereTo()` in `social.js` says where each kind of mission points. New kind of mission: add it there and in `DID`.
+- `daynight.js` is the sun and moon when you press the star.
+- TEMPO pinches from 0.7 to 2.4 (`sized()` in `orb.js`), saved as `vamp-orb-big`.
+- The menu scrolls itself by hand if the phone drops the finger (`hand` in `feel.js`). Its layout was checked in WebKit, touch only in Chrome.
 - `post.js` is the post steps. `network.js` still does the sending. On phones UPLOAD is hidden because POST asks what it is first.
 - The left 24px of the screen belongs to the iPhone's own back swipe. Don't put a gesture there except the arrow tab.
 - Not checked on a real iPhone: swiping, the home screen icon, lock screen play button.

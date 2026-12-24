@@ -599,8 +599,9 @@
         by = Math.max(barBottom() + 6, h.y - bh - 7), // right on top of their head, the point touching it
         an = b.ans;
       if (a.held) {
-        bx = Math.max(8, Math.min(W - bw - 8, h.x + (h.x > W / 2 ? -40 * s - bw : 40 * s)));
-        by = h.y + 26 * s;
+        // in your hand: over the top, so you can still see them kick
+        bx = Math.max(8, Math.min(W - bw - 8, h.x - bw / 2));
+        by = Math.max(barBottom() + 6, h.y - bh - 14);
       } else if (by + bh > h.y + 14 * s) bx = h.x + 34 * s + bw < W - 8 ? h.x + 34 * s : Math.max(8, h.x - 34 * s - bw); // no room above: go beside them
       if (an) {
         // what you can say back stands next to them. No room there (a phone, or a lot of choices): it goes over their words.
@@ -2910,6 +2911,44 @@
     return panel;
   };
   K.locked = locked;
+  // what toss.js needs to pick somebody up
+  K.hand = {
+    of: function (hit) {
+      return cast.filter(function (a) {
+        return a.hit === hit;
+      })[0];
+    },
+    first: function (w) {
+      // somebody you can see: this one, or anybody
+      return cast.filter(function (a) {
+        return !a.dead && !a.peek && !a.leaving && !a.held && (!w || a.who === w);
+      })[0];
+    },
+    bring: function (w) {
+      var f = w ? [w] : free();
+      return f.length && ok() ? enter(pick(f), "pop", 60000) : null;
+    },
+    busy: function (a) {
+      // in the middle of a conversation. Let them finish
+      return !!(a.told || (a.say && a.say.classList.contains("asks")) || (chat && (chat.a === a || chat.b === a)));
+    },
+    live: function (t) {
+      live.textContent = t;
+    },
+    left: function () {
+      return L;
+    },
+    floor: floorOf,
+    play: play,
+    hush: hush,
+    yell: yell,
+    feel: feel,
+    puff: puff,
+    settle: settle,
+    snap: snap,
+    walk: walk,
+    wake: wake,
+  };
   K.shift = shift;
   K.present = present;
   K.under = function (x, y) {

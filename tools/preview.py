@@ -1,7 +1,7 @@
 """Makes the private preview from the site: python3 tools/preview.py OUT_FOLDER. Same files, plus a banner and pretend data, minus the frame guard."""
 import re,shutil,sys,os
 o=sys.argv[1]; os.makedirs(o+'/art',exist_ok=True)
-for f in 'theme.js share.js feel.js feel.css post.js network.css vampy.css crew.css social.css network-config.js quests.js reward-card.js wave.js halo-frames.js vampy.js crew-lines.js leads-lines.js bond-lines.js story-lines.js job-lines.js say-lines.js flow-lines.js flows.js bond.js room.js sky.js fx.js banner.js crew.js orb.js social-data.js social.js aura.js preview.mp3'.split(): shutil.copy(f,o)
+for f in 'theme.js share.js feel.js feel.css post.js guide.js daynight.js toss-lines.js toss.js network.css vampy.css crew.css social.css network-config.js quests.js reward-card.js wave.js halo-frames.js vampy.js crew-lines.js leads-lines.js bond-lines.js story-lines.js job-lines.js say-lines.js flow-lines.js flows.js bond.js room.js sky.js fx.js banner.js crew.js orb.js social-data.js social.js aura.js preview.mp3'.split(): shutil.copy(f,o)
 shutil.copy('tools/dialogue.js',o); shutil.copy('tools/write.js',o)
 for f in os.listdir('art'): shutil.copy('art/'+f,o+'/art')
 n=open('network.js').read(); g='  if (window.top !== window.self) {\n    window.top.location = window.self.location;\n    return;\n  }\n'; assert g in n; n=n.replace('href: "/missions/tournament-1/"','href: "https://vampmusic.net/", target: "_blank"'); open(o+'/network.js','w').write(n.replace(g,'  // (preview copy: frame guard removed so it runs inside the Claude preview)\n'))

@@ -255,6 +255,7 @@
       if (x.done || (what && x.of.indexOf(what) > -1)) return;
       if (what) x.of.push(what);
       x.n++;
+      counted(q, x);
       if (x.n < q.goal) return;
       x.done = Date.now();
       gems(q.gems, q.title);
@@ -347,8 +348,15 @@
               h("small", { text: done ? "done" : n + " of " + q.goal }),
             ),
             r,
-            !done && q.go
-              ? h("a", { class: "btn ghost", href: q.go, "aria-label": "Go do " + q.title, text: "GO" })
+            !done
+              ? btn(
+                  "btn ghost",
+                  "GO",
+                  function () {
+                    guideTo(q, (S.q[qk(q)] || {}).of);
+                  },
+                  "Go do " + q.title,
+                )
               : null,
           ),
         );
@@ -388,6 +396,7 @@
       if (what) x.of.push(what);
       x.n++;
       save();
+      counted(q, x);
       if (x.n >= q.goal && q.ev !== "tempo") {
         toast("ex", "Go find " + sideName(q.to), q.title + " is done. They've got your money.");
         setTimeout(near, 1200);
@@ -418,6 +427,249 @@
   function open_() {
     return Object.keys(S.side.on).length;
   }
+  // =====================================================================
+  //  WHERE TO GO: every kind of mission knows the page and the thing on it. guide.js draws the ring
+  // =====================================================================
+  var DID = {
+    vote: "voted",
+    voted: "voted",
+    comment: "commented",
+    react: "reacted",
+    follow: "followed",
+    group: "messages sent",
+    song: "songs played",
+    beat: "beats played",
+    light: "LIGHT votes",
+    vamp: "VAMP votes",
+    open: "posts opened",
+    "give-gem": "given",
+    visit: "places checked",
+    invite: "invited",
+    met: "staff talked to",
+    crew: "answered",
+    star: "meteors caught",
+    hider: "caught hiding",
+    lights: "flipped",
+    fetch: "picked up",
+    days: "days",
+    late: "nights",
+  };
+  function seen_(of, t) {
+    return (of || []).some(function (o) {
+      return o === t || o === "u:" + t || o === "p:" + t;
+    });
+  }
+  function first_(sel, ok, root) {
+    var l = (root || document).querySelectorAll(sel);
+    for (var i = 0; i < l.length; i++) if (l[i].getClientRects().length && (!ok || ok(l[i]))) return l[i];
+    return null;
+  }
+  function songOf(e) {
+    var c = e.closest(".fcard"),
+      b = c && c.querySelector("[data-u]");
+    return b
+      ? N.D.uploads.filter(function (u) {
+          return String(u.id) === b.dataset.u;
+        })[0]
+      : null;
+  }
+  function feedAll(f) {
+    // the feed can be on another tab, or the grid. Put it back so there's something to point at
+    return function () {
+      var e = f();
+      if (!e && location.hash === "#feed") {
+        var t = document.querySelector('#view .ftabs button[aria-label="list view"][aria-pressed="false"]');
+        if (!t) t = document.querySelector("#view .ftabs button");
+        if (t && t.getAttribute("aria-pressed") !== "true" && t.getAttribute("aria-selected") !== "true") t.click();
+      }
+      return e;
+    };
+  }
+  function person_(w, say) {
+    var tried = 0;
+    return {
+      say: say,
+      find: function () {
+        var a = K.hand && K.hand.first(w);
+        if (!a && K.hand && Date.now() - tried > 2500) {
+          tried = Date.now();
+          a = K.hand.bring(w);
+        }
+        return a ? a.hit : null;
+      },
+    };
+  }
+  function whereTo(q, of) {
+    var ev = q.ev,
+      new_ = function (e) {
+        var u = songOf(e);
+        return !u || !(seen_(of, u.id) || seen_(of, u.title));
+      };
+    if (ev === "comment")
+      return {
+        go: "#feed",
+        say: function (e) {
+          return e.tagName === "INPUT" ? "Say something here" : "Tap here to comment";
+        },
+        find: feedAll(function () {
+          return (
+            first_(".fcard .un-f input", new_) ||
+            first_(".fcard .rx.tx", function (e) {
+              return /comment/.test(e.textContent + e.getAttribute("aria-label")) && new_(e);
+            })
+          );
+        }),
+      };
+    if (ev === "give-gem")
+      return {
+        go: "#feed",
+        say: "Give them some gems",
+        find: feedAll(function () {
+          return first_(".fcard .rx.tx", function (e) {
+            return e.textContent.trim() === "give";
+          });
+        }),
+      };
+    if (ev === "react")
+      return {
+        go: "#feed",
+        say: "Tap one of these",
+        find: feedAll(function () {
+          return first_(".fcard .un-r", function (e) {
+            return !e.querySelector('.rx[aria-pressed="true"]');
+          });
+        }),
+      };
+    if (ev === "song" || ev === "beat")
+      return {
+        go: "#feed",
+        say: "Press play on this one",
+        find: feedAll(function () {
+          return first_(".fcard [data-u]", function (e) {
+            var u = songOf(e);
+            return u && (u.type_slug === "beat") === (ev === "beat") && new_(e);
+          });
+        }),
+      };
+    if (ev === "vote" || ev === "voted")
+      return {
+        go: "#feed",
+        say: "Tap a square. Top is LIGHT, bottom is VAMP",
+        find: feedAll(function () {
+          return first_(".fcard .wv-pad", new_);
+        }),
+      };
+    if (ev === "light" || ev === "vamp")
+      return {
+        go: "#feed",
+        say: ev === "light" ? "Vote up here, on the LIGHT side" : "Vote down here, on the VAMP side",
+        find: feedAll(function () {
+          return first_(ev === "light" ? ".wv .wv-h.l" : ".wv .wv-h.v") || first_(".wv-pad");
+        }),
+      };
+    if (ev === "follow")
+      return {
+        go: "#artists",
+        say: function (e) {
+          return e.tagName === "BUTTON" ? "Follow them here" : "Open their page";
+        },
+        find: function () {
+          return (
+            first_("#view .prof .btn,#view .rowbtns .btn", function (e) {
+              return e.textContent.trim() === "FOLLOW";
+            }) ||
+            first_('#view .ls a[href*="#p-"]', function (e) {
+              return !S.follows[e.getAttribute("href").split("#p-")[1]];
+            })
+          );
+        },
+      };
+    if (ev === "group")
+      return {
+        go: "#groups",
+        say: function (e) {
+          return e.tagName === "INPUT" ? "Say something here" : "Go in here";
+        },
+        find: function () {
+          return (
+            first_('#view input[placeholder^="message #"]') ||
+            first_('#view a[href*="#groups-"]', function (e) {
+              return !/lfg/.test(e.getAttribute("href"));
+            })
+          );
+        },
+      };
+    if (ev === "open")
+      return {
+        go: "#explore",
+        say: "Open one of these",
+        find: function () {
+          return first_("#view .exg a", function (e) {
+            return !seen_(of, e.getAttribute("href").replace(/^.*#/, ""));
+          });
+        },
+      };
+    if (ev === "visit") {
+      var nx = (q.of || []).filter(function (p) {
+        return (of || []).indexOf(p) < 0;
+      })[0];
+      return {
+        go: "#" + (nx || q.page),
+        say: "Checked. Have a look around",
+        find: function () {
+          return first_("#view h1") || first_("#view h2");
+        },
+      };
+    }
+    if (ev === "lights")
+      return {
+        say: "Press the star",
+        find: function () {
+          return $("mode");
+        },
+      };
+    if (ev === "met" || ev === "crew") return person_(null, "Tap to talk");
+    if (ev === "fetch") return person_(q.ask, "They've got it. Tap to ask");
+    if (ev === "days")
+      return {
+        go: "#missions",
+        say: "Finish one of today's",
+        find: function () {
+          return first_("[data-quests] li:not(.done)");
+        },
+      };
+    return null;
+  }
+  function guideTo(q, of, none) {
+    // say true if there was somewhere to take you
+    if (!window.VAMPGUIDE) return false;
+    if (document.querySelector("dialog[open]")) N.closeDlg();
+    if (q.ev === "invite") {
+      invite(q);
+      return true;
+    }
+    var w = whereTo(q, of);
+    if (!w) return false;
+    w.none = none; // it never turned up
+    VAMPGUIDE.show(w);
+    return true;
+  }
+  function counted(q, x) {
+    if (!window.VAMPGUIDE) return;
+    VAMPGUIDE.stop();
+    VAMPGUIDE.pop({
+      title: q.title,
+      n: x.n,
+      goal: q.goal,
+      did: DID[q.ev] || "done",
+      over: q.to ? "Now go find " + sideName(q.to) : "+" + q.gems + " gems",
+      next: whereTo(q, x.of)
+        ? function () {
+            guideTo(q, x.of);
+          }
+        : null,
+    });
+  }
   function takeSide(id) {
     if (needName()) return;
     var q = by(SQ, id);
@@ -429,9 +681,16 @@
     toast("ex", "New side mission", q.title);
     var h0 = location.hash.slice(1);
     if (q.ev === "visit") side("visit", h0 === "championships" ? "missions" : h0);
+    // straight to the thing they asked for. If it isn't something you can point at, the mission itself
     setTimeout(function () {
-      showQuest(id);
-    }, 700);
+      if (
+        ready(q) ||
+        !guideTo(q, S.side.on[id] ? S.side.on[id].of : [], function () {
+          showQuest(id);
+        })
+      )
+        showQuest(id);
+    }, 1500);
   }
   function showQuest(id) {
     // straight to the quests tab, with the new one lit up
@@ -1216,11 +1475,19 @@
               }),
               bar,
               h("small", { text: done ? q.title + ", done" : x.n + " of " + q.goal + " · for " + sideName(q.from) }),
-              !done && q.ev === "invite"
-                ? btn("btn", "WRITE THE INVITE", function () {
-                    invite(q);
-                  })
-                : null,
+              done
+                ? K.CAST[q.to]
+                  ? btn("btn", "TAKE ME TO THEM", function () {
+                      location.hash = "#" + q.page;
+                      setTimeout(near, 500);
+                      VAMPGUIDE.show(person_(q.to, "They've got your money"));
+                    })
+                  : null
+                : whereTo(q, x.of) || q.ev === "invite"
+                  ? btn("btn", q.ev === "invite" ? "WRITE THE INVITE" : "SHOW ME WHERE", function () {
+                      guideTo(q, x.of);
+                    })
+                  : null,
             ),
             h("div", { class: "mq-r" }, h("span", { class: "pay" }, img("gem", 20), String(q.gems))),
             done

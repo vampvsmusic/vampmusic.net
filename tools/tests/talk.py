@@ -38,7 +38,7 @@ with sync_playwright() as pw:
         # hearts and a level
         E("()=>{VAMPB.B.p.rex=23;VAMPB.add('rex',2)}"); W(350); ok(n+' + heart by the face',E("()=>!!document.querySelector('.lvp .ht')")); ok(n+' new face at a new level',E("()=>!!document.querySelector('.lvup .hs')&&VAMPB.level('rex')")==2); p.screenshot(path=f'/tmp/k3_{n}.png')
         # a mission to bring something back
-        E("()=>{VAMPS.wants=F;VAMPS.S.side={on:{},done:{},last:0};VAMPS.act('side:good-cord')}"); W(1600); ok(n+' lands in side missions, with a number on the button',E("()=>[location.hash,document.querySelector('[data-n=jobs]').textContent].join()")=='#missions,1'); p.screenshot(path=f'/tmp/k4_{n}.png')
+        E("()=>{VAMPS.wants=F;VAMPS.S.side={on:{},done:{},last:0};VAMPS.act('side:good-cord')}"); W(1600); W(1500); ok(n+' shows you where, with a number on the button',E("()=>[VAMPGUIDE.on(),document.querySelector('[data-n=jobs]').textContent].join()")=='true,1'); E("VAMPGUIDE.stop();location.hash='#missions'"); W(600); p.screenshot(path=f'/tmp/k4_{n}.png')
         E("()=>{VAMPCREW.test.clear()}"); W(700); E("()=>{window.A=VAMPCREW.test.enter('silver','pop',9e6)}"); W(3200); ok(n+' Don has the cord',E("()=>A.cue")=='job'); t=say(); ok(n+' hands it over','Gerald' in t,t[:50]); end(); W(500)
         E("()=>{location.hash='#studios'}"); g=E("()=>VAMPS.S.gems")
         for i in range(40):
@@ -46,7 +46,7 @@ with sync_playwright() as pw:
             if E("()=>VAMPCREW.test.here().includes('rex')"): break
         W(4200); E("()=>{window.A=VAMPCREW.test.cast().find(q=>q.who=='rex')}"); ok(n+' Rex waits with a gem',E("()=>A.cue")=='gem'); p.screenshot(path=f'/tmp/k5_{n}.png'); t=say(); ok(n+' and pays',E("()=>VAMPS.S.gems")-g==20,t[:40]); end()
         # an invite
-        E("()=>{VAMPCREW.test.clear();VAMPS.act('side:plus-one')}"); W(1800); p.get_by_role('button',name='WRITE THE INVITE').first.click(); W(400); p.fill('#inv-n','Tasha'); W(200); p.screenshot(path=f'/tmp/k6_{n}.png'); p.get_by_role('button',name='SEND IT').click(); W(400); p.locator('dialog .sh-c').click(); W(500); ok(n+' invite counts',E("()=>VAMPS.S.side.on['plus-one'].n")==1); W(1500)
+        E("()=>{VAMPCREW.test.clear();VAMPS.act('side:plus-one')}"); W(1800); p.fill('#inv-n','Tasha'); W(200); p.screenshot(path=f'/tmp/k6_{n}.png'); p.get_by_role('button',name='SEND IT').click(); W(400); p.locator('dialog .sh-c').click(); W(500); ok(n+' invite counts',E("()=>VAMPS.S.side.on['plus-one'].n")==1); W(1500)
         ok(n+' nobody gets taken',E("()=>!VAMPCREW.abduct&&!VAMPCREW.scoop&&!VAMPORB.grab&&!VAMPY.scoop"))
         E("()=>{location.hash='#staff'}"); W(1000); E("()=>VAMPCREW.test.clear()"); W(400); p.screenshot(path=f'/tmp/k7_{n}.png'); ok(n+' fits',E("()=>document.documentElement.scrollWidth-innerWidth")<=0); c.close()
     print(er)

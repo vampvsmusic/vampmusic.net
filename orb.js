@@ -386,7 +386,8 @@
       near = false;
     });
   });
-  var after = null;
+  var after = null,
+    grabbed = -1;
   // pick it up, carry it, let go. Let go over somebody and it helps itself
   box.addEventListener("pointerdown", function (e) {
     if (e.button || force || (mode !== "in" && mode !== "pass" && mode !== "out")) return;
@@ -415,6 +416,77 @@
     drag.l.push([e.clientX, e.clientY, performance.now()]);
     if (drag.l.length > 6) drag.l.shift();
   });
+  // two fingers make it bigger or smaller, and it stays that way. On a computer: pinch the trackpad, scroll over it, or press + and -
+  var big = Math.max(0.7, Math.min(2.4, Number(store("vamp-orb-big")) || 1)),
+    pinch = null,
+    told = 0;
+  function sized(v) {
+    var b = Math.max(0.7, Math.min(2.4, v)),
+      end = b === 2.4 ? "big" : b === 0.7 ? "small" : "";
+    if (b !== big) pop = Math.max(pop, 1.4);
+    big = b;
+    store("vamp-orb-big", b.toFixed(2));
+    var l = (window.VAMPCREW || {}).PINCH;
+    if (end && l && mode === "in" && !tipOpen && Date.now() - told > 9000) {
+      told = Date.now();
+      tell(l[end][Math.floor(Math.random() * l[end].length)], "", null);
+    }
+  }
+  function apart(t) {
+    return Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+  }
+  document.addEventListener(
+    "touchstart",
+    function (e) {
+      var t = e.touches;
+      if (t.length !== 2 || !on || box.hidden || (mode !== "in" && mode !== "pass") || force) return;
+      var reach = 44 + 60 * big,
+        near2 = [t[0], t[1]].some(function (q) {
+          return Math.hypot(q.clientX - x, q.clientY - y) < reach;
+        }),
+        mid = Math.hypot((t[0].clientX + t[1].clientX) / 2 - x, (t[0].clientY + t[1].clientY) / 2 - y);
+      if (!near2 && mid > reach) return;
+      e.preventDefault(); // this pinch is for the planet, not the page
+      if (mode === "pass") {
+        // out on a lap. It stops for this
+        to = null;
+        after = null;
+        mode = "in";
+        settle(x, y);
+      }
+      if (drag && drag.on) settle(x, y);
+      drag = null;
+      box.classList.remove("held");
+      close();
+      pinch = { d: Math.max(20, apart(t)), b: big };
+    },
+    { passive: false },
+  );
+  document.addEventListener(
+    "touchmove",
+    function (e) {
+      if (!pinch || e.touches.length < 2) return;
+      e.preventDefault();
+      sized((pinch.b * apart(e.touches)) / pinch.d);
+    },
+    { passive: false },
+  );
+  ["touchend", "touchcancel"].forEach(function (n) {
+    document.addEventListener(n, function (e) {
+      if (!pinch || e.touches.length > 1) return;
+      pinch = null;
+      dropped = performance.now(); // lifting off isn't a tap
+    });
+  });
+  box.addEventListener(
+    "wheel",
+    function (e) {
+      if (mode !== "in") return;
+      e.preventDefault();
+      sized(big * Math.exp(-e.deltaY * (e.ctrlKey ? 0.012 : 0.0016)));
+    },
+    { passive: false },
+  );
   function drop(e) {
     if (!drag || (e && e.pointerId !== drag.id)) return;
     var d = drag;
@@ -441,6 +513,11 @@
   box.addEventListener("pointerup", drop);
   box.addEventListener("pointercancel", drop);
   box.addEventListener("keydown", function (e) {
+    if ((e.key === "+" || e.key === "=" || e.key === "-") && mode === "in") {
+      e.preventDefault();
+      sized(big * (e.key === "-" ? 0.85 : 1.18));
+      return;
+    }
     var k = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
     if (!k || mode !== "in") return;
     e.preventDefault();
@@ -687,8 +764,17 @@
             : near && mode === "out"
               ? 1.3
               : 1;
+    if (mode === "in" || mode === "going") want *= big;
     want *= squeeze;
-    sc += (want - sc) * Math.min(1, dt * (near || squeeze < 1 ? 9 : 4));
+    sc += (want - sc) * Math.min(1, dt * (pinch ? 22 : near || squeeze < 1 ? 9 : 4));
+    // however small it is, there's a thumb's worth to grab
+    var grab_ = Math.round(
+      Math.max(0, (box.offsetWidth - Math.max(box.offsetWidth * 0.56, 46 / Math.max(0.2, sc))) / 2),
+    );
+    if (grab_ !== grabbed) {
+      grabbed = grab_;
+      box.style.setProperty("--grab", grab_ + "px");
+    }
     var z2 = Z(),
       bob = CALM ? 0 : Math.sin(tt * 1.3) * 5;
     box.style.transform =

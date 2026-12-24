@@ -47,8 +47,8 @@ main.has-vampy::before {
   border: 0;
   background: none;
   color: var(--ash);
-  cursor: pointer;
-  touch-action: manipulation;
+  cursor: grab;
+  touch-action: none;
 }
 .vampy canvas {
   position: absolute;

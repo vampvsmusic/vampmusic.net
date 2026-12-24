@@ -12,6 +12,9 @@ Start here when you want to change something. Files marked (words) hold only tex
 | Talks where you pick an answer and it branches, and the first time you meet somebody | `flow-lines.js` (words, read by `flows.js`). Javi writes them on the preview's #write page, `tools/write.js` |
 | The 56 lines they say when you tap them, what they say if you tap too soon, and the missions about people | `say-lines.js` (words) |
 | Sliding menu, moving lights, button presses, ? help, home screen | `feel.js`, `feel.css` |
+| Picking people up and throwing them, and what they say | `toss.js`, `toss-lines.js` |
+| Missions showing you where, the count top right | `guide.js`, `whereTo()` in `social.js` |
+| Sun and moon on the light switch | `daynight.js` |
 | Posting steps | `post.js` |
 | The cosmic star | `tools/star.py` |
 | Share buttons: Apple's share sheet, or plain links where that won't open | `share.js` |

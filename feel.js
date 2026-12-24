@@ -19,10 +19,11 @@
     ["#up", "Upload", "Send in a song or a beat."],
     ["#post", "Post", "Share a song, a beat, a picture or a few words. One step at a time."],
     [".blip", "Messages", "Your messages. A dot means somebody wrote you."],
-    [".orb", "TEMPO", "A planet. Pick it up and put it anywhere."],
+    [".orb", "TEMPO", "A planet. Pick it up and put it anywhere. Pinch it to make it bigger or smaller."],
+    [".cw-hit", "The staff", "Tap to talk. Drag to pick them up. Let go fast and they fly, and they won't like it."],
     [".wv-pad", "Votes", "Tap the top half if that part sounds LIGHT, the bottom half if it sounds VAMP."],
     ["[data-u]", "Play", "Plays the song. Tap again to pause."],
-    [".vampy", "The tour", "Wakes up the shift lead. He shows you around."],
+    [".vampy", "The tour", "Tap to wake up the shift lead. He shows you around. Dragging him is a bad idea."],
     [".side .next:not(.nx2)", "Championships", "Contests you can win real cash in."],
     [".side .nx2", "Missions", "Things to do that pay gems."],
     [".setb", "Settings", "Turn the staff, the planet, the lights and more on or off."],
@@ -107,6 +108,93 @@
   side.parentNode.insertBefore(scrim, side);
   side.parentNode.insertBefore(pull, side.nextSibling);
   side.tabIndex = -1;
+  // up and down, for when there's more menu than screen
+  var ups = [-1, 1].map(function (d) {
+    var b = el("button", "ud " + (d < 0 ? "ud-u" : "ud-d"));
+    b.type = "button";
+    b.hidden = true;
+    b.setAttribute("aria-label", d < 0 ? "Up the menu" : "Down the menu");
+    b.innerHTML =
+      '<svg viewBox="0 0 20 12" width="18" height="11" aria-hidden="true"><path d="M2 2l8 8 8-8" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>';
+    b.addEventListener("click", function () {
+      side.scrollBy({ top: d * side.clientHeight * 0.7, behavior: calm.matches ? "auto" : "smooth" });
+    });
+    pull.appendChild(b);
+    return b;
+  });
+  function more() {
+    var room = side.scrollHeight - side.clientHeight;
+    ups[0].hidden = !isOpen || side.scrollTop < 8;
+    ups[1].hidden = !isOpen || side.scrollTop > room - 8;
+  }
+  side.addEventListener("scroll", more, { passive: true });
+  if (window.ResizeObserver) new ResizeObserver(more).observe(side);
+  // Some phones lose the finger inside a sliding panel. If you're dragging and the menu isn't moving, move it by hand
+  var hand = null;
+  side.addEventListener(
+    "touchstart",
+    function (e) {
+      if (hand && hand.f) cancelAnimationFrame(hand.f);
+      var t = e.touches[0];
+      hand =
+        small.matches && e.touches.length === 1
+          ? {
+              x: t.clientX,
+              y: t.clientY,
+              top: side.scrollTop,
+              ly: t.clientY,
+              lt: performance.now(),
+              v: 0,
+              own: false,
+              n: 0,
+            }
+          : null;
+    },
+    { passive: true },
+  );
+  side.addEventListener(
+    "touchmove",
+    function (e) {
+      if (!hand) return;
+      var t = e.touches[0],
+        dy = hand.y - t.clientY,
+        now = performance.now();
+      if (!hand.own) {
+        if (Math.abs(dy) < 14 || Math.abs(t.clientX - hand.x) > Math.abs(dy)) return;
+        var room = side.scrollHeight - side.clientHeight;
+        if (side.scrollTop !== hand.top || (dy < 0 ? hand.top <= 0 : hand.top >= room - 1)) {
+          hand = null; // it moved, or there's nowhere to go. The phone's got it
+          return;
+        }
+        if (++hand.n < 4) return;
+        hand.own = true;
+        hand.y = t.clientY;
+        dy = 0;
+      }
+      if (e.cancelable) e.preventDefault();
+      hand.v = hand.v * 0.5 + ((hand.ly - t.clientY) / Math.max(1, now - hand.lt)) * 0.5;
+      hand.ly = t.clientY;
+      hand.lt = now;
+      side.scrollTop = hand.top + dy;
+    },
+    { passive: false },
+  );
+  ["touchend", "touchcancel"].forEach(function (n) {
+    side.addEventListener(n, function () {
+      var q = hand;
+      hand = null;
+      if (!q || !q.own) return;
+      hand = q;
+      var last = performance.now();
+      (function glide(now) {
+        var dt = Math.max(0, now - last);
+        last = now;
+        side.scrollTop += q.v * dt;
+        q.v *= Math.pow(0.996, dt);
+        if (Math.abs(q.v) > 0.03) q.f = requestAnimationFrame(glide);
+      })(last);
+    });
+  });
 
   function label() {
     tab.setAttribute("aria-expanded", isOpen ? "true" : "false");
@@ -126,6 +214,7 @@
     side.classList.add("show");
     scrim.hidden = false;
     width = side.offsetWidth;
+    pull.style.setProperty("--mw", width + "px");
   }
   function behind(off) {
     // while the menu is open the page under it can't be scrolled, tapped or tabbed into
@@ -143,6 +232,7 @@
     put(open ? width : 0);
     side.classList.toggle("open", open);
     behind(open);
+    more();
     clearTimeout(settling);
     settling = setTimeout(
       function () {

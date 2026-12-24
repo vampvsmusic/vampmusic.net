@@ -2290,11 +2290,14 @@
   $("mode").addEventListener("click", function () {
     var m = VAMPT.isLight() ? "vamp" : "light",
       b = this;
-    VAMPT.mode(m);
-    b.classList.remove("burst");
-    void b.offsetWidth;
-    b.classList.add("burst");
-    moment({ type: "mode", mode: m });
+    // the sun and the moon trade places, and the page changes while they do
+    VAMPDAY.go(m === "light", function () {
+      VAMPT.mode(m);
+      b.classList.remove("burst");
+      void b.offsetWidth;
+      b.classList.add("burst");
+      moment({ type: "mode", mode: m });
+    });
   });
   // colourway picker
   var pal = $("colors"),

@@ -30,7 +30,7 @@ with sync_playwright() as pw:
         q=p.locator('main button',has_text='SHARE TO STORY').first; q.click(); W(1500)
         if native: s=E("()=>SENT.pop()"); ok('story card goes as a picture',s and s['files']==1,s)
         else: ok('story card shows the picture',E("()=>!!document.querySelector('dialog .storyimg')")); E("()=>VAMPN.closeDlg()"); W(200)
-        E("()=>{VAMPS.S.side={on:{},done:{},last:0};VAMPS.act('side:plus-one')}"); W(1800); p.get_by_role('button',name='WRITE THE INVITE').first.click(); W(400); p.fill('#inv-n','Tasha'); p.get_by_role('button',name='SEND IT').click(); W(500)
+        E("()=>{VAMPS.S.side={on:{},done:{},last:0};VAMPS.act('side:plus-one')}"); W(1800); p.fill('#inv-n','Tasha'); p.get_by_role('button',name='SEND IT').click(); W(500)
         if not native: p.screenshot(path='/tmp/p5.png'); p.evaluate("document.querySelectorAll('dialog .sh a').forEach(a=>a.addEventListener('click',e=>e.preventDefault()))"); p.locator('dialog .sh a',has_text='Messages').click(); W(300)
         ok('invite counts',E("()=>VAMPS.S.side.on['plus-one'].n")==1); ok('nothing slides sideways',E("()=>{scrollTo(200,scrollY);return scrollX}")==0); c.close()
     print(er)

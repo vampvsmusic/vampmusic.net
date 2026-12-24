@@ -21,9 +21,12 @@
   padding: 0;
   border: 0;
   background: none;
-  cursor: pointer;
+  cursor: grab;
   pointer-events: auto;
-  touch-action: manipulation;
+  touch-action: none; /* a drag that starts on somebody picks them up */
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
 .cw-hit:focus-visible {
   outline: 2px solid var(--flare);
@@ -652,7 +655,7 @@
 .orb::after {
   content: "";
   position: absolute;
-  inset: 22%;
+  inset: var(--grab, 22%);
   border-radius: 50%;
   pointer-events: auto;
 }
