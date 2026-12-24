@@ -758,6 +758,7 @@
   }
   function walk(to) {
     return {
+      walk: true,
       go: function (a) {
         a.dir = to > a.x ? 1 : -1;
         play(a, "walk");
@@ -2337,6 +2338,11 @@
     }
     if (a.talking) return;
     a.till = Math.max(a.till, Date.now() + 14000);
+    if (a.steps.length && a.steps[0].walk && a.on === "floor" && a.x > L + 40 && a.x < W - 40) {
+      // out for a stroll: they stop where they are when you tap them
+      a.steps = [];
+      play(a, "idle");
+    }
     a.steps = a.steps.filter(function (s) {
       return s.tick;
     });
