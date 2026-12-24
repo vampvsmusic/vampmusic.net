@@ -253,6 +253,7 @@
             on: { click: closeMenu },
           },
           h("b", { text: "MISSIONS" }),
+          h("i", { class: "dot", "data-n": "jobs", hidden: true }),
           h("small", { text: "get paid in gems" }),
         ),
       );
@@ -416,7 +417,7 @@
         K
           ? setRow(
               "Staff",
-              "Chill means fewer visits, no conversations and nobody gets abducted. Off means nobody.",
+              "Chill means fewer visits and no conversations. Off means nobody.",
               seg(
                 "The crew",
                 [

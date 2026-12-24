@@ -10,13 +10,12 @@
 //  TREES2   question trees that only open once they like you enough (min)
 //  SIDE2    side missions that only open once they like you enough (needs). Same shape as SIDE in leads-lines.js
 //  MAIN     the main story, in order. Each chapter opens after the one before it (after) and once somebody likes you enough (needs)
-//  EVENTS   the random stuff: TEMPO takes somebody, a shift lead scoops somebody up
 //  ROOM     pieces for your studio. gems = price, or need = [who, points] to be given it
 // =====================================================================
 (function () {
   "use strict";
   var K = window.VAMPCREW; if (!K) return;
-  K.TIERS = [[0, "Stranger"], [10, "Seen You Around"], [25, "Regular"], [45, "Friend"], [65, "Day One"], [85, "Family"]];
+  K.TIERS = [[0, "Stranger"], [25, "Cool"], [50, "Friend"], [75, "Family"]];
   K.START = { rex: 12, silver: 4, dino: 15, girl: 8, king: 0, fang: 2, dreads: 5, spirit: 6, halo: 10, vampy: 5 };
   K.GENRES = ["trap", "drill", "rage", "boom bap", "r&b", "soul", "gospel", "jazz", "lo-fi", "house", "jersey club", "reggaeton", "afrobeats", "rock", "alt", "pop", "hyperpop"];
 
@@ -41,7 +40,6 @@
     { id: "hate", ev: "genre-hate", who: "them", pts: 0, cap: 1, feel: "sweat", mood: "suffering", note: "You play a tag they can't stand. They complain, but it never costs you anything. Play what you want." },
     { id: "talk", ev: "talk-end", who: "them", pts: 1, cap: 4, feel: "spark", mood: "chatty", note: "You let them finish what they were saying." },
     { id: "cut", ev: "cut", who: "them", pts: -1, cap: 1, feel: "dots", mood: "a little hurt", note: "You close them in the middle of a sentence." },
-    { id: "annoy", ev: "annoy", who: "them", pts: -2, cap: 1, feel: "vein", mood: "annoyed", note: "You tap them over and over after they've run out of things to say." },
     { id: "giver", ev: "side-done", who: "giver", pts: 6, cap: 0, feel: "ex", mood: "impressed", note: "You finish their side mission." },
     { id: "payer", ev: "side-done", who: "payer", pts: 3, cap: 0, feel: "gem", mood: "generous", note: "You come find them to get paid." },
     { id: "drop", ev: "side-drop", who: "giver", pts: -3, cap: 0, feel: "gloom", mood: "let down", note: "You drop a mission after saying yes." },
@@ -58,7 +56,6 @@
     { id: "studio", ev: "studio", who: "silver", pts: 2, cap: 1, feel: "note", mood: "at home", note: "You look at a studio page." },
     { id: "skin", ev: "skin", who: "them", pts: 5, cap: 1, feel: "fire", mood: "feeling themselves", note: "You buy one of their outfits." },
     { id: "found", ev: "found", who: "them", pts: 1, cap: 1, feel: "ex", mood: "caught", note: "You catch them hiding at the edge." },
-    { id: "abducted", ev: "abducted", who: "them", pts: 3, cap: 1, feel: "q", mood: "shaken", note: "You tap TEMPO while it's taking them, and it lets go." },
     { id: "break", ev: "break", who: "rex", pts: 4, cap: 1, feel: "heart", mood: "proud of you", note: "You take a break when he tells you to." },
     { id: "morning", ev: "morning", who: "rex", pts: 1, cap: 1, feel: "steam", mood: "impressed", note: "You show up between 5 and 11 AM Miami time." },
     { id: "late", ev: "late", who: "dreads", pts: 2, cap: 1, feel: "moon", mood: "not alone", note: "You show up between 11 PM and 5 AM Miami time." },
@@ -205,15 +202,6 @@
     { id: "m8", ch: 8, after: "m7", needs: ["king", 45], from: "king", to: "king", title: "The Key to Studio B", ev: "voted", goal: 5, gems: 150, xp: 200, page: "news", hint: "Standing at the bottom of the stairs, practicing.", how: "Vote on 5 different songs. Either side counts.", offer: "I've known about the room the whole time. I couldn't open it. I told everybody it was closed for royal reasons. Go vote on five songs. Either side. I want proof somebody out there has opinions, then I'll sign.", pay: "The room. The room is the pay. Also a hundred and fifty gems, I'm not a monster.", yes: "Five songs. Make it look like it was my idea.", no: "Then it stays closed. For royal reasons.", claim: "Signed. Studio B is yours. I wanted to say something about eagles but you should just go upstairs.", gives: "studio-b" }
   ];
 
-  K.EVENTS = {
-    // TEMPO takes somebody. up = what they yell on the way, back = what they say when they come back
-    up: { rex: ["My sandwich! Get the sandwich!"], silver: ["Oh. It's quiet up here."], dino: ["Is this a tour bus?"], girl: ["I'm on the CLOCK!"], king: ["Finally. They've sent for me."], fang: ["This is too on the nose."], dreads: ["Did I save? DID I SAVE?"], spirit: ["Again?"] },
-    back: { rex: ["They had food. I'm not going to talk about it."], silver: ["It hums in D."], dino: ["I signed something. I think I'm in their band now."], girl: ["No list. No door. Just anybody walks into space."], king: ["They asked who their leader was. I was honest."], fang: ["Don't. I've already written it down. It rhymes."], dreads: ["I was gone eleven years. What's it been, a minute?"], spirit: ["They remember me up there."] },
-    saved: ["You let go of me for THEM? Fine. Fine. I'll find another one.", "I was only borrowing."],
-    // a shift lead swoops down and carries somebody off
-    scoop: { vampy: ["You're needed upstairs. I don't know why. I didn't read it.", "Shift's over. Or it's starting. Come on.", "I'm management. I manage. Watch me manage.", "Up. We're having a meeting. It's a nap."], halo: ["Quick sync! Up here! Feet are optional!", "You've been selected for a one-on-one.", "Let's take this offline. Vertically."] },
-    held: { rex: ["Put me down, I just ate."], silver: ["Okay."], dino: ["I can see my house! I don't have a house!"], girl: ["Watch the hair."], king: ["Higher."], fang: ["I had a line. I HAD A LINE."], dreads: ["Leave me. Save the laptop."], spirit: ["You can just ask. I float."] }
-  };
 
   // ------------------------------------------------------------------
   //  YOUR STUDIO. on: floor, wall or front (a rug lies flat). w and h in tiles

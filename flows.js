@@ -99,8 +99,8 @@
           if (!WHEN[t.when]) bad(n, "WHEN has to be one of: " + Object.keys(WHEN).join(", ") + ".");
           return;
         }
-        if (!st && (m = /^likes you\s*:\s*(\d+)/i.exec(l))) {
-          t.min = +m[1];
+        if (!st && (m = /^level\s*:\s*([1-4])/i.exec(l))) {
+          t.min = (m[1] - 1) * 25;
           return;
         }
         if (/^(start|[ab]{1,6})$/i.test(l)) {
@@ -194,5 +194,18 @@
     });
     return r;
   };
+  // everything that opens up opens on one of the four levels: 0, 25, 50, 75
+  function snap(n) {
+    return n <= 10 ? 0 : n <= 35 ? 25 : n <= 65 ? 50 : 75;
+  }
+  (K.TREES || []).concat(K.TALKS || []).forEach(function (t) {
+    if (t.min) t.min = snap(t.min);
+  });
+  K.SIDE.concat(K.MAIN || [], K.TRAIN || []).forEach(function (q) {
+    if (q.needs) q.needs = [q.needs[0], snap(q.needs[1])];
+  });
+  (K.ROOM || []).forEach(function (i) {
+    if (i.need) i.need = [i.need[0], snap(i.need[1])];
+  });
   K.addFlows(K.FLOWS || "");
 })();

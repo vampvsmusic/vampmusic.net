@@ -25,7 +25,7 @@
 //  "..." by itself is him going quiet for a second.
 //  GO TO: AA   sends two answers to the same step.
 //  WHEN: first time, anytime, tapped, late, morning, shop, studios, people, missions
-//  LIKES YOU: 25   only shows up once they like you 25%.
+//  LEVEL: 2   only shows up once you two are at level 2. 1 is Stranger, 2 Cool, 3 Friend, 4 Family.
 //  Try them out on the preview: "Write a talk" in the orange bar.
 window.VAMPCREW.FLOWS = `
 

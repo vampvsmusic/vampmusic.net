@@ -406,7 +406,7 @@
       var nt = trainBox();
       if (nt) tb.replaceWith(nt);
     }
-    var b = document.querySelector("[data-side]");
+    var b = document.querySelector("section[data-side]");
     if (b) b.replaceWith(sideBox());
     marks();
   }
@@ -420,6 +420,8 @@
     S.side.on[id] = { n: 0, of: [], t: Date.now() };
     save();
     redraw();
+    marks();
+    toast("ex", "New side mission", q.title);
     var h0 = location.hash.slice(1);
     if (q.ev === "visit") side("visit", h0 === "championships" ? "missions" : h0);
     setTimeout(function () {
@@ -456,6 +458,7 @@
     if ((q.ch && S.side.done[q.id]) || (q.after && !S.side.done[q.after]) || !likes(q)) return false;
     return (
       !S.side.on[q.id] &&
+      !(q.ev === "fetch" && !(K.present && K.present()[q.ask] != null)) &&
       Date.now() - (S.side.done[q.id] || 0) > 5 * 864e5 &&
       !(q.day && !isDay()) &&
       !(q.night && isDay())
@@ -488,6 +491,116 @@
       },
     };
   }
+  // somebody else has the thing. You ask them for it, then take it back
+  function fetch_(w) {
+    if (!ON || !S.me) return null;
+    var q = Object.keys(S.side.on)
+      .map(function (i) {
+        return by(SQ, i);
+      })
+      .filter(function (z) {
+        return z && z.ev === "fetch" && z.ask === w && !ready(z);
+      })[0];
+    return q
+      ? {
+          say: q.hand,
+          done: function () {
+            if (!S.side.on[q.id]) return;
+            S.side.on[q.id].n = q.goal;
+            save();
+            redraw();
+            toast("ex", "You got it: " + q.item, "Take it back to " + sideName(q.to));
+            setTimeout(near, 1500);
+          },
+        }
+      : null;
+  }
+  // ---------- getting people to join. You write them something, in your own app, to somebody you know ----------
+  var INV = [
+    "yo {name}, there's a site where people vote on the exact part of your song that hits. a purple dinosaur runs it. vampmusic.net",
+    "{name}. you still make music? don't lie. vampmusic.net, it's free, the front desk is a vampire",
+    "{name} I put your name on a list. it's a good list. vampmusic.net",
+    "okay {name} hear me out. songs, votes, cash championships, and a king who's scared of a microwave. vampmusic.net",
+  ];
+  function invite(q) {
+    var nm = h("input", { type: "text", id: "inv-n", maxlength: 24, autocomplete: "off" }),
+      ms = h("textarea", { id: "inv-m", rows: 4 }),
+      note = h("p", { class: "dim small", role: "status", text: "Change any of it. It should sound like you." }),
+      k = Math.floor(Math.random() * INV.length),
+      own = false;
+    function fill() {
+      if (!own) ms.value = INV[k].replace("{name}", nm.value.trim() || "...");
+    }
+    nm.addEventListener("input", fill);
+    ms.addEventListener("input", function () {
+      own = true;
+    });
+    fill();
+    N.shell(q.title, [
+      h(
+        "div",
+        { class: "row2" },
+        K.CAST[q.from] ? K.pic({ who: q.from, anim: "talk", size: 84 }) : null,
+        h("p", { text: q.how + " Send it yourself, to somebody you actually know." }),
+      ),
+      h("div", { class: "fld" }, h("label", { for: "inv-n", text: "WHO IS IT FOR? (FIRST NAME)" }), nm),
+      h("div", { class: "fld" }, h("label", { for: "inv-m", text: "WHAT YOU'RE SENDING" }), ms),
+      h(
+        "div",
+        { class: "rowbtns" },
+        btn("btn", "COPY IT", function () {
+          var who = nm.value.trim().toLowerCase();
+          if (!who) {
+            note.textContent = "Who's it for? They need a name on the list.";
+            nm.focus();
+            return;
+          }
+          S.list = S.list || {};
+          function ok_(copied) {
+            if (S.list[who]) {
+              note.textContent = nm.value.trim() + " is already on the list. Somebody new counts.";
+              return;
+            }
+            S.list[who] = Date.now();
+            save();
+            side("invite", who);
+            note.textContent = (copied ? "Copied. " : "Select it and copy it. ") + nm.value.trim() + " is on the list.";
+            nm.value = "";
+            own = false;
+            k = (k + 1) % INV.length;
+            if (ready(q) || !S.side.on[q.id])
+              setTimeout(function () {
+                N.closeDlg();
+              }, 1400);
+          }
+          try {
+            navigator.clipboard.writeText(ms.value).then(
+              function () {
+                ok_(true);
+              },
+              function () {
+                ms.select();
+                ok_(false);
+              },
+            );
+          } catch (e) {
+            ms.select();
+            ok_(false);
+          }
+        }),
+        btn("btn ghost", "ANOTHER ONE", function () {
+          k = (k + 1) % INV.length;
+          own = false;
+          fill();
+        }),
+      ),
+      note,
+      h("p", {
+        class: "dim small",
+        text: "Writing it is what counts for now. Once accounts are on, it'll count when they join. If they ask, yes, you get gems for it.",
+      }),
+    ]);
+  }
   function wants(who) {
     // does somebody have a favor to ask? Puts the ! over their head
     return (
@@ -510,7 +623,10 @@
     });
     S.side.last = Date.now();
     save();
-    return offerTree(big[0] || pick(l));
+    var ppl = l.filter(function (q) {
+      return q.ev === "invite" || q.ev === "fetch";
+    });
+    return offerTree(big[0] || pick(ppl.length && Math.random() < 0.75 ? ppl : l));
   }
   function paid(q) {
     delete S.side.on[q.id];
@@ -676,24 +792,6 @@
         : null,
     );
   }
-  // ---------- giving somebody something. Once a day each ----------
-  function gaveToday(w) {
-    return S.gave && S.gave.day === today() && S.gave.who[w];
-  }
-  function giveTo(w, id) {
-    var g = by(K.GIFTS, id),
-      L = K.LIKES[w];
-    if (!g || !L || !S.me || gaveToday(w) || S.gems < g.cost) return null;
-    if (!S.gave || S.gave.day !== today()) S.gave = { day: today(), who: {} };
-    S.gave.who[w] = id;
-    gems(-g.cost);
-    var how = L.love.indexOf(id) > -1 ? "love" : L.hate.indexOf(id) > -1 ? "hate" : "like";
-    S.knows = S.knows || {};
-    S.knows[w + "/" + id] = how;
-    save();
-    count("crew", "gift");
-    return { how: how, n: { love: 5, like: 2, hate: -2 }[how], say: pick(K.THANKS[w][how]) };
-  }
   // what somebody has going on with you right now, for the tag by their name
   function taskOf(w) {
     if (!ON || !S.me) return null;
@@ -721,7 +819,7 @@
   }
   function goTask(id) {
     function show(k) {
-      var e = document.querySelector('[data-q="' + id + '"]') || document.querySelector("[data-side]");
+      var e = document.querySelector('[data-q="' + id + '"]') || document.querySelector("section[data-side]");
       if (!e) {
         if (k < 12) setTimeout(show, 120, k + 1);
         return;
@@ -891,12 +989,14 @@
         },
       };
     }
-    if (d.n >= 20) {
-      save();
-      return { say: pick(T.nothing.concat(T.facts)) };
-    }
     d.n++;
     save();
+    if (d.n === 1) {
+      // the first one of the day always pays
+      gems(10, "First catch of the day");
+      return { say: pick(T.gems) };
+    }
+    if (d.n > 8) return { say: pick(T.facts) };
     if (r < 0.34 && open_() < MAXS) {
       var l = SQ.filter(function (q) {
         return q.from === "tempo" && free_(q);
@@ -934,13 +1034,7 @@
       xp(5);
       return { say: pick(T.facts) };
     }
-    return null; // the rest of the time it tells you what VAMP is about
-    if (r > 0.8) {
-      xp(5);
-      return { say: pick(T.facts) };
-    }
-    gems(3 + Math.floor(Math.random() * 6), "From TEMPO");
-    return { say: pick(T.gems) };
+    return { say: pick(T.facts) };
   }
   // STARDUST: what TEMPO leaves behind when it blows up. The first one of the day has gems in it
   function dust(at) {
@@ -965,7 +1059,8 @@
             S.dustDay = today();
             if (all_) won += 15;
             gems(won, all_ ? "Every last speck of TEMPO" : "Stardust");
-          } else if (got) toast("spark", all_ ? "All of it" : "Stardust", "It's pretty. You already had today's gems");
+          } else if (got)
+            toast("spark", all_ ? "All of it" : "Stardust", "It gets everywhere. You'll find some in your shoe");
           if (got) xp(5);
           side("dust");
         },
@@ -1012,8 +1107,7 @@
       save();
       marks();
       prize(t);
-    } else if (d.n <= 8) gems(12 + Math.floor(Math.random() * 14), "You caught it");
-    else toast("spark", "Pretty, though", "You've had today's share. They're free to look at");
+    } else gems(d.n <= 4 ? 5 : 1, "You caught it");
     save();
   }
   var TIER = { pine: "common", blood: "rare", night: "cursed", king: "royal" };
@@ -1120,6 +1214,11 @@
               }),
               bar,
               h("small", { text: done ? q.title + ", done" : x.n + " of " + q.goal + " · for " + sideName(q.from) }),
+              !done && q.ev === "invite"
+                ? btn("btn", "WRITE THE INVITE", function () {
+                    invite(q);
+                  })
+                : null,
             ),
             h("div", { class: "mq-r" }, h("span", { class: "pay" }, img("gem", 20), String(q.gems))),
             done
@@ -1248,7 +1347,14 @@
                 ? here
                   ? who.name + " wants to talk to you about it."
                   : who.name + " wants to talk to you, but they're not on shift right now."
-                : who.name + " has to like you " + q.needs[1] + "% first. You're at " + p + "%.",
+                : who.name +
+                  " has to call you " +
+                  K.TIERS.filter(function (x) {
+                    return x[0] <= q.needs[1];
+                  })
+                    .pop()[1]
+                    .toLowerCase() +
+                  " first.",
           }),
         ),
       ),
@@ -3430,6 +3536,11 @@
       e.textContent = n || "";
       e.hidden = !n;
     });
+    var jobs = open_();
+    document.querySelectorAll("[data-n=jobs]").forEach(function (e) {
+      e.textContent = jobs || "";
+      e.hidden = !jobs;
+    });
     document.querySelectorAll("[data-n=drops]").forEach(function (e) {
       e.textContent = S.drops.length || "";
       e.hidden = !S.drops.length;
@@ -4417,8 +4528,6 @@
     },
     task: taskOf,
     goTask: goTask,
-    giveTo: giveTo,
-    gave: gaveToday,
     knows: function (w, id) {
       return (S.knows || {})[w + "/" + id];
     },
@@ -4429,6 +4538,7 @@
     tempoBack: tempoBack,
     claimFor: claimFor,
     leadTap: leadTap,
+    fetch: fetch_,
     tempo: tempo,
     star: star,
     starPlan: starPlan,

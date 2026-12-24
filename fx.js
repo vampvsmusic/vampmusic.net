@@ -1,7 +1,6 @@
 // THE BIG MOMENTS, drawn the way TEMPO is: chunky pixels, five shades with a dithered seam, staff lines for trails, notes for sparks.
 //   VAMPFX.strike(o)  three bat-wing jets hunt a planet down and blow it up. orb.js calls it and hides the planet when boom() fires
 //   VAMPFX.gather(o)  the pieces fly back together
-//   VAMPFX.beam(...)  the light that pulls somebody up (crew.js, abduct)
 // Nothing here runs with reduced motion on, and there is only ever one flash.
 (function () {
   "use strict";
@@ -976,92 +975,10 @@
     })(last);
   }
 
-  // the abduction light. Draws onto the crew's own canvas: back half before the person, front half after
-  var bb = null;
-  function beam(g, x0, y0, y1, w0, w1, now, front, k0) {
-    var Z = 2,
-      w = Math.ceil((w1 * 2 + 24) / Z),
-      h = Math.ceil((y1 - y0 + 18) / Z),
-      col = colors(),
-      t = now / 1000,
-      cx = w / 2,
-      n = Math.max(1, h - 9),
-      y,
-      x,
-      i;
-    if (h < 6) return;
-    if (!bb) bb = new Buf(w, h);
-    if (bb.w !== w || bb.h !== h) bb.size(w, h);
-    bb.clear();
-    function half(k) {
-      return ((w0 + (w1 - w0) * Math.pow(k, 0.8)) / Z) * k0;
-    }
-    if (!front)
-      for (y = 0; y < n; y++) {
-        var k = y / n,
-          hw = half(k);
-        for (x = -hw; x <= hw; x++) {
-          // the planet's own weather, poured down the light
-          var u = x / hw,
-            sw = Math.sin(u * 2.4 + k * 5 + t * 1.6),
-            v =
-              Math.sin(k * 26 + t * 9 + sw * 1.8) +
-              0.5 * Math.sin(u * 6 - t * 3 + k * 12) +
-              (1 - Math.abs(u)) * 0.9 -
-              0.35;
-          if (((x + 500) | 0) % 2 === y % 2 && v > -0.35)
-            bb.put(cx + x, y, v > 1.2 ? col.pal[4] : v > 0.55 ? col.a : v > 0 ? col.pal[3] : col.v, 0.62 - k * 0.22);
-        }
-      }
-    // five staff lines wound around it
-    for (i = 0; i < 5; i++)
-      for (y = 0; y < n; y++) {
-        var k2 = y / n,
-          an = k2 * 7.5 - t * 5 + i * 1.2566;
-        if (Math.cos(an) > 0 !== front || (y + Math.floor(t * 40)) % 11 === 0) continue;
-        bb.put(cx + Math.sin(an) * half(k2), y, i % 2 ? col.a : front ? WHITE : col.v, front ? 1 : 0.6);
-        if (front) bb.put(cx + Math.sin(an) * half(k2) + 1, y, i % 2 ? col.pal[3] : col.a, 0.8);
-      }
-    // rings rising
-    for (i = 0; i < 4; i++) {
-      var kr = 1 - ((t * 0.7 + i / 4) % 1),
-        rr = half(kr) + 2,
-        ry = Math.max(1.5, rr * 0.2);
-      for (x = 0; x < 120; x++) {
-        var a = (x / 120) * 6.283;
-        if (Math.sin(a) > 0 !== front || x % 6 === 0) continue;
-        bb.put(cx + Math.cos(a) * rr, kr * n + Math.sin(a) * ry, i % 2 ? WHITE : col.a, 0.4 + 0.6 * kr);
-      }
-    }
-    // notes and loose pixels lifting off the floor
-    for (i = 0; i < 6; i++) {
-      var kn = 1 - ((t * 0.55 + i * 0.17) % 1),
-        a2 = i * 2.1 + t * 2.4;
-      if (Math.cos(a2) > 0 !== front) continue;
-      if (i < 4) bb.note(i, cx + Math.sin(a2) * half(kn) * 0.8, kn * n, WHITE, Math.min(1, kn * 3), i % 2);
-      else bb.put(cx + Math.sin(a2) * half(kn), kn * n, WHITE, 1);
-    }
-    // where it lands
-    for (x = 0; x < 200; x++) {
-      var ag = (x / 200) * 6.283;
-      if (Math.sin(ag) > 0 !== front) continue;
-      for (i = 0; i < 2; i++)
-        bb.put(
-          cx + Math.cos(ag) * (half(1) + 1 + i * 3),
-          n + Math.sin(ag) * (half(1) * 0.2 + i),
-          i ? col.v : WHITE,
-          (x + i) % 3 ? 0.9 : 0.4,
-        );
-    }
-    bb.show();
-    g.drawImage(bb.c, 0, 0, w, h, Math.round(x0 - w), Math.round(y0), w * Z, h * Z);
-  }
-
   window.VAMPFX = {
     strike: strike,
     gather: gather,
     dust: dust,
-    beam: beam,
     busy: function () {
       return busy;
     },

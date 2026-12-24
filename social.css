@@ -3035,6 +3035,11 @@ body {
   background: var(--line);
   overflow: hidden;
 }
+.bm {
+  /* four parts, one for each level */
+  -webkit-mask: linear-gradient(90deg, #000 calc(100% - 2px), transparent 0) 0 0 / 25% 100%;
+  mask: linear-gradient(90deg, #000 calc(100% - 2px), transparent 0) 0 0 / 25% 100%;
+}
 .bm u {
   display: block;
   height: 100%;
@@ -3831,4 +3836,8 @@ body {
   .sweep {
     bottom: 5.5rem;
   }
+}
+/* pictures in a row keep their shape */
+.row2 > canvas {
+  flex: none;
 }

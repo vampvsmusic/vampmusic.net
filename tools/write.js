@@ -6,10 +6,10 @@
     KEY = "vamp-flows",
     COLS = [
       ["first time", 0, "First time you meet"],
-      ["", 0, "New to them"],
-      ["", 25, "Likes you 25%"],
-      ["", 45, "Likes you 45%"],
-      ["", 65, "Likes you 65%"],
+      ["", 0, "1. Stranger"],
+      ["", 25, "2. Cool"],
+      ["", 50, "3. Friend"],
+      ["", 75, "4. Family"],
     ],
     built = {},
     D = {},
@@ -103,7 +103,7 @@
       "\nWHEN: " +
       (col[0] || "anytime") +
       "\n" +
-      (col[1] ? "LIKES YOU: " + col[1] + "\n" : "") +
+      (col[1] ? "LEVEL: " + (col[1] / 25 + 1) + "\n" : "") +
       "\nSTART\n" +
       n +
       ": What they say first.\nA right: Something you say back.\nB wrong: The other thing you say back.\n\nA\n" +
@@ -214,10 +214,7 @@
                   var mine = l.filter(function (x) {
                     var m = x.t.min || 0;
                     return (
-                      x.t.who === w &&
-                      (c[0]
-                        ? x.t.when === "first time"
-                        : x.t.when !== "first time" && (c[1] ? m >= c[1] && m < c[1] + 20 : m < 25))
+                      x.t.who === w && (c[0] ? x.t.when === "first time" : x.t.when !== "first time" && m === c[1])
                     );
                   });
                   return h(

@@ -10,7 +10,8 @@ Start here when you want to change something. Files marked (words) hold only tex
 | Relationship levels, likes, the main story, studio furniture | `bond-lines.js` (words) |
 | What you can say back to people, King Vamp's thoughts and his training, extra side missions | `story-lines.js` (words) |
 | Talks where you pick an answer and it branches, and the first time you meet somebody | `flow-lines.js` (words, read by `flows.js`). Javi writes them on the preview's #write page, `tools/write.js` |
-| Your job here (intern and up), what you can offer people, picking a side | `job-lines.js` (words) |
+| The 56 lines they say when you tap them, what they say if you tap too soon, and the missions about people | `say-lines.js` (words) |
+| Your job here (intern and up), picking a side | `job-lines.js` (words) |
 | Turning a whole feature on or off | `network-config.js` |
 | Pages: news, feed, directories, championships, profile | `network.js` |
 | Shop, messages, explore, groups, gifts, front desk | `social.js` |
@@ -19,8 +20,8 @@ Start here when you want to change something. Files marked (words) hold only tex
 | Vampy and HALO flying around, the tour, the intro | `vampy.js` |
 | The staff banner and the arguments in it | `banner.js` |
 | TEMPO the planet | `orb.js` |
-| Meteors | `sky.js` |
-| The jets, the explosion and the light TEMPO takes people with | `fx.js` |
+| Asteroids and shooting stars | `sky.js` |
+| The jets and the explosion | `fx.js` |
 | Relationship card and staff page | `bond.js` |
 | Your studio and avatar | `room.js` |
 | Missions list | `quests.js` |

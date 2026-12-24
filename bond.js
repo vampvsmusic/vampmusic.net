@@ -66,7 +66,7 @@
       if (t.who === w) l.push([t.min, "a real question"]);
     });
     (K.TALKS || []).forEach(function (t) {
-      if (t.who === w && t.min >= 45) l.push([t.min, "a story they don't tell everybody"]);
+      if (t.who === w && t.min >= 50) l.push([t.min, "a story they don't tell everybody"]);
     });
     (K.SIDE2 || []).forEach(function (q) {
       if (q.needs[0] === w) l.push([q.needs[1], "a side mission: " + q.title]);
@@ -102,9 +102,9 @@
     if (on) {
       if (feel && !on.say) K.feel(on, feel, 2200);
       if (b !== a) {
-        on.see = Date.now();
-        on.delta = b - a;
+        K.heart(on, b - a);
         bump(on.plate, b - a);
+        if (tierN(b) > t0) K.levelUp(on, w);
       }
     }
     draw();
@@ -185,7 +185,8 @@
     });
     save();
     draw();
-    if (window.VAMPS && VAMPS.toast) VAMPS.toast("crown", "Everybody: 100%", "You won. You're family now, all of you");
+    if (window.VAMPS && VAMPS.toast)
+      VAMPS.toast("crown", "Everybody: 4 out of 4", "You won. You're family now, all of you");
     if (window.VAMPS && VAMPS.redraw) VAMPS.redraw();
     shakes(true);
   }
@@ -206,16 +207,10 @@
       var kn = (B.knows[w] = B.knows[w] || {});
       kn[g] = 1;
       setTimeout(function () {
-        var b0 = pts(w);
         ev("genre-" + f, { who: w, what: song.title });
         if (f !== "hate") {
           // they walk a hand over your way
           shakes(false, w);
-          var on2 = K.seeing && K.seeing(w);
-          if (on2) {
-            on2.see = Date.now();
-            K.shakeOn && K.shakeOn(on2, pts(w) - b0);
-          }
         }
       }, 1200);
       if (K.CAST[w] && T.say[f].length) say.push([w, f]);
@@ -252,31 +247,63 @@
     return true;
   }
 
-  // ---------- the handshake: how good you two are. It sits next to the number, and shakes when you play their kind of music ----------
-  // Your hand is on the left, in your character's skin and sleeve. Theirs is on the right, in the exact colors they're drawn with
-  var HAND = [
-    ".......kkkk.......",
-    "kk....ksssskk...kk",
-    "kvkkkksskkktttkkak",
-    "kvkssssskttttttkak",
-    "kvkssssksskssktkak",
-    "kvkssssksskssktkak",
-    "kvkkkssksskssktkak",
-    "kk..kkttkkkkktkkkk",
-    ".....kkkkkkkkk....",
+  // ---------- four faces, one for each level ----------
+  var FACES = [
+    [
+      "...kkkkkk...",
+      "..kffffffk..",
+      ".kffffffffk.",
+      "kffkkkffkkkk",
+      "kffwwkffwwkk",
+      "kffffffffffk",
+      "kffffffffffk",
+      "kffffkkkkffk",
+      ".kffffffffk.",
+      "..kffffffk..",
+      "...kkkkkk...",
+    ],
+    [
+      "...kkkkkk...",
+      "..kffffffk..",
+      ".kffffffffk.",
+      "kffkkffkkffk",
+      "kffkkffkkffk",
+      "kffffffffffk",
+      "kffkffffkffk",
+      "kfffkkkkfffk",
+      ".kffffffffk.",
+      "..kffffffk..",
+      "...kkkkkk...",
+    ],
+    [
+      "...kkkkkk...",
+      "..kffffffk..",
+      ".kffkffkffk.",
+      "kffkfkkfkffk",
+      "kffffffffffk",
+      "kffkkkkkkffk",
+      "kffkwwwwkffk",
+      "kfffkrrkfffk",
+      ".kfffkkfffk.",
+      "..kffffffk..",
+      "...kkkkkk...",
+    ],
+    [
+      "...kkkkkk...",
+      "..kffffffk..",
+      ".krfrffrfrk.",
+      "kfrrrffrrrfk",
+      "kffrffffrffk",
+      "kffkkkkkkffk",
+      "kffkwwwwkffk",
+      "kfffkrrkfffk",
+      ".kfffkkfffk.",
+      "..kffffffk..",
+      "...kkkkkk...",
+    ],
   ];
-  var SKIN = {
-    girl: ["#d67657", "#1b1926"],
-    king: ["#434093", "#1b2140"],
-    rex: ["#9440bc", "#15131b"],
-    fang: ["#96505e", "#29306c"],
-    silver: ["#b06650", "#2b2560"],
-    dreads: ["#80493a", "#1e2146"],
-    dino: ["#f2a33a", "#e6e0f2"],
-    spirit: ["#f8f5ff", "#2b2f63"],
-    halo: ["#f4f1ff", "#c9c2da"],
-    vampy: ["#c81428", "#17131f"],
-  };
+  var SKINS = ["#b9b2c4", "#ffd35a", "#ff9a4a", "#ff7ab0"];
+  var HEART = [".kk.kk.", "krrkrrk", "krwrrrk", "krrrrrk", ".krrrk.", "..krk..", "...k..."];
   function pixels(rows, pal, cls) {
     // a small picture out of letters, one square each
     var ns = "http://www.w3.org/2000/svg",
@@ -302,30 +329,15 @@
     });
     return v;
   }
-  function hands(w) {
-    var you = window.VAMPROOM && VAMPROOM.look ? VAMPROOM.look() : ["#c07f56", "#8e1230"],
-      them = SKIN[w] || SKIN.fang;
-    return pixels(HAND, { k: "#0a0a0c", s: you[0], v: you[1], t: them[0], a: them[1] }, "hs");
+  function level(w) {
+    return tierN(pts(w)) + 1;
   }
-  // the things you can hand somebody (job-lines.js). Colors for the letters
-  var GP = {
-    k: "#0a0a0c",
-    w: "#fff6f0",
-    r: "#e31b23",
-    o: "#e0a050",
-    y: "#ffcf3a",
-    g: "#4fae5a",
-    b: "#5aa2ff",
-    p: "#ff7ab0",
-    n: "#5a2a1a",
-    s: "#c9c2da",
-    v: "#6a3fc8",
-  };
-  function gift(id) {
-    var g = (K.GIFTS || []).filter(function (q) {
-      return q.id === id;
-    })[0];
-    return g ? pixels(g.art, GP, "gft") : null;
+  function face(w) {
+    var n = level(w) - 1;
+    return pixels(FACES[n], { k: "#0a0a0c", f: SKINS[n], w: "#ffffff", r: "#d4142a" }, "hs");
+  }
+  function heart(up) {
+    return pixels(HEART, { k: "#0a0a0c", r: up ? "#ff2f6a" : "#6d6270", w: "#ffffff" }, "ht");
   }
   function shakes(all, w) {
     document.querySelectorAll("[data-hs]").forEach(function (h) {
@@ -338,13 +350,14 @@
   function hand(w) {
     var s = el("span", "hsw");
     s.dataset.hs = w;
-    s.appendChild(hands(w));
+    s.appendChild(face(w));
     return s;
   }
   function pulse(w, n) {
     // the change floats up off every number that's on screen
     document.querySelectorAll('.cw-r[data-who="' + w + '"]').forEach(function (r) {
-      var d = el("span", "pl-d " + (n > 0 ? "up" : "down"), (n > 0 ? "+" : "") + n);
+      var d = el("span", "pl-d " + (n > 0 ? "up" : "down"), n > 0 ? "+" : "-");
+      d.appendChild(heart(n > 0));
       r.appendChild(d);
       setTimeout(function () {
         d.remove();
@@ -379,30 +392,31 @@
     var t = el("span", "pl-t");
     t.appendChild(el("b", "", info(w).name));
     t.appendChild(hand(w));
-    t.appendChild(el("em", "", pts(w) + "%"));
+    t.appendChild(el("em", "", level(w) + "/4"));
     b.appendChild(t);
     b.appendChild(meter(w));
     b.appendChild(el("small", "", tier(w) + " · " + mood(w)));
     b.setAttribute(
       "aria-label",
-      info(w).name + ", " + tier(w) + ", likes you " + pts(w) + " percent, feeling " + mood(w) + ". Open",
+      info(w).name + ", " + tier(w) + ", level " + level(w) + " of 4, feeling " + mood(w) + ". Open",
     );
   }
   function bump(b, n) {
     if (!b || !n) return;
     fresh(b, b.dataset.who);
-    var d = el("span", "pl-d " + (n > 0 ? "up" : "down"), (n > 0 ? "+" : "") + n);
+    var d = el("span", "pl-d " + (n > 0 ? "up" : "down"), n > 0 ? "+" : "-");
+    d.appendChild(heart(n > 0));
     b.appendChild(d);
   }
   function line(w) {
     if (!K.TASTE[w]) return null;
     var b = el("button", "cw-r");
     b.type = "button";
-    b.setAttribute("aria-label", "Likes you " + pts(w) + " percent. See where you stand");
+    b.setAttribute("aria-label", tier(w) + ", level " + level(w) + " of 4. See where you stand");
     b.dataset.who = w;
     b.appendChild(meter(w));
     b.appendChild(hand(w));
-    b.appendChild(el("em", "", pts(w) + "%"));
+    b.appendChild(el("em", "", level(w) + "/4"));
     b.addEventListener("click", function (e) {
       e.stopPropagation();
       open(w);
@@ -415,9 +429,13 @@
       var e = m.parentNode.querySelector("em");
       if (e) {
         var hs = e.querySelector(".hsw");
-        e.textContent = pts(m.dataset.bond) + "%";
+        e.textContent = level(m.dataset.bond) + "/4";
         if (hs) e.insertBefore(hs, e.firstChild);
       }
+    });
+    document.querySelectorAll("[data-hs]").forEach(function (h) {
+      h.textContent = "";
+      h.appendChild(face(h.dataset.hs));
     });
   }
 
@@ -426,10 +444,10 @@
     if (K.CAST[w])
       return K.pic({
         who: w,
-        anim: pts(w) >= 45 ? "wave" : "idle",
+        anim: pts(w) >= 50 ? "wave" : "idle",
         size: s,
         full: full,
-        fx: pts(w) >= 65 ? "heart" : null,
+        fx: pts(w) >= 75 ? "heart" : null,
       });
     var h = el("div", "lp");
     h.appendChild(VAMPY.emote("hover", w));
@@ -456,7 +474,12 @@
         "ul",
         { class: "bo" },
         o.map(function (x) {
-          return h("li", { class: n >= x[0] ? "got" : "" }, h("b", { text: x[0] + "%" }), h("span", { text: x[1] }));
+          return h(
+            "li",
+            { class: n >= x[0] ? "got" : "" },
+            h("b", { text: K.TIERS[tierN(x[0])][1] }),
+            h("span", { text: x[1] }),
+          );
         }),
       );
     N.shell(info(w).name.toLowerCase(), [
@@ -468,11 +491,11 @@
           "div",
           null,
           h("p", { class: "dim", text: info(w).role }),
-          h("div", { class: "bbig" }, h("b", { text: tier(w) }), h("span", null, hand(w), n + "%")),
+          h("div", { class: "bbig" }, h("b", { text: tier(w) }), h("span", null, hand(w), level(w) + "/4")),
           meter(w),
           h("small", {
             class: "dim",
-            text: nx ? nx[0] - n + "% to " + nx[1] : "There's nothing above this. You're in.",
+            text: nx ? "Next: " + nx[1] : "There's nothing above this. You're in.",
           }),
           h("p", { class: "bm-m" }, "Feeling ", h("b", { text: mood(w) })),
         ),
@@ -488,7 +511,7 @@
         h("dt", { text: "Can't stand" }),
         h("dd", null, tags(T.hate)),
       ),
-      all_ ? null : h("p", { class: "dim", text: "Play music around them to find out, or get to 25%." }),
+      all_ ? null : h("p", { class: "dim", text: "Play music around them to find out, or get to Cool." }),
       o.length ? h("h3", { class: "sech", text: "What opens up" }) : null,
       o.length ? ul : null,
       h("a", {
@@ -535,12 +558,6 @@
         var q = V.offer([w], true);
         if (q) K.askTree(q, K.seeing(w));
       });
-    if (K.present()[w] != null)
-      if (V.gave(w)) l.push(h("p", { class: "dim", text: "You already gave them something today." }));
-      else
-        go("Offer something", "Coffee, strings, flowers. They all like different things", function () {
-          K.offer(w);
-        });
     return l.length ? h("div", { class: "bnows" }, l) : null;
   }
   function view(N) {
@@ -564,7 +581,19 @@
       h(
         "section",
         { class: "ball" },
-        h("div", { class: "bbig" }, h("b", { text: "Your overall VAMP" }), h("span", { text: all() + "%" })),
+        h(
+          "div",
+          { class: "bbig" },
+          h("b", { text: "Your overall VAMP" }),
+          h("span", {
+            text:
+              ALL.reduce(function (s, w) {
+                return s + level(w);
+              }, 0) +
+              " of " +
+              ALL.length * 4,
+          }),
+        ),
         (function () {
           var m = el("i", "bm big"),
             u = el("u");
@@ -574,7 +603,7 @@
         })(),
         h("small", {
           class: "dim",
-          text: "Do their favors, let them finish talking, say the right thing back, and play what they like. Win a championship and everybody goes to 100%.",
+          text: "Do their favors, let them finish talking, say the right thing back, and play what they like. Win a championship and everybody goes to 4 out of 4.",
         }),
       ),
       h(
@@ -598,7 +627,7 @@
                   meter(w),
                   h("small", { text: tier(w) + " · " + mood(w) }),
                 ),
-                h("em", null, hand(w), pts(w) + "%"),
+                h("em", null, hand(w), level(w) + "/4"),
               );
             b.addEventListener("click", function () {
               open(w);
@@ -632,7 +661,9 @@
     reply: reply,
     max: max,
     hand: hand,
-    gift: gift,
+    face: face,
+    heart: heart,
+    level: level,
     taste: taste,
     plate: plate,
     fresh: fresh,

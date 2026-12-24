@@ -140,17 +140,18 @@
     put("your job", "notes", j.title + " / title", j, "title");
     put("your job", j.who, j.title + " / they tell you", j, "say");
   });
-  Object.keys(K.THANKS || {}).forEach(function (w) {
-    ["love", "like", "hate"].forEach(function (f3) {
-      K.THANKS[w][f3].forEach(function (s, i) {
-        put(
-          "when you give them something",
-          w,
-          { love: "loves it", like: "likes it", hate: "doesn't" }[f3] + " #" + (i + 1),
-          K.THANKS[w][f3],
-          i,
-        );
-      });
+  (K.SAYS || []).forEach(function (q, i) {
+    put("when you tap them", q[0], "#" + (i + 1) + ", first box", q, 1);
+    if (q[2]) put("when you tap them", q[0], "#" + (i + 1) + ", punchline", q, 2);
+  });
+  Object.keys(K.BYE || {}).forEach(function (w) {
+    K.BYE[w].forEach(function (s, i) {
+      put("tapped too soon", w, "level " + (i + 1), K.BYE[w], i);
+    });
+  });
+  (K.BYE_ALL || []).forEach(function (l, i) {
+    l.forEach(function (s, j) {
+      put("tapped too soon", "notes", "anybody, level " + (i + 1) + " #" + (j + 1), l, j);
     });
   });
   if (K.SIDES) {
@@ -176,23 +177,6 @@
       });
     });
   });
-  if (K.EVENTS) {
-    ["up", "back", "held"].forEach(function (e) {
-      Object.keys(K.EVENTS[e]).forEach(function (w) {
-        K.EVENTS[e][w].forEach(function (s, i) {
-          put("events", w, { up: "going up", back: "coming back", held: "being carried" }[e], K.EVENTS[e][w], i);
-        });
-      });
-    });
-    Object.keys(K.EVENTS.scoop).forEach(function (w) {
-      K.EVENTS.scoop[w].forEach(function (s, i) {
-        put("events", w, "taking somebody #" + (i + 1), K.EVENTS.scoop[w], i);
-      });
-    });
-    K.EVENTS.saved.forEach(function (s, i) {
-      put("events", "tempo", "you got them back #" + (i + 1), K.EVENTS.saved, i);
-    });
-  }
   Object.keys(K.TEMPO).forEach(function (k) {
     K.TEMPO[k].forEach(function (s, i) {
       put("tempo", "tempo", k + " #" + (i + 1), K.TEMPO[k], i);
@@ -591,13 +575,18 @@
   window.VAMPD = { view: view, rows: rows };
 })();
 
-// preview only: the two shortcuts in the orange bar
+// preview only: the shortcuts in the orange bar
 (function () {
+  var n0 = 2;
   document.addEventListener("click", function (e) {
-    var a = e.target.closest && e.target.closest('a[href="#try-boom"],a[href="#try-win"]');
+    var a = e.target.closest && e.target.closest('a[href="#try-boom"],a[href="#try-win"],a[href="#try-rock"]');
     if (!a) return;
     e.preventDefault();
     e.stopPropagation();
+    if (a.hash === "#try-rock") {
+      if (window.VAMPSKY) VAMPSKY.fly(true, null, ["rock", "star", "roll"][(n0 = (n0 + 1) % 3)]);
+      return;
+    }
     if (a.hash === "#try-boom") {
       if (window.VAMPORB) VAMPORB.attack();
       return;

@@ -25,9 +25,13 @@ Not in this job: new game features, buying gems, cash gifts, voice rooms.
 - Vamp Girl and Spirit: painted faces on the crew's bodies. One-piece sprites and restyled versions were turned down.
 - **Names:** a championship is a cash competition, a mission is what pays gems. The code and database still say `missions` for championships and `quests` for missions, so don't rename those tables. `#championships` and `#missions` open the same page.
 - Everybody on the crew is ??? until they tell you their name in a first-time talk (`flow-lines.js`). HALO and Vampy say theirs in the tour. No side missions from somebody you haven't met.
-- You always see two answers. Right is +2, wrong is -1, letting somebody finish is +1. Longer lists of answers stay in the files and take turns.
+- You always see two answers. Right is +2, wrong is -1, letting somebody finish is +1. It shows as + a heart. Longer lists of answers stay in the files and take turns.
 - Silver is Don now (the code still says `silver`). Iggy is only a name Don mentions. Ask Javi who he is.
 - Talks Javi writes on the preview's #write page are in its `flows` storage. Read them there, then move them into `flow-lines.js`.
+- People don't talk first. A triangle drops over their head (red: something to say, gold: a mission, gem: owes you) and they talk when tapped, then rest 45 seconds. `COOL` in `crew.js`. What you've heard and the cooldowns are saved per player in `vamp-mine`.
+- Friendship is 4 levels (Stranger, Cool, Friend, Family), each with its own face. Under the hood it's still 0 to 100, a level every 25.
+- Nobody gets abducted or carried off, and you don't hand out gifts anymore. Javi asked for both to go.
+- Invite missions pay for writing the invite. Once there are accounts, pay when the friend joins. Never pay for follows, shares or Discord joins: Meta and Discord don't allow it (see the research report).
 - Speech boxes are small, pixel-edged and sit on the speaker's head. Answers stand beside them, or above the box on a phone. Only story chapters and the king's lessons get the movie bars. TEMPO has no button. The jet attack is rare.
 - Gems never turn back into cash, and coffins are never sold for money.
 

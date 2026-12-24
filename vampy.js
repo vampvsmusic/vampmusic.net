@@ -1827,104 +1827,6 @@
   var live2 = el("div", "sr");
   live2.setAttribute("aria-live", "polite");
   document.body.appendChild(live2);
-  // comes down on the wing, takes somebody by the collar, goes back up. held(pos) is called when it has them; pos() says where they hang
-  function scoop(p, text, held, done) {
-    if (calm || duo || dozing || loader || step >= 0 || waking || waiting) return false;
-    var z = innerWidth < 700 ? 1 : 1.5,
-      S = Sprite("ld-pic", 176, 96, LEAD),
-      me = (duo = {}),
-      b = null,
-      w2 = 176 * z,
-      h2 = 96 * z,
-      side = p.x > innerWidth / 2 ? 1 : -1,
-      sx = clamp(p.x + side * 420, -w2, innerWidth),
-      sy = -h2 - 20,
-      tx = p.x - w2 / 2,
-      ty = p.y - h2 * 0.74,
-      t0 = 0,
-      ph = 0,
-      X = sx,
-      Y = sy,
-      ended = false;
-    S.el.style.width = w2 + "px";
-    S.el.style.height = h2 + "px";
-    S.el.style.top = "0";
-    document.body.appendChild(S.el);
-    S.play("go");
-    nest.style.visibility = "hidden";
-    nsp.stop();
-    function at() {
-      S.el.style.transform =
-        "translate(" +
-        Math.round(X) +
-        "px," +
-        Math.round(Y) +
-        "px)" +
-        ((ph < 2 && side < 0) || (ph === 2 && side > 0) ? " scaleX(-1)" : "");
-    }
-    at();
-    function end() {
-      if (ended) return;
-      ended = true;
-      cancelAnimationFrame(rf);
-      if (b) b.remove();
-      S.stop();
-      S.el.remove();
-      if (duo === me) duo = null;
-      nest.style.visibility = "";
-      nsp.play("sleep");
-      lastDuo = Date.now();
-      done();
-    }
-    var rf = 0,
-      last2 = performance.now();
-    (function tick(n) {
-      var dt = Math.min(0.05, (n - last2) / 1000 || 0);
-      last2 = n;
-      t0 += dt;
-      var k, e;
-      if (ph === 0) {
-        k = Math.min(1, t0 / 1.05);
-        e = 1 - Math.pow(1 - k, 3);
-        X = sx + (tx - sx) * e;
-        Y = sy + (ty - sy) * e + Math.sin(k * Math.PI) * 26;
-        if (k >= 1) {
-          ph = 1;
-          t0 = 0;
-          b = bubble(LEAD, text);
-          S.play("hover");
-          hang(b, S.el);
-          b.style.top = Math.max(8, Math.round(Y - b.offsetHeight + 8 * z)) + "px";
-          b.classList.add("up");
-          live2.textContent = who().name + ": " + text;
-        }
-      } else if (ph === 1) {
-        Y = ty + Math.sin(t0 * 7) * 3;
-        if (t0 > 2.3) {
-          ph = 2;
-          t0 = 0;
-          b.remove();
-          b = null;
-          S.play("go");
-          held(function () {
-            return { x: X + w2 / 2, y: Y + h2 * 0.8 };
-          });
-        }
-      } else {
-        k = Math.min(1, t0 / 1.7);
-        e = k * k;
-        X = tx - side * 260 * z * e;
-        Y = ty - (ty + h2 + 330) * e + (k < 0.16 ? Math.sin((k / 0.16) * Math.PI) * 9 : 0);
-        if (k >= 1) {
-          end();
-          return;
-        }
-      }
-      at();
-      rf = requestAnimationFrame(tick);
-    })(last2);
-    return true;
-  }
   document.addEventListener("pointerdown", function (e) {
     if (duo && duo.end && e.target.closest && e.target.closest(".ld-pic,.ld-say")) duo.end();
   });
@@ -2058,7 +1960,6 @@
     },
     cutscene: cutscene,
     sting: sting,
-    scoop: scoop,
     emote: function (mood, w) {
       var s = Sprite("emote", 176, 96, w);
       s.play(mood);

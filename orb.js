@@ -1,8 +1,8 @@
 // TEMPO: the ball of light that floats around the site. A small storm planet made of music: staff lines for rings,
 // notes and the six things VAMP is about in orbit, and every so often King Vamp's or Chief Rex's face rolls through the clouds.
 // It has no button. It floats wherever you left it: pick it up and drop it anywhere, and it stays there. Tap it and it talks.
-// Two secrets: drop it on somebody from the crew and it takes them. Tap it seven times fast and it gets what's coming (fx.js).
-// What it says lives in leads-lines.js (TEMPO and SIDE) and PILLARS below.
+// One secret: tap it seven times fast and it gets what's coming (fx.js).
+// What it says lives in leads-lines.js (TEMPO and SIDE).
 (function () {
   "use strict";
   var CALM = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches,
@@ -25,45 +25,7 @@
     return e;
   }
   // the pillars: tap it and it tells you one, then takes you there
-  var PILLARS = [
-    { id: "music", say: "Music. It starts with one song or one beat.", go: "feed", cta: "hear what's up" },
-    { id: "create", say: "Creation. You made something today. Show the rough one.", act: "up", cta: "upload it" },
-    {
-      id: "video",
-      say: "Video. People remember what they saw while they heard it. Post a frame of it.",
-      act: "post",
-      cta: "post it",
-    },
-    {
-      id: "listen",
-      say: "Listening. Tap the part of a song that gets you. The artist sees it.",
-      go: "feed",
-      cta: "go listen",
-    },
-    { id: "people", say: "People. Nobody up here did it alone.", go: "artists", cta: "meet somebody" },
-    {
-      id: "compete",
-      say: "Championships. One beat, one deadline, real money.",
-      go: "championships",
-      cta: "see what's open",
-    },
-  ];
-  // what it points at on its own, once each, when you've been still for a bit
-  var TIPS = {
-    feed: [
-      { id: "play", hit: ".sv .fp", say: "Press play. I'll keep the time." },
-      { id: "wave", hit: ".wv-pad", say: "Every square's a vote. Top for LIGHT, bottom for VAMP. You get 24 a song." },
-      { id: "sides", hit: ".wv-seek", say: "This line skips through the song. The squares are for voting." },
-    ],
-    news: [
-      { id: "next", hit: ".side .next", say: "There's money on this one." },
-      { id: "shift", hit: ".team .tm-f", say: "That's who's here right now. Tap a face and they'll come over." },
-    ],
-    missions: [{ id: "mission", hit: ".mbox", say: "Read the rules, grab the beat, come back with something." }],
-    artists: [{ id: "row", hit: ".ls a", say: "Open somebody's page. Their songs are in there." }],
-    producers: [{ id: "row", hit: ".ls a", say: "Need a beat? Start with a person." }],
-    any: [{ id: "mode", hit: "#mode", say: "Star or wing. Pick who's winning." }],
-  };
+  var PILLARS = ["music", "create", "video", "listen", "people", "compete"]; // the six little signs that go around it
   // little pixel pictures
   var GL = {
     music: ["..www", "..w.w", "..w.w", "www.w", "www.."],
@@ -165,8 +127,6 @@
     rest = 0,
     target = null,
     tipOpen = false,
-    pil = Math.floor(Math.random() * 6),
-    still = Date.now(),
     last = 0,
     acc = 0,
     trail = 0,
@@ -266,7 +226,7 @@
           w = Math.sin(t) * (9 + (n % 3) * 1.5),
           gx = C + u * Math.cos(tilt) - w * Math.sin(tilt),
           gy = C + u * Math.sin(tilt) + w * Math.cos(tilt);
-        var id = PILLARS[n].id,
+        var id = PILLARS[n],
           G = n % 2 ? GL[id] : GL[id];
         for (k = 0; k < 4; k++)
           glyph(G, gx - 3 + [1, -1, 0, 0][k], gy - 3 + [0, 0, 1, -1][k], [10, 5, 14], front ? 1 : 0.6);
@@ -353,8 +313,7 @@
     force = false,
     passes = 0,
     sc = 0,
-    mode = "in", // in, coming, out, going, pass, grab, hit, gone
-    grab = null,
+    mode = "in", // in, coming, out, going, pass, hit, gone
     spot = null, // [across, down], 0 to 1, so it lands in the same place on any screen
     drag = null,
     squeeze = 1;
@@ -401,7 +360,6 @@
   function putBack() {
     if (mode === "in" || mode === "gone" || mode === "hit") return;
     shutUp();
-    grab = null;
     mode = "going";
     var h = home();
     goTo(h, 1.1, 60);
@@ -469,15 +427,7 @@
       b = l[l.length - 1],
       dt = Math.max(16, b[2] - a[2]),
       vx = ((b[0] - a[0]) / dt) * 1000,
-      vy = ((b[1] - a[1]) / dt) * 1000,
-      who = window.VAMPCREW && VAMPCREW.under ? VAMPCREW.under(x, y) : null;
-    if (who && VAMPCREW.abduct) {
-      settle(x, y);
-      setTimeout(function () {
-        VAMPCREW.abduct(who);
-      }, 60);
-      return;
-    }
+      vy = ((b[1] - a[1]) / dt) * 1000;
     // let go while you're moving and it glides a little
     var glide = CALM || Math.hypot(vx, vy) < 260 ? 0 : 0.22;
     settle(x + Math.max(-260, Math.min(260, vx * glide)), y + Math.max(-260, Math.min(260, vy * glide)));
@@ -524,14 +474,14 @@
     from = [x, y, W * 0.55, H * 0.02];
     to = [left, H * (0.25 + Math.random() * 0.35)];
     tm = 0;
-    dur = W < 700 ? 8 : 11;
+    dur = W < 700 ? 24 : 32; // slow. It's a planet, it isn't late for anything
     after = function () {
       x = W + (W < 700 ? 70 : 140);
       y = H * 0.3;
       from = [x, y, W * 0.95, H * 0.35];
       to = home();
       tm = 0;
-      dur = 2.6;
+      dur = 5;
       mode = "going";
       after = function () {
         mode = "in";
@@ -554,46 +504,6 @@
       (passes ? 200000 : 50000) + Math.random() * (passes ? 120000 : 15000),
     );
   })();
-  // the crew borrows it to take somebody. cb gets { at(): where it is, tap: called when you hit it, done(line) }
-  function borrow(ax, ay, cb) {
-    if (!on || CALM || force || tipOpen || grab || mode === "coming" || mode === "going" || mode === "pass")
-      return false;
-    var was = mode;
-    if (mode === "in") {
-      var h = home();
-      x = h[0];
-      y = h[1];
-      out = false;
-    }
-    mode = "grab";
-    goTo([ax, ay], 1.7, 80);
-    var g2 = (grab = {
-      at: function () {
-        return [x, y];
-      },
-      tap: null,
-      done: function (line) {
-        grab = null;
-        mode = "out";
-        if (line) tell(line, "", null);
-        setTimeout(
-          function () {
-            if (was === "in" && mode === "out") putBack();
-            else if (mode === "out") goTo(roost(), 2);
-          },
-          line ? 4200 : 700,
-        );
-      },
-    });
-    after = function () {
-      if (grab === g2) {
-        flash[0] = 1.4;
-        pop = 5;
-        cb(g2);
-      }
-    };
-    return true;
-  }
   // ---------- the hit: three jets find it, it blows up, it's gone for about a minute, then it puts itself back together ----------
   var lost = 0; // when it comes back, 0 if it's here
   function pixels() {
@@ -621,7 +531,7 @@
     })(t0);
   }
   function attack() {
-    if (!on || CALM || !window.VAMPFX || VAMPFX.busy() || force || grab || lost || (mode !== "in" && mode !== "out"))
+    if (!on || CALM || !window.VAMPFX || VAMPFX.busy() || force || lost || (mode !== "in" && mode !== "out"))
       return false;
     close();
     if (mode === "in") {
@@ -732,7 +642,7 @@
   function move(dt) {
     if (to) {
       tm = Math.min(1, tm + dt / dur);
-      var e = tm < 0.5 ? 2 * tm * tm : 1 - Math.pow(-2 * tm + 2, 2) / 2,
+      var e = mode === "pass" ? tm : tm < 0.5 ? 2 * tm * tm : 1 - Math.pow(-2 * tm + 2, 2) / 2,
         u = 1 - e;
       x = u * u * from[0] + 2 * u * e * from[2] + e * e * to[0];
       y = u * u * from[1] + 2 * u * e * from[3] + e * e * to[1];
@@ -774,11 +684,9 @@
           ? 0.6
           : mode === "hit"
             ? 1.45
-            : mode === "grab"
-              ? 1.25
-              : near && mode === "out"
-                ? 1.3
-                : 1;
+            : near && mode === "out"
+              ? 1.3
+              : 1;
     want *= squeeze;
     sc += (want - sc) * Math.min(1, dt * (near || squeeze < 1 ? 9 : 4));
     var z2 = Z(),
@@ -878,16 +786,7 @@
       tell(c.say, c.cta, c.act, c.pick || (c.bare ? null : asks()));
       return;
     }
-    var p = PILLARS[pil++ % PILLARS.length];
-    tell(
-      p.say,
-      p.cta,
-      function () {
-        if (p.go) location.hash = "#" + p.go;
-        else document.getElementById(p.act).click();
-      },
-      asks(),
-    );
+    tell("...", "", null, asks());
   }
   function asks() {
     if (CALM) return null;
@@ -923,77 +822,10 @@
     pop = 2;
     tell(target.orbSay, "", null);
   }
-  function guide(e, text) {
-    if (!on || !e) return false;
-    close();
-    target = e;
-    e.orbSay = text;
-    var r = e.getBoundingClientRect(),
-      z2 = Z(),
-      a =
-        r.right + 60 * z2 < innerWidth
-          ? r.right + 44 * z2
-          : r.left - 60 * z2 > 0
-            ? r.left - 44 * z2
-            : Math.min(innerWidth - 40 * z2, r.right - 20),
-      b = Math.max(70, Math.min(innerHeight - 60, r.top + Math.min(r.height / 2, 90)));
-    if (innerWidth < 700) {
-      a = innerWidth - 50;
-      b = Math.min(innerHeight - 190, r.bottom + 44);
-      var v = document.querySelector(".vampy"),
-        vr = v && v.getBoundingClientRect();
-      if (vr && a > vr.left - 40 && b < vr.bottom + 40) a = 54;
-    }
-    fly(a, b, true);
-    return true;
-  }
-  function told() {
-    try {
-      return JSON.parse(store("vamp-orb-told") || "{}") || {};
-    } catch (e) {
-      return {};
-    }
-  }
-  function tip() {
-    if (
-      !on ||
-      target ||
-      tipOpen ||
-      document.hidden ||
-      Date.now() - still < 9000 ||
-      (window.VAMPY && VAMPY.busy()) ||
-      document.querySelector("dialog[open],.cw-say") ||
-      /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || "")
-    )
-      return;
-    var h = (location.hash.slice(1) || "news").replace("championships", "missions"),
-      l = (TIPS[h] || []).concat(TIPS.any),
-      t = told(),
-      k = l.filter(function (q) {
-        var e = document.querySelector(q.hit),
-          r = e && e.getBoundingClientRect();
-        return (
-          !t[h + q.id] &&
-          !t["any" + q.id] &&
-          r &&
-          r.width &&
-          r.top > 40 &&
-          r.top < innerHeight - 60 &&
-          r.left >= 0 &&
-          r.right <= innerWidth + 2
-        );
-      })[0];
-    if (!k) return;
-    t[(TIPS.any.indexOf(k) > -1 ? "any" : h) + k.id] = 1;
-    store("vamp-orb-told", JSON.stringify(t));
-    still = Date.now() + 30000;
-    guide(document.querySelector(k.hit), k.say);
-  }
   ["pointerdown", "keydown", "wheel", "touchstart"].forEach(function (e) {
     window.addEventListener(
       e,
       function (ev) {
-        still = Math.max(still, Date.now());
         if (target && !say.contains(ev.target) && !box.contains(ev.target)) close();
       },
       { passive: true },
@@ -1013,10 +845,6 @@
     if (taps.length >= 7 && mode === "in") {
       taps = [];
       if (attack()) return;
-    }
-    if (grab) {
-      if (grab.tap) grab.tap();
-      return;
     }
     if (target) {
       close();
@@ -1079,7 +907,6 @@
     attack: attack,
     out: letOut,
     back: putBack,
-    grab: borrow,
     mode: function () {
       return mode;
     },
@@ -1106,8 +933,6 @@
       if (v !== undefined) set(v);
       return on;
     },
-    guide: guide,
-    tip: tip,
     at: function () {
       return [x, y, target, tipOpen];
     },

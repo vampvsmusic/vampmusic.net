@@ -260,7 +260,7 @@
     var on = K.present ? Object.keys(K.present()) : [];
     who = on
       .filter(function (w) {
-        return pts(w) >= 45;
+        return pts(w) >= 50;
       })
       .slice(0, R.big ? 4 : 2)
       .map(function (w, i) {
@@ -680,7 +680,15 @@
       li.appendChild(h("b", { text: i.name }));
       if (!o && n) {
         li.appendChild(
-          h("small", { text: K.CAST[n[0]].name + " gives you this at " + n[1] + "%. You're at " + pts(n[0]) + "%." }),
+          h("small", {
+            text:
+              K.CAST[n[0]].name +
+              " gives you this when you two get to " +
+              K.TIERS.filter(function (x) {
+                return x[0] <= n[1];
+              }).pop()[1] +
+              ".",
+          }),
         );
         return li;
       }
@@ -830,7 +838,7 @@
         class: "lead",
         text: vis.length
           ? vis.join(" and ") + (vis.length > 1 ? " are" : " is") + " hanging out. Tap them to see where you stand."
-          : "Tap the floor to walk around. Get somebody on the staff to 45% and they'll start showing up.",
+          : "Tap the floor to walk around. Make a Friend on the staff and they'll start showing up.",
       }),
       wrap,
       live,
