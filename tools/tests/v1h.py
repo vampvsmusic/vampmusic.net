@@ -1,0 +1,2 @@
+def me(p,extra=''):
+    p.add_init_script("if(!localStorage.getItem('vamp-social')){localStorage.setItem('vampy-toured','1');localStorage.setItem('vamp-quests-seen','1');localStorage.setItem('vamp-social',JSON.stringify({me:{name:'Javi',role:'artist',want:['beats'],city:'Miami',work:false,since:Date.now()-9e8},gems:420,xp:320,drops:['pine','blood','king'],badges:{'signed-in':1,critic:1,patron:1},show:['signed-in','critic','patron'],inv:{'frame-wings':1},on:{frame:'frame-wings'},follows:{'s-mara':1},day:{hello:1}}))}"+extra)

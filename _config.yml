@@ -2,3 +2,5 @@ include: [".well-known"]
 exclude:
   - supabase
   - tools
+  - CLAUDE.md
+  - HANDOFF.md

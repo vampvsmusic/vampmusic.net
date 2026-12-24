@@ -1,0 +1,36 @@
+# Handoff, December 23, 2026
+
+## The goal
+VAMP is a music community: put songs up, vote LIGHT or VAMP on each part, and win cash in missions. The staff are pixel characters who hand out quests.
+
+## Where things stand
+- **Live site** (`main`, vampmusic.net): the older version. Nothing from this branch is on it.
+- **Test branch** (`quest-studios`): everything new. The people features sit behind `social: false` in `network-config.js`.
+- **Private preview:** https://claude.ai/artifact/JrhP3pU24cnM2ZHxjaLVcJ. Build it with `python3 tools/preview.py ../preview`, then update that same artifact.
+- **To-do sheet:** https://claude.ai/artifact/XeWZW3fsD95aTcJ2HPSbWD
+- **Crew writing sheet:** https://claude.ai/artifact/TkpApt5zdWj6wVz4YomTY2. It doesn't have the newest quests, replies or job lines yet.
+- Gems, jobs, quests, votes, messages and groups save on one device only. There is no sign-in.
+- Database updates in `supabase/migrations/`. Before planning, check which have already run. The social, bonds and later ones have not. Jobs, gifts and the newest quests still need adding.
+
+## The next job: sign-in and saving
+Only this loop: make an account, upload a song, vote on its parts, enter a mission.
+1. Split `social.js`, `network.js` and `crew.js` into smaller files first. Nothing should look different. Javi hasn't said yes to this yet, so ask.
+2. Plan sign-in and show Javi the plan.
+3. Try the database updates on a test copy, never the real one first.
+4. Done when: a song, vote and entry survive signing out and back in on another device, and one person can't see or change another person's private things.
+
+Not in this job: new game features, buying gems, cash gifts, voice rooms.
+
+## Settled
+- Vamp Girl and Spirit: painted faces on the crew's bodies. One-piece sprites and restyled versions were turned down.
+- Talk bubbles are rounded, one per speaker. TEMPO has no button. The jet attack is rare.
+- Gems never turn back into cash, and coffins are never sold for money.
+
+## Waiting on Javi
+- Real names for HALO, Fangs, Silver, Spirit, Dino and Dreads
+- A yes on splitting the big files, and a separate go for any database change
+- Copyright contact, age rule, terms, and who answers reports
+- 5 people to watch using the preview, and real songs from artists he knows
+
+## Checks
+`tools/tests/` has the browser checks. The paths inside expect the repo at `/home/claude/vampmusic.net` and the preview at `/home/claude/preview`.
