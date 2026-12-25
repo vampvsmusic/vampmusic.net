@@ -86,6 +86,7 @@ with sync_playwright() as pw:
     for ev,i in kinds.items():
         if ev in('invite','late','star','hider','tempo','fetch','visit'): continue
         E("i=>{VAMPS.S.side.on={};VAMPS.S.side.on[i]={n:0,of:[],t:1};VAMPCREW.test.clear();location.hash='#news'}",i); W(400); E("location.hash='#missions'"); W(500); q=p.get_by_role('button',name='SHOW ME WHERE'); 
+        if ev=='record': continue          # opens the studio instead, see session.py
         if not q.count(): miss.append(ev+' no button'); continue
         q.first.scroll_into_view_if_needed(); q.first.tap(); W(2600)
         if not p.locator('.gd').is_visible(): miss.append(ev)

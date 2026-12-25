@@ -1,0 +1,219 @@
+/* The recording session (session.js). Always dark, it's a studio */
+.in-ses {
+  overflow: hidden;
+}
+.ses {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: #0a0610;
+  color: #f7eff2;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.ses::backdrop {
+  background: #0a0610;
+}
+.ses-c {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  transform: translateX(-50%);
+  image-rendering: pixelated;
+  opacity: 0;
+  transition: opacity 0.7s;
+}
+.ses.up .ses-c {
+  opacity: 1;
+}
+.ses-t {
+  position: absolute;
+  left: 14px;
+  top: calc(14px + env(safe-area-inset-top));
+  max-width: min(300px, calc(100% - 120px));
+  padding: 9px 12px;
+  background: #0d0812;
+  box-shadow:
+    0 0 0 2px #0d0812,
+    inset 0 0 0 1px #4a2a3c;
+}
+.ses-t b,
+.ses-t span {
+  display: block;
+  line-height: 1.35;
+}
+.ses-t b {
+  font-size: 0.875rem;
+}
+.ses-t span {
+  margin-top: 2px;
+  font-size: 0.75rem;
+  color: #d9c3cd;
+}
+.ses-t[hidden] {
+  display: none;
+}
+.ses-x {
+  position: absolute;
+  z-index: 3;
+  right: 14px;
+  top: calc(14px + env(safe-area-inset-top));
+  min-width: 64px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  background: #0d0812;
+  box-shadow:
+    0 0 0 2px #0d0812,
+    inset 0 0 0 1px #4a2a3c;
+  color: #f7eff2;
+  font:
+    500 0.75rem/1 "JB",
+    monospace;
+  cursor: pointer;
+}
+.ses-b {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  width: min(340px, calc(100% - 28px));
+  transform: translateX(-50%);
+}
+.ses-p {
+  position: relative;
+  padding: 12px 14px;
+  background: #fbf4ec;
+  color: #1a0f16;
+  box-shadow: 0 0 0 4px #0d0812;
+  user-select: text;
+  -webkit-user-select: text;
+}
+/* the little step up to him */
+.ses-b:not(.you, .cue) .ses-p::before {
+  content: "";
+  position: absolute;
+  left: calc(50% - 10px);
+  top: -14px;
+  width: 20px;
+  height: 14px;
+  background:
+    linear-gradient(#fbf4ec, #fbf4ec) 50% 100%/12px 6px no-repeat,
+    linear-gradient(#fbf4ec, #fbf4ec) 50% 4px/4px 6px no-repeat,
+    linear-gradient(#0d0812, #0d0812) 50% 0/12px 8px no-repeat,
+    linear-gradient(#0d0812, #0d0812) 50% 100%/20px 6px no-repeat;
+}
+.ses-p b {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 0.75rem;
+  color: #a30f22;
+}
+.ses-p p {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.4;
+}
+.ses-p span {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.8125rem;
+  color: #5a3f4c;
+}
+.ses-b.you {
+  width: fit-content;
+  max-width: calc(100% - 28px);
+}
+.ses-b.you .ses-p,
+.ses-b.cue .ses-p {
+  background: #0d0812;
+  color: #f7eff2;
+  text-align: center;
+  box-shadow:
+    0 0 0 4px #0d0812,
+    inset 0 0 0 1px #4a2a3c;
+}
+.ses-b.cue .ses-p span {
+  color: #d9c3cd;
+}
+.ses-r {
+  display: flex;
+  gap: 12px;
+  margin-top: 16px;
+}
+.ses-b:empty {
+  display: none;
+}
+.ses-r .btn {
+  flex: 1;
+  justify-content: center;
+  text-align: center;
+  min-height: 48px;
+  margin: 0;
+  background: #d4142a;
+  color: #fff;
+  border: 0;
+  box-shadow: 0 0 0 4px #0d0812;
+}
+.ses-r .btn.ghost {
+  background: #2a1c2a;
+}
+@media (hover: hover) {
+  .ses-r .btn:hover {
+    background: #b51023;
+  }
+  .ses-r .btn.ghost:hover {
+    background: #3d2a3d;
+  }
+}
+.ses-r .btn:active {
+  transform: translateY(2px);
+}
+.ses-k {
+  position: absolute;
+  z-index: 1;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.ses button:focus-visible {
+  outline: 3px solid #ffb0c0;
+  outline-offset: 3px;
+}
+.ses-k:focus-visible {
+  outline-color: #a30f22;
+  outline-offset: -2px;
+}
+@media (max-height: 460px) {
+  .ses-p {
+    padding: 7px 12px;
+  }
+  .ses-r {
+    margin-top: 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ses-c {
+    transition: none;
+  }
+}
+@media (min-width: 1000px) and (min-height: 700px) {
+  .ses-b {
+    width: 440px;
+  }
+  .ses-p p {
+    font-size: 1.25rem;
+  }
+  .ses-p span,
+  .ses-p b {
+    font-size: 0.9375rem;
+  }
+}

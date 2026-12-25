@@ -17,6 +17,14 @@
     cur = "",
     st = "Saves by itself as you type.";
   if (!K || !K.readFlows) return;
+  function jump(t, f) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "btn";
+    b.textContent = t;
+    b.addEventListener("click", f);
+    return b;
+  }
   function nice(w) {
     return K.CAST[w].real.toLowerCase().replace(/(^|\s)\w/g, function (c) {
       return c.toUpperCase();
@@ -340,6 +348,17 @@
         class: "lead",
         text: "Pick a square to open a talk or start one. Type on the left, see where every answer goes on the right, then watch it.",
       }),
+      h(
+        "div",
+        { class: "rowbtns" },
+        jump("DON'S SIDE MISSION", function () {
+          K.meet("silver", true);
+          K.watch(VAMPS.offerOf("press-record"));
+        }),
+        jump("STRAIGHT TO THE STUDIO", function () {
+          VAMPSESSION.open({});
+        }),
+      ),
       grid,
       h("p", { class: "dg-s", id: "wr-st", role: "status", text: st }),
       h(
@@ -371,4 +390,15 @@
     ];
   }
   window.VAMPWRITE = { view: view, all: all };
+  // the link at the top of the preview: plays Don's mission from the start
+  function trySession() {
+    if (location.hash !== "#try-session") return;
+    location.hash = "#news";
+    setTimeout(function () {
+      K.meet("silver", true);
+      if (window.VAMPS && VAMPS.offerOf) K.watch(VAMPS.offerOf("press-record"));
+    }, 700);
+  }
+  addEventListener("hashchange", trySession);
+  setTimeout(trySession, 2500);
 })();

@@ -37,6 +37,7 @@ Not in this job: new game features, buying gems, cash gifts, voice rooms.
 - `toss.js` and `toss-lines.js`: picking people up and throwing them. The crew by the head, the shift lead off his nest. Second throw of the lead is the eagle. Each real throw is -3.
 - `guide.js` draws the ring and the count in the top right. `whereTo()` in `social.js` says where each kind of mission points. New kind of mission: add it there and in `DID`.
 - `daynight.js` is the sun and moon when you press the star.
+- `session.js` is the scene behind Don's "Just Press Record" mission (`VAMPSESSION.open({ done })`). One canvas: the desk view sits on top of the keyboard view and the camera slides between them. A phone sees the middle 195 of 640, so keep anything important between x 222 and 418. The room follows photos of Red Dot Recording, except the glass is really on the engineer's right. The client is an iguana and stays ???. Ask Javi if he's Iggy, and if Red Dot and peermusic are okay with their names on it before it goes live.
 - TEMPO pinches from 0.7 to 2.4 (`sized()` in `orb.js`), saved as `vamp-orb-big`.
 - The menu scrolls itself by hand if the phone drops the finger (`hand` in `feel.js`). Its layout was checked in WebKit, touch only in Chrome.
 - `post.js` is the post steps. `network.js` still does the sending. On phones UPLOAD is hidden because POST asks what it is first.
@@ -50,6 +51,7 @@ Not in this job: new game features, buying gems, cash gifts, voice rooms.
 - Real names for HALO, Fangs, Spirit, Dino and Dreads
 - A yes on splitting the big files, and a separate go for any database change
 - Copyright contact, age rule, terms, and who answers reports
+- Okay from Red Dot Recording and peermusic to use their names in Don's session
 - 5 people to watch using the preview, and real songs from artists he knows
 
 ## Checks

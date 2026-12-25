@@ -453,6 +453,7 @@
     fetch: "picked up",
     days: "days",
     late: "nights",
+    record: "recorded",
   };
   function seen_(of, t) {
     return (of || []).some(function (o) {
@@ -648,6 +649,15 @@
       invite(q);
       return true;
     }
+    if (q.ev === "record")
+      return (
+        !!window.VAMPSESSION &&
+        VAMPSESSION.open({
+          done: function () {
+            side("record", "session");
+          },
+        })
+      );
     var w = whereTo(q, of);
     if (!w) return false;
     w.none = none; // it never turned up
@@ -682,15 +692,18 @@
     var h0 = location.hash.slice(1);
     if (q.ev === "visit") side("visit", h0 === "championships" ? "missions" : h0);
     // straight to the thing they asked for. If it isn't something you can point at, the mission itself
-    setTimeout(function () {
-      if (
-        ready(q) ||
-        !guideTo(q, S.side.on[id] ? S.side.on[id].of : [], function () {
+    setTimeout(
+      function () {
+        if (
+          ready(q) ||
+          !guideTo(q, S.side.on[id] ? S.side.on[id].of : [], function () {
+            showQuest(id);
+          })
+        )
           showQuest(id);
-        })
-      )
-        showQuest(id);
-    }, 1500);
+      },
+      q.ev === "record" ? 3200 : 1500,
+    ); // let him finish his sentence first
   }
   function showQuest(id) {
     // straight to the quests tab, with the new one lit up
@@ -737,9 +750,14 @@
         start: {
           say: q.offer,
           mood: "ex",
+          pick: [q.catch ? [q.ask1, "catch"] : ["I'm in", "yes", "side:" + q.id], ["What's it pay?", "pay"]],
+        },
+        catch: {
+          say: q.catch || "",
+          mood: "dots",
           pick: [
-            ["I'm in", "yes", "side:" + q.id],
-            ["What's it pay?", "pay"],
+            ["Aight, I got it", "yes", "side:" + q.id],
+            ["Pass", "no"],
           ],
         },
         pay: {
@@ -880,7 +898,7 @@
     });
     if (!l.length) return null;
     var big = l.filter(function (q) {
-      return q.ch;
+      return q.ch || (q.top && !S.side.done[q.id]);
     });
     S.side.last = Date.now();
     save();
@@ -1483,10 +1501,14 @@
                       VAMPGUIDE.show(person_(q.to, "They've got your money"));
                     })
                   : null
-                : whereTo(q, x.of) || q.ev === "invite"
-                  ? btn("btn", q.ev === "invite" ? "WRITE THE INVITE" : "SHOW ME WHERE", function () {
-                      guideTo(q, x.of);
-                    })
+                : whereTo(q, x.of) || q.ev === "invite" || q.ev === "record"
+                  ? btn(
+                      "btn",
+                      q.ev === "invite" ? "WRITE THE INVITE" : q.ev === "record" ? "GO TO THE STUDIO" : "SHOW ME WHERE",
+                      function () {
+                        guideTo(q, x.of);
+                      },
+                    )
                   : null,
             ),
             h("div", { class: "mq-r" }, h("span", { class: "pay" }, img("gem", 20), String(q.gems))),
@@ -4836,6 +4858,9 @@
     },
     tempoBack: tempoBack,
     claimFor: claimFor,
+    offerOf: function (id) {
+      return offerTree(by(SQ, id));
+    },
     leadTap: leadTap,
     fetch: fetch_,
     tempo: tempo,

@@ -15,6 +15,9 @@ Start here when you want to change something. Files marked (words) hold only tex
 | Picking people up and throwing them, and what they say | `toss.js`, `toss-lines.js` |
 | Missions showing you where, the count top right | `guide.js`, `whereTo()` in `social.js` |
 | Sun and moon on the light switch | `daynight.js` |
+| Don's session at Red Dot: what everybody says | `session-lines.js` (words) |
+| Don's session: the scene, the camera, the sounds | `session.js`, `session.css` |
+| Don's session: the room, the desk, the client, the keyboard | `tools/session.py` |
 | Posting steps | `post.js` |
 | The cosmic star | `tools/star.py` |
 | Share buttons: Apple's share sheet, or plain links where that won't open | `share.js` |
