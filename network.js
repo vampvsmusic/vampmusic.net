@@ -829,6 +829,7 @@
     return t;
   }
   function viewFeed() {
+    if (window.VAMPREEL && VAMPREEL.on()) return VAMPREEL.view();
     var tabs = [
       ["all", "all"],
       ["pictures", "pictures"],
@@ -882,6 +883,7 @@
     var items = feedItems();
     return [
       h("h1", { class: "sr", text: "feed" }),
+      window.VAMPREEL && VAMPREEL.bar ? VAMPREEL.bar(false) : null,
       ring,
       h(
         "div",
@@ -1287,6 +1289,13 @@
         artwork: [{ src: new URL("art/app-512.png", location.href).href, sizes: "512x512", type: "image/png" }],
       });
     });
+    ["previoustrack", "nexttrack"].forEach(function (k) {
+      try {
+        navigator.mediaSession.setActionHandler(k, function () {
+          if (window.VAMPLIB && VAMPLIB.on) VAMPLIB[k === "nexttrack" ? "next" : "prev"]();
+        });
+      } catch (e) {}
+    });
     ["play", "pause"].forEach(function (k) {
       try {
         navigator.mediaSession.setActionHandler(k, function () {
@@ -1316,9 +1325,47 @@
       },
     });
   }
+  // play a song from anywhere, button on the page or not. sec: where to start
+  function start(u, sec) {
+    var b = document.querySelector('[data-u="' + String(u.id).replace(/[^\w-]/g, "") + '"]'),
+      same = curId === u.id && !!au.src;
+    if (curBtn && curBtn !== b) setBtn(curBtn, "▶ PLAY", "Play " + curBtn.dataset.t, false);
+    curBtn = b;
+    curId = u.id;
+    curU = u;
+    if (!same) au.src = audioSrc(u);
+    if (sec != null) {
+      if (same && isFinite(au.duration) && au.duration) au.currentTime = Math.min(sec, au.duration - 0.2);
+      else
+        au.addEventListener(
+          "loadedmetadata",
+          function () {
+            if (curId === u.id) au.currentTime = Math.min(sec, au.duration - 0.2);
+          },
+          { once: true },
+        );
+    }
+    if (!same) window.dispatchEvent(new CustomEvent("vamp:track", { detail: u }));
+    var p = au.play();
+    return p && p.then ? p : Promise.resolve();
+  }
   function startAt(u, frac) {
     var b = document.querySelector('[data-u="' + String(u.id).replace(/[^\w-]/g, "") + '"]');
-    if (!b) return;
+    if (!b) {
+      var d = (curId === u.id && isFinite(au.duration) && au.duration) || Number(u.duration_seconds);
+      if (d) start(u, frac * d).catch(function () {});
+      else {
+        au.addEventListener(
+          "loadedmetadata",
+          function () {
+            if (curId === u.id) au.currentTime = frac * au.duration;
+          },
+          { once: true },
+        );
+        start(u).catch(function () {});
+      }
+      return;
+    }
     var go = function () {
       au.currentTime = frac * au.duration;
     };
@@ -1353,7 +1400,7 @@
       });
     }
     VAMPW.kick();
-    if (curBtn && curBtn.dataset.src) VAMPW.learn(curId, curBtn.dataset.src);
+    if (curU && !/^beat-/.test(curId)) VAMPW.learn(curId, audioSrc(curU));
     setBtn(curBtn, "❚❚ STOP", "Pause " + (curBtn && curBtn.dataset.t), false);
   });
   au.addEventListener("waiting", function () {
@@ -1388,12 +1435,12 @@
         return;
       }
       if (curBtn && curBtn !== b) setBtn(curBtn, "▶ PLAY", "Play " + curBtn.dataset.t, false);
-      if (curId !== u.id) {
-        au.src = src;
-      }
+      var other = curId !== u.id;
+      if (other) au.src = src;
       curBtn = b;
       curId = u.id;
       curU = u;
+      if (other) window.dispatchEvent(new CustomEvent("vamp:track", { detail: u }));
       setBtn(b, "… LOADING", "Loading " + label, true);
       var p = au.play();
       if (p && p.catch)
@@ -2085,7 +2132,8 @@
   // ---------- router ----------
   function parse() {
     // plain hashes: #news, #p-<id>, #m-<slug>, #search-<q> (old #/x/y links still work)
-    var raw = decodeURIComponent((location.hash || "#news").replace(/^#\/?/, ""));
+    var raw = decodeURIComponent((location.hash || (C.social ? "#home" : "#news")).replace(/^#\/?/, ""));
+    if (raw === "home" && !C.social) raw = "news"; // the building is part of the test side
     var old = raw.split("/");
     if (old.length > 1)
       raw =
@@ -2111,7 +2159,11 @@
     }
     if (/^m-/.test(raw)) return { folder: "missions", view: "mission", id: raw.slice(2) };
     if (/^search-/.test(raw)) return { folder: "", view: "search", id: raw.slice(7) };
-    return { folder: MERGED[raw] || raw || "news", view: "folder", raw: raw === "quests" ? "missions" : raw };
+    return {
+      folder: MERGED[raw] || raw || (C.social ? "home" : "news"),
+      view: "folder",
+      raw: raw === "quests" ? "missions" : raw,
+    };
   }
   var lastKey = "";
   function render(force) {
@@ -2123,6 +2175,7 @@
     lastKey = key;
     timers.forEach(clearInterval);
     timers = [];
+    document.documentElement.classList.remove("reeling", "homing");
     var v = $("view"),
       out,
       sv;
@@ -2141,6 +2194,12 @@
     } else if (r.view === "search") {
       out = (window.VAMPS && VAMPS.search(r.id)) || viewSearch(r.id);
       setPath(["search"]);
+    } else if (window.VAMPHOME && VAMPHOME.on && r.folder === "home") {
+      out = VAMPHOME.view();
+      setPath(["home"]);
+    } else if (window.VAMPLIB && VAMPLIB.on && /^library/.test(r.folder)) {
+      out = VAMPLIB.view(r.folder.slice(8));
+      setPath(["library"]);
     } else if (window.VAMPS && (sv = VAMPS.view(r.folder))) {
       out = sv.out;
       setPath(sv.path);
@@ -2644,6 +2703,21 @@
     hush: function () {
       au.pause();
     },
+    au: au,
+    start: start,
+    track: function () {
+      return curU;
+    },
+    wave: waveFor,
+    song: function (id) {
+      return (
+        D.uploads.filter(function (u) {
+          return String(u.id) === String(id);
+        })[0] || null
+      );
+    },
+    share: share,
+    seen: fmtDay,
     playing: function () {
       return curU && !au.paused && !au.ended ? { u: curU, t: au.currentTime, d: au.duration } : null;
     },

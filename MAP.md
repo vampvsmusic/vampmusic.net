@@ -18,6 +18,11 @@ Start here when you want to change something. Files marked (words) hold only tex
 | Photo jobs: what everybody says, and every answer | `shoot-lines.js` (words, the rules are at the top) |
 | Photo jobs: the hall, the studio, the camera, the frozen moment | `shoot.js`, `shoot.css`, drawings in `tools/shoot.py` |
 | Pay by the hour, the promotion announcement | `pay.js`, numbers in `job-lines.js` (`pay` and `PAY`) |
+| Home: the building, the rooms, the buttons at the bottom of a phone | `home.js`, `app.css`, room names in `app-lines.js` (`ROOMS`) |
+| The full screen feed, its settings, floating comments and gifts, hold to vote | `reel.js`, `app.css` |
+| The crate, playlists, likes, up next, the small and big player | `player.js`, `app.css` |
+| The crew's group chat | `thread.js`, words in `app-lines.js` (`CHAT`) |
+| Pixel covers for songs with no picture | `covers.js` |
 | Don's session at Red Dot: what everybody says | `session-lines.js` (words) |
 | Don's session: the scene, the camera, the sounds | `session.js`, `session.css` |
 | Don's session: the room, the desk, the client, the keyboard | `tools/session.py` |

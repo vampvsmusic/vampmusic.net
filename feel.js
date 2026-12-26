@@ -323,7 +323,7 @@
     // things that already use a sideways finger keep it
     if (
       t.closest(
-        "input,textarea,select,.wv,.rm,.orb,.dock,.dmp,.colors,.vbat,.vsay,.crew,[data-noswipe],dialog,[role=slider]",
+        "input,textarea,select,.wv,.rm,.orb,.dock,.dmp,.lib ul,.rl-s,.mini,.colors,.vbat,.vsay,.crew,[data-noswipe],dialog,[role=slider]",
       )
     )
       return true;

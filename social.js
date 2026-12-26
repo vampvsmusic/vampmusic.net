@@ -76,6 +76,23 @@
     x: "M6 6l12 12M18 6L6 18",
     gear: "M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4",
     talk: "M4 5h16v11H10l-4.5 4v-4H4zM8 9h8M8 12h5",
+    play: "M7 4.5v15l12-7.5z",
+    pause: "M8 5v14M16 5v14",
+    next: "M5 5v14l10-7zM19 5v14",
+    prev: "M19 5v14L9 12zM5 5v14",
+    shuffle:
+      "M3 7h4c5 0 5 10 10 10h4M18 14l3 3-3 3M3 17h4c1.6 0 2.7-1 3.6-2.4M13.4 9.4C14.300 8 15.400 7 17 7h4M18 4l3 3-3 3",
+    repeat: "M4 11V9a3 3 0 0 1 3-3h13M17 3l3 3-3 3M20 13v2a3 3 0 0 1-3 3H4M7 21l-3-3 3-3",
+    queue: "M4 6h16M4 11h16M4 16h9M17 14v6M14 17h6",
+    plus: "M12 5v14M5 12h14",
+    dots: "M4.5 11.5h1v1h-1zM11.5 11.5h1v1h-1zM18.5 11.5h1v1h-1z",
+    crate: "M3 10h18v10H3zM7 10V5M11 10V4M15 10V5M19 10V6M3 15h18",
+    house: "M5 21V4h9v17M14 9h5v12M8 8h3M8 12h3M8 16h3M3 21h18",
+    reel: "M7 3h10v18H7zM11 9.500v5l3.500-2.500zM3 7v10M21 7v10",
+    share: "M12 15V4M8 7.500L12 3.500l4 4M6 11H5v10h14V11h-1",
+    moon: "M19 14.500A8 8 0 0 1 9.500 5 8 8 0 1 0 19 14.500",
+    down: "M5 9l7 7 7-7",
+    look: "M10.500 17a6.500 6.500 0 1 0 0-13 6.500 6.500 0 0 0 0 13M15.500 15.500L21 21",
   };
   function svg(n, s) {
     var e = document.createElementNS("http://www.w3.org/2000/svg", "svg"),
@@ -480,6 +497,10 @@
     // the feed can be on another tab, or the grid. Put it back so there's something to point at
     return function () {
       var e = f();
+      if (!e && location.hash === "#feed" && window.VAMPREEL && VAMPREEL.on()) {
+        VAMPREEL.list(); // full screen doesn't have every button. The regular feed does
+        return f();
+      }
       if (!e && location.hash === "#feed") {
         var t = document.querySelector('#view .ftabs button[aria-label="list view"][aria-pressed="false"]');
         if (!t) t = document.querySelector("#view .ftabs button");
@@ -493,6 +514,8 @@
     return {
       say: say,
       find: function () {
+        if (location.hash === "#feed" && window.VAMPREEL && VAMPREEL.on()) VAMPREEL.list(); // nobody walks around in full screen
+        if (window.VAMPHOME && VAMPHOME.call) VAMPHOME.call();
         var a = K.hand && K.hand.first(w);
         if (!a && K.hand && Date.now() - tried > 2500) {
           tried = Date.now();
@@ -2678,10 +2701,14 @@
         );
         b.addEventListener("click", function () {
           if (needName()) return;
-          S.react[key] = S.react[key] === r ? null : r;
-          save();
+          if (r === "heart") like(key);
+          else {
+            if (liked(key)) like(key, false);
+            S.react[key] = S.react[key] === r ? null : r;
+            save();
+            if (S.react[key]) count("react", key);
+          }
           draw();
-          if (S.react[key]) count("react", key);
           row.querySelectorAll(".rx")[REACT.indexOf(r)].focus();
         });
         row.appendChild(b);
@@ -2809,9 +2836,7 @@
         e.preventDefault();
         var v = inp.value.trim();
         if (!v || needName()) return;
-        S.comments.push({ on: key, who: "me", text: v, at: at, t: Date.now() });
-        save();
-        count("comment", key);
+        comment(key, v, at);
         draw();
         talk();
         list.querySelector("input").focus();
@@ -2825,6 +2850,29 @@
     box.appendChild(row);
     box.appendChild(list);
     return box;
+  }
+  function comment(key, text, at) {
+    S.comments.push({ on: key, who: "me", text: text, at: at == null ? null : at, t: Date.now() });
+    save();
+    count("comment", key);
+  }
+  // a heart is a like, and what you like goes in your crate
+  function liked(key) {
+    return S.react[key] === "heart";
+  }
+  function like(key, v) {
+    if (needName()) return false;
+    if (v == null) v = !liked(key);
+    S.react[key] = v ? "heart" : null;
+    S.lib = S.lib || {};
+    S.lib.liked = S.lib.liked || {};
+    if (v) S.lib.liked[key] = Date.now();
+    else delete S.lib.liked[key];
+    save();
+    if (v) count("react", key);
+    redrawUnder(key);
+    window.dispatchEvent(new CustomEvent("vamp:like", { detail: { key: key, on: v } }));
+    return v;
   }
   function redrawUnder(key) {
     document.querySelectorAll(".un").forEach(function (b) {
@@ -2842,6 +2890,26 @@
   }
 
   // ---------- giving: gems now, cash when payments are hooked up ----------
+  function hand(pid, song, kind, n, text) {
+    if (kind === "gems") gems(-n);
+    var np = song && N.playing(),
+      g = {
+        to: pid,
+        song: song,
+        who: "me",
+        kind: kind,
+        n: n,
+        text: text || "",
+        at: np && np.u.id === song ? np.t : null,
+        t: Date.now(),
+      };
+    S.gifts.push(g);
+    save();
+    badge("patron");
+    xp(5);
+    if (kind === "gems") side("give-gem");
+    return g;
+  }
   function give(pid, song) {
     if (needName()) return;
     var p = person(pid),
@@ -2906,20 +2974,7 @@
             toast("sweat", "Not enough gems", "You have " + S.gems);
             return;
           }
-          if (kind === "gems") gems(-n);
-          var np = song && N.playing(),
-            g = {
-              to: pid,
-              song: song,
-              who: "me",
-              kind: kind,
-              n: n,
-              text: note.value.trim(),
-              at: np && np.u.id === song ? np.t : null,
-              t: Date.now(),
-            };
-          S.gifts.push(g);
-          save();
+          var g = hand(pid, song, kind, n, note.value.trim());
           N.closeDlg();
           if (song) {
             redrawUnder("u:" + song);
@@ -2927,15 +2982,12 @@
               bubble(g, "left", song);
             }, 250);
           }
-          badge("patron");
-          xp(5);
           if (!song)
             toast(
               "gem",
               (kind === "cash" ? "$" + n + " (pretend)" : n + " gems") + " to " + p.display_name,
               "It's in their account",
             );
-          if (kind === "gems") side("give-gem");
         }),
       );
     }
@@ -3012,6 +3064,7 @@
     requestAnimationFrame(follow_);
   }
   function bubble(c, side, song) {
+    if (window.VAMPREEL && VAMPREEL.pop && VAMPREEL.pop(c, whoOf(c.who, c.name), song)) return; // full screen feed has its own
     var w = waveOf(song);
     if (!w) return;
     var o = whoOf(c.who, c.name),
@@ -3884,6 +3937,7 @@
     blip.setAttribute("aria-label", "Messages" + (n ? ", " + n + " unread" : ""));
     dock.dataset.side = S.dock.side;
     dock.hidden = !D.loaded;
+    window.dispatchEvent(new CustomEvent("vamp:marks"));
     document.querySelectorAll("[data-n=dm]").forEach(function (e) {
       e.textContent = n || "";
       e.hidden = !n;
@@ -3994,6 +4048,7 @@
           return !S.dms[i] && person(i);
         }),
       );
+    if (window.VAMPTHREAD) ul.appendChild(h("li", null, VAMPTHREAD.row()));
     ids.forEach(function (id) {
       var p = person(id),
         m = last(id),
@@ -4238,7 +4293,8 @@
             ? h("small", { text: m.ans === "yes" ? "you're in" : "passed" })
             : null,
       );
-    } else b = h("div", { class: "bub" + (mine ? " mine " + (ct ? ct.css : "") : ""), text: m.text });
+    } else if (m.song && window.VAMPLIB && VAMPLIB.card) b = VAMPLIB.card(m.song);
+    else b = h("div", { class: "bub" + (mine ? " mine " + (ct ? ct.css : "") : ""), text: m.text });
     if (!mine) {
       var r = h(
         "button",
@@ -4892,6 +4948,40 @@
     tempoBack: tempoBack,
     claimFor: claimFor,
     promote: promote,
+    svg: svg,
+    like: like,
+    liked: liked,
+    comment: comment,
+    commentsOf: commentsOf,
+    giftsOf: giftsOf,
+    reacts: reacts,
+    keyOf: keyOf,
+    give: give,
+    hand: hand,
+    follow: follow,
+    face: face,
+    person: person,
+    send: send,
+    thread: openThread,
+    newest: newest,
+    unread: unread,
+    jobs: open_,
+    count: count,
+    dm: {
+      panel: panel,
+      head: head,
+      list: list,
+      show: function (v) {
+        show(v);
+        if (v) list();
+      },
+      open: function () {
+        return !panel.hidden;
+      },
+      clear: function () {
+        cur = null;
+      },
+    },
     offerOf: function (id) {
       return offerTree(by(SQ, id));
     },
@@ -4926,6 +5016,8 @@
         ul = h(
           "ul",
           { class: "mains" },
+          navRow("home", svg("house"), "home", null, f === "home"),
+          navRow("library", svg("crate"), "library", null, /^library/.test(f)),
           navRow("explore", svg("grid"), "explore", null, /^explore/.test(f)),
           navRow("groups", svg("three", 22), "groups", null, /^groups/.test(f)),
           h(

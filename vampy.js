@@ -1481,7 +1481,7 @@
   }
   function nextStep() {
     var n = step + 1;
-    if (TOUR[step] && TOUR[step].act && !document.querySelector(".wv"))
+    if (TOUR[step] && TOUR[step].act && !document.querySelector(".wv") && !(window.VAMPN && VAMPN.D.uploads.length))
       while (n < TOUR.length && (TOUR[n].act || TOUR[n].sub)) n++;
     while (n < TOUR.length && TOUR[n].hit && !TOUR[n].go && !TOUR[n].tempo && !find(TOUR[n])) n++;
     return n;
@@ -1531,6 +1531,7 @@
     var s = TOUR[i],
       n = 0;
     step = i;
+    if (s.go === "feed" && window.VAMPREEL && VAMPREEL.on()) VAMPREEL.list(); // he needs the squares on a page he can stand on
     back.hidden = !been.length;
     clearInterval(typing);
     clearTimeout(later);

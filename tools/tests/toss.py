@@ -10,7 +10,7 @@ with sync_playwright() as pw:
     b=pw.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
     def page(w=390,h=664,touch=True,**k):
         c=b.new_context(viewport={'width':w,'height':h},device_scale_factor=2 if touch else 1,has_touch=touch,is_mobile=touch,**k); p=c.new_page(); p.set_default_timeout(6000); p.on('pageerror',lambda e: errs.append(str(e)+(e.stack or '')[:200])); p.add_init_script(MET); me(p)
-        p.goto('http://localhost:8811/index.html'); p.wait_for_timeout(3000); p.evaluate("VAMPCREW.TREES.forEach(t=>{t.when='x'})"); return c,p
+        p.goto('http://localhost:8811/index.html#news'); p.wait_for_timeout(3000); p.evaluate("VAMPCREW.TREES.forEach(t=>{t.when='x'})"); return c,p
     c,p=page(); W=p.wait_for_timeout; E=p.evaluate; sh=lambda n:p.screenshot(path=f'{OUT}/{n}.png'); s=c.new_cdp_session(p)
     def t(k,*q): s.send('Input.dispatchTouchEvent',{'type':k,'touchPoints':[{'x':a[0],'y':a[1],'id':i} for i,a in enumerate(q)]})
     def bring(w): E("w=>{VAMPCREW.test.time(13*60);VAMPCREW.test.clear();VAMPCREW.test.enter(w,'pop',9e6)}",w); W(1800); return E("()=>{const r=VAMPCREW.test.cast()[0].hit.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]}")

@@ -1,4 +1,4 @@
-# Handoff, December 23, 2026
+# Handoff, December 25, 2026
 
 ## The goal
 VAMP is a music community: put songs up, vote LIGHT or VAMP on each part, and win cash in championships. The staff are pixel characters who hand out missions.
@@ -42,6 +42,14 @@ Not in this job: new game features, buying gems, cash gifts, voice rooms.
 - Every raise and promotion goes through `promote()` in `social.js` and shows with `VAMPPAY.tell()`.
 - Once you've met the client in Don's session, the blinding light is off the next time (`vamp-client`).
 - `session.js` is the scene behind Don's "Just Press Record" mission (`VAMPSESSION.open({ done })`). One canvas: the desk view sits on top of the keyboard view and the camera slides between them. A phone sees the middle 195 of 640, so keep anything important between x 222 and 418. The room follows photos of Red Dot Recording, except the glass is really on the engineer's right. The client is an iguana and stays ???. Ask Javi if he's Iggy, and if Red Dot and peermusic are okay with their names on it before it goes live.
+- **Home is the building** (`home.js`). Every page is a room, and whoever's on shift stands in theirs. New page: give it a room in `ROOMS` in `app-lines.js` and a `.door-` picture in `app.css`. With `social: false`, `#home` shows the news instead.
+- **The feed has two looks** (`S.feed.view`): `full` (`reel.js`) and `list` (the old one in `network.js`). Missions that point at a button or a person switch to `list` until you leave the page (`VAMPREEL.list()`). Nobody from the crew walks around in full screen. Only the page you're on and its neighbors keep a live waveform.
+- In full screen: hold the top half for LIGHT, the bottom half for VAMP, tap to pause, tap twice to like. The heart is the same thing as the heart reaction.
+- **The library** (`player.js`) is saved in `S.lib`. A heart anywhere puts a song in Liked. When a list runs out, autoplay picks the same genre or type. It has the usual music app features but none of Spotify's look, on purpose.
+- **The crew chat** (`thread.js`): one short episode a day, seven of them, then around again. Swiping a song there is a real vote on the first square you haven't used. 5 gems a day.
+- At home the walking crew is hidden until you tap somebody or a mission needs them (`VAMPHOME.call()`). The tour uses the scrolling feed.
+- On phones, messages open as a small window above the bottom buttons.
+- `tools/tests/v1h.py` starts everybody on the scrolling feed, because the older checks need the crew on screen. `app.py` tests the full screen one.
 - TEMPO pinches from 0.7 to 2.4 (`sized()` in `orb.js`), saved as `vamp-orb-big`.
 - The menu scrolls itself by hand if the phone drops the finger (`hand` in `feel.js`). Its layout was checked in WebKit, touch only in Chrome.
 - `post.js` is the post steps. `network.js` still does the sending. On phones UPLOAD is hidden because POST asks what it is first.

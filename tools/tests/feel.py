@@ -43,13 +43,13 @@ with sync_playwright() as pw:
     p.get_by_role('button',name='DONE').tap(); W(100); p.locator('#mode').tap(); W(900); ok('star flips the lights',p.evaluate("document.documentElement.dataset.mode")!=m0); sh('light')
     p.locator('.tab').tap(); W(500); sh('menu-light'); p.touchscreen.tap(375,400); W(400); p.locator('#mode').tap(); W(300)
     # posting a picture
-    p.locator('#post').tap(); W(500); sh('post1'); p.locator('.pw-k button').nth(2).tap(); W(500); sh('post2'); ok('cannot skip the picture',p.locator('.pw-n').is_disabled())
+    p.locator('#tabs [data-t=post]').tap(); W(500); sh('post1'); p.locator('.pw-k button').nth(2).tap(); W(500); sh('post2'); ok('cannot skip the picture',p.locator('.pw-n').is_disabled())
     p.locator('.pw-drop input').set_input_files('og.png' if os.path.exists('og.png') else '../og.png'); W(400); sh('post3'); p.locator('.pw-n').tap(); W(500)
     p.locator('.pw textarea').fill('Late one at the studio'); sh('post4'); p.locator('.x-close,.pw-x').first.tap(); W(400); p.locator('.pw-n').tap(); W(400); ok('back keeps your words',p.locator('.pw textarea').input_value()=='Late one at the studio')
     p.locator('.pw-n').tap(); W(500); sh('post5'); p.locator('.pw-n').tap(); W(500); sh('post6'); ok('post waits for the boxes',p.locator('.pw-go').is_disabled())
     p.locator('#acc').check(); p.locator('#acc2').check(); p.get_by_text('tap to pass').tap(); W(150); p.locator('.pw-go').tap(); W(2500); ok('it posts',"It's in" in p.locator('#dlg').inner_text()); sh('post7'); p.keyboard.press('Escape'); W(300)
     # a song
-    p.locator('#post').tap(); W(400); p.locator('.pw-k button').nth(0).tap(); W(400); p.locator('.pw-drop input').set_input_files('/home/claude/preview/preview.mp3'); W(300); p.locator('.pw-n').tap(); W(400); p.locator('.pw-big').fill('Test'); p.locator('.pw-n').tap(); W(400); sh('song4'); p.locator('.pw-n').tap(); W(400); p.locator('.pw-n').tap(); W(400); ok('song gets to last look','Test' in p.locator('.pw-card').inner_text()); p.locator('#acc').check(); p.locator('#acc2').check(); p.get_by_text('tap to pass').tap(); p.locator('.pw-go').tap(); W(9500); ok('song sends',"It's in" in p.locator('#dlg').inner_text()); p.keyboard.press('Escape')
+    p.locator('#tabs [data-t=post]').tap(); W(400); p.locator('.pw-k button').nth(0).tap(); W(400); p.locator('.pw-drop input').set_input_files('/home/claude/preview/preview.mp3'); W(300); p.locator('.pw-n').tap(); W(400); p.locator('.pw-big').fill('Test'); p.locator('.pw-n').tap(); W(400); sh('song4'); p.locator('.pw-n').tap(); W(400); p.locator('.pw-n').tap(); W(400); ok('song gets to last look','Test' in p.locator('.pw-card').inner_text()); p.locator('#acc').check(); p.locator('#acc2').check(); p.get_by_text('tap to pass').tap(); p.locator('.pw-go').tap(); W(9500); ok('song sends',"It's in" in p.locator('#dlg').inner_text()); p.keyboard.press('Escape')
     c.close()
     # front desk and the tour
     c,p=phone(user=False); W=p.wait_for_timeout; W(2500); p.locator('.desk-a input').fill('Javi'); p.get_by_role('button',name='NEXT').tap(); W(1500); sh('roles')

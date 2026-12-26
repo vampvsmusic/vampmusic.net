@@ -186,6 +186,7 @@
     W = 0,
     H = 0,
     DPR = 1,
+    TAB = 0,
     L = 0,
     sheet = null,
     cast = [],
@@ -208,11 +209,13 @@
     if (phone() && W === innerWidth && Math.abs(H - innerHeight) < 160) return;
     DPR = Math.min(2, window.devicePixelRatio || 1);
     W = innerWidth;
-    H = innerHeight;
+    TAB = (document.getElementById("tabs") || {}).offsetHeight || 0; // on a phone they stand behind the buttons at the bottom
+    H = innerHeight - TAB;
     [layer, cv].forEach(function (e) {
       // hung from the bottom edge, so they ride along with it
       e.style.top = phone() ? "auto" : "";
       e.style.height = phone() ? H + "px" : "";
+      e.style.bottom = TAB ? TAB + "px" : "";
     });
     cv.width = Math.round(W * DPR);
     cv.height = Math.round(H * DPR);
