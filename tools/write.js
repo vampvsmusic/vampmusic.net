@@ -399,6 +399,19 @@
       if (window.VAMPS && VAMPS.offerOf) K.watch(VAMPS.offerOf("press-record"));
     }, 700);
   }
+  // and the photo job: whichever one you're on, no waiting. They all count, so you can play them in a row
+  function tryPhoto() {
+    if (location.hash !== "#try-photo") return;
+    location.hash = "#missions";
+    setTimeout(function () {
+      if (!window.VAMPS || VAMPS.needName()) return;
+      var q = VAMPSHOOT.current();
+      if (q && VAMPS.S.shoot[q.id]) VAMPS.S.shoot[q.id].until = 0;
+      VAMPSHOOT.open(q ? q.id : K.SHOOTS[0].id, q ? {} : { test: 1 });
+    }, 700);
+  }
+  addEventListener("hashchange", tryPhoto);
+  setTimeout(tryPhoto, 2500);
   addEventListener("hashchange", trySession);
   setTimeout(trySession, 2500);
 })();

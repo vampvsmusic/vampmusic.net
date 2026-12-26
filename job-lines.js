@@ -2,6 +2,7 @@
 // Safe to edit without knowing code. Keep the quotes and commas.
 //
 //  JOBS   titles the staff gives you. at: points. A favor is 1, a story chapter or a lesson from the king is 3.
+//         pay: gems an hour while you're here. A finished photo job adds 5 more. The most anybody makes is 100 (PAY)
 //         who: who gives you the news. say: what they say. gems: what comes with it
 //  HEAR   how people talk to you depending on your job. "poke+intern" (new), "poke+staff" (after that), "poke+boss" (near the top)
 //  GIFTS  what you can hand somebody. cost in gems. art is the picture, one letter a pixel (colors are at the bottom of bond.js)
@@ -12,16 +13,19 @@
   var K = window.VAMPCREW;
 
   K.JOBS = [
-    { at: 0, title: "Intern", who: "girl", gems: 0, say: "You're the intern. Everybody was the intern. Except the king, he skipped it, and you can tell." },
-    { at: 2, title: "Coffee Runner", who: "rex", gems: 15, say: "You came back. Most of them don't. You're on coffee now. The king takes oat milk. He thinks it's from a unicorn. Leave it." },
-    { at: 5, title: "Second Assistant", who: "silver", gems: 20, say: "Second assistant. There's no first. I didn't want to say there was a race and you were losing it." },
-    { at: 9, title: "Assistant", who: "dreads", gems: 25, say: "You're an assistant now. That means I ask if it's too loud and you say no. That's the whole interview." },
-    { at: 14, title: "Regular", who: "fang", gems: 30, say: "Nobody's asked who you are in a week. That's a title in this building. I wrote it down. Regular." },
-    { at: 20, title: "Night Manager", who: "girl", gems: 40, say: "Here's the front door key. If it's raining, let people in. If it's a guy named Marcus, it's not raining." },
-    { at: 28, title: "House Name", who: "dino", gems: 50, say: "They put your name on the wall. In pen. PEN. I'm still in pencil. I'm not upset, I'm proud of us." },
-    { at: 38, title: "Right Hand", who: "spirit", gems: 75, say: "I've known four right hands in this building. You're the first who knocks. It'll be strange when you're a story I tell." },
-    { at: 50, title: "Partner", who: "rex", gems: 100, say: "I put you on the mailbox. Partner. Your mail comes here now. So do you. Did you eat?" }
+    { at: 0, title: "Intern", pay: 10, who: "girl", gems: 0, say: "You're the intern. Everybody was the intern. Except the king, he skipped it, and you can tell." },
+    { at: 2, title: "Coffee Runner", pay: 15, who: "rex", gems: 15, say: "You came back. Most of them don't. You're on coffee now. The king takes oat milk. He thinks it's from a unicorn. Leave it." },
+    { at: 5, title: "Second Assistant", pay: 20, who: "silver", gems: 20, say: "Second assistant. There's no first. I didn't want to say there was a race and you were losing it." },
+    { at: 9, title: "Assistant", pay: 25, who: "dreads", gems: 25, say: "You're an assistant now. That means I ask if it's too loud and you say no. That's the whole interview." },
+    { at: 14, title: "Regular", pay: 30, who: "fang", gems: 30, say: "Nobody's asked who you are in a week. That's a title in this building. I wrote it down. Regular." },
+    { at: 20, title: "Night Manager", pay: 40, who: "girl", gems: 40, say: "Here's the front door key. If it's raining, let people in. If it's a guy named Marcus, it's not raining." },
+    { at: 28, title: "House Name", pay: 50, who: "dino", gems: 50, say: "They put your name on the wall. In pen. PEN. I'm still in pencil. I'm not upset, I'm proud of us." },
+    { at: 38, title: "Right Hand", pay: 60, who: "spirit", gems: 75, say: "I've known four right hands in this building. You're the first who knocks. It'll be strange when you're a story I tell." },
+    { at: 50, title: "Partner", pay: 75, who: "rex", gems: 100, say: "I put you on the mailbox. Partner. Your mail comes here now. So do you. Did you eat?" }
   ];
+
+  // the clock. top: most gems an hour. photo: what each finished photo job adds to your hour. shift: hours a day that pay. away: minutes of doing nothing before it stops
+  K.PAY = { top: 100, photo: 5, shift: 3, away: 5, shot: 40 };
 
   K.HEAR = [
     ["rex", "poke+intern", "You're the intern, right? First rule. If the sandwich has a name on it, it has a family."],

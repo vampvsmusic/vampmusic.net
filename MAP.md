@@ -15,6 +15,9 @@ Start here when you want to change something. Files marked (words) hold only tex
 | Picking people up and throwing them, and what they say | `toss.js`, `toss-lines.js` |
 | Missions showing you where, the count top right | `guide.js`, `whereTo()` in `social.js` |
 | Sun and moon on the light switch | `daynight.js` |
+| Photo jobs: what everybody says, and every answer | `shoot-lines.js` (words, the rules are at the top) |
+| Photo jobs: the hall, the studio, the camera, the frozen moment | `shoot.js`, `shoot.css`, drawings in `tools/shoot.py` |
+| Pay by the hour, the promotion announcement | `pay.js`, numbers in `job-lines.js` (`pay` and `PAY`) |
 | Don's session at Red Dot: what everybody says | `session-lines.js` (words) |
 | Don's session: the scene, the camera, the sounds | `session.js`, `session.css` |
 | Don's session: the room, the desk, the client, the keyboard | `tools/session.py` |

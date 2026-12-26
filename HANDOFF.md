@@ -37,6 +37,10 @@ Not in this job: new game features, buying gems, cash gifts, voice rooms.
 - `toss.js` and `toss-lines.js`: picking people up and throwing them. The crew by the head, the shift lead off his nest. Second throw of the lead is the eagle. Each real throw is -3.
 - `guide.js` draws the ring and the count in the top right. `whereTo()` in `social.js` says where each kind of mission points. New kind of mission: add it there and in `DID`.
 - `daynight.js` is the sun and moon when you press the star.
+- Photo jobs (`shoot.js`, words in `shoot-lines.js`): five in a row, each from two people. Reporting them costs respect (-5 each) and they stay away 2 hours. Not taking the picture means no pay and another try in an hour. Taking it is +5 gems an hour for good, 40 up front, and counts 3 toward the next job. Saved in `S.shots` and `S.shoot`, pictures in `vamp-shots`.
+- Pay: 10 gems an hour as an intern, 75 as a partner, plus photos, top is 100. The clock only runs while the site is open and used, 3 hours a day. It's all on the player's own device for now. Once there are accounts, the server has to keep the clock, or people can cheat it.
+- Every raise and promotion goes through `promote()` in `social.js` and shows with `VAMPPAY.tell()`.
+- Once you've met the client in Don's session, the blinding light is off the next time (`vamp-client`).
 - `session.js` is the scene behind Don's "Just Press Record" mission (`VAMPSESSION.open({ done })`). One canvas: the desk view sits on top of the keyboard view and the camera slides between them. A phone sees the middle 195 of 640, so keep anything important between x 222 and 418. The room follows photos of Red Dot Recording, except the glass is really on the engineer's right. The client is an iguana and stays ???. Ask Javi if he's Iggy, and if Red Dot and peermusic are okay with their names on it before it goes live.
 - TEMPO pinches from 0.7 to 2.4 (`sized()` in `orb.js`), saved as `vamp-orb-big`.
 - The menu scrolls itself by hand if the phone drops the finger (`hand` in `feel.js`). Its layout was checked in WebKit, touch only in Chrome.

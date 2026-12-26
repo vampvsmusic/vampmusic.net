@@ -103,6 +103,15 @@
   function ease(t) {
     return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
   }
+  // once you've met him the lamp is off. You already know who it is
+  function knows(yes) {
+    try {
+      if (yes) localStorage.setItem("vamp-client", "1");
+      return !!localStorage.getItem("vamp-client");
+    } catch (e) {
+      return false;
+    }
+  }
   function open(o) {
     var K = window.VAMPCREW,
       T = K && K.SESSION;
@@ -129,7 +138,19 @@
       nos = 0,
       won = false,
       // the camera and everything that changes
-      V = { look: 0, zoom: 1, glare: 1, rec: 0, boom: 0, down: 0, face: 0, talk: false, lit: false, t0: 0, step: "in" };
+      V = {
+        look: 0,
+        zoom: 1,
+        glare: knows() ? 0 : 1,
+        rec: 0,
+        boom: 0,
+        down: 0,
+        face: 0,
+        talk: false,
+        lit: false,
+        t0: 0,
+        step: "in",
+      };
     now_ = d;
     d.setAttribute("aria-label", T.where[0]);
     cv.setAttribute("aria-hidden", "true");
@@ -433,6 +454,7 @@
       }
       V.step = "boom";
       won = true;
+      knows(true);
       V.down = 1;
       box.textContent = "";
       keys.forEach(function (b) {

@@ -203,13 +203,13 @@
   function feel(k) {
     window.dispatchEvent(new CustomEvent("vamp:feel", { detail: k })); // the lights on the menu
   }
-  function gems(n, why) {
+  function gems(n, why, quiet) {
     S.gems = Math.max(0, S.gems + n);
     save();
     document.querySelectorAll("[data-gems]").forEach(function (e) {
       e.textContent = S.gems.toLocaleString();
     });
-    if (n > 0) feel("good");
+    if (n > 0 && !quiet) feel("good");
     if (n > 0 && why) toast("gem", "+" + n + " gems", why);
   }
   function xp(n) {
@@ -410,6 +410,8 @@
       var nj = jobBox();
       if (nj) jb.replaceWith(nj);
     }
+    var xb = document.querySelector("section[data-shoot]");
+    if (xb && window.VAMPSHOOT) xb.replaceWith(VAMPSHOOT.box());
     var tb = document.querySelector("[data-train]");
     var mb = document.querySelector("[data-main]");
     if (mb) {
@@ -882,6 +884,7 @@
   }
   function wants(who) {
     // does somebody have a favor to ask? Puts the ! over their head
+    if (ON && S.me && window.VAMPSHOOT && VAMPSHOOT.from(who)) return true;
     return (
       ON &&
       !!S.me &&
@@ -892,6 +895,12 @@
     );
   }
   function offer(who, force) {
+    var ph = ON && S.me && window.VAMPSHOOT && (force || Date.now() - S.side.last > 60000) && VAMPSHOOT.offer(who);
+    if (ph) {
+      S.side.last = Date.now();
+      save();
+      return ph;
+    }
     if (!ON || !S.me || open_() >= MAXS || (!force && Date.now() - S.side.last < 60000)) return null;
     var l = SQ.filter(function (q) {
       return who.indexOf(q.from) > -1 && K.met(q.from) && free_(q);
@@ -942,7 +951,7 @@
     var big = SQ.filter(function (q) {
       return q.ch && S.side.done[q.id];
     }).length;
-    return (S.side.count || 0) + big * 2;
+    return (S.side.count || 0) + big * 2 + Object.keys(S.shots || {}).length * 3; // a photo job counts like a chapter
   }
   function jobNo() {
     var n = 0,
@@ -971,17 +980,37 @@
       e.textContent = job();
     });
   }
-  function promote() {
-    var n = jobNo();
-    if (!S.me || n <= (S.job || 0)) return;
-    S.job = n;
-    S.title = "";
-    var j = JB[n];
+  // shot: you just finished a photo job, { who, say, title }. That's a raise even when the job stays the same
+  function promote(shot) {
+    var n = jobNo(),
+      n0 = Math.min(S.job || 0, n),
+      up = n > (S.job || 0),
+      PY = window.VAMPPAY;
+    if (!S.me || (!up && !shot)) return;
+    var j = JB[n],
+      sum = shot && PY ? PY.shot : 0;
+    if (up) {
+      for (var i = n0 + 1; i <= n; i++) sum += JB[i].gems || 0;
+      S.job = n;
+      S.title = "";
+    }
     save();
-    toast("crown", j.title, "New job. It's on your door now");
-    if (j.gems) gems(j.gems, "Signing bonus");
+    if (sum) gems(sum, null);
     nameJob();
     marks();
+    if (PY) {
+      PY.tell({
+        promo: up,
+        title: up ? j.title : shot.title,
+        who: up ? j.who : shot.who,
+        say: up ? j.say : shot.say,
+        was: PY.rate(n0, Object.keys(S.shots || {}).length - (shot ? 1 : 0)),
+        now: PY.rate(n),
+        gems: sum,
+      });
+      return;
+    }
+    toast("crown", j.title, "New job. It's on your door now");
     // whoever decided it comes and tells you
     (function tell_(k) {
       setTimeout(
@@ -1033,6 +1062,7 @@
               : "There's nothing above this. People bring you the coffee now.",
           }),
           bar,
+          window.VAMPPAY ? VAMPPAY.box() : null,
         ),
       ),
       h(
@@ -1044,6 +1074,7 @@
             { class: i < n ? "got" : i === n ? "now" : "" },
             h("i", { "aria-hidden": "true" }),
             h("span", { text: q.title }),
+            q.pay ? h("small", { text: q.pay + " an hour" }) : null,
           );
         }),
       ),
@@ -4840,7 +4871,9 @@
     profile: profile,
     crowning: crowning,
     quests: function () {
-      return ON ? [jobBox(), sideBox(), mainBox(), trainBox(), quests()] : null;
+      return ON
+        ? [jobBox(), window.VAMPSHOOT && S.me ? VAMPSHOOT.box() : null, sideBox(), mainBox(), trainBox(), quests()]
+        : null;
     },
     offer: offer,
     wants: wants,
@@ -4858,6 +4891,7 @@
     },
     tempoBack: tempoBack,
     claimFor: claimFor,
+    promote: promote,
     offerOf: function (id) {
       return offerTree(by(SQ, id));
     },
@@ -4980,6 +5014,10 @@
         location.hash = "#producers";
         N.render(true);
       } else if (/^side:/.test(d)) takeSide(d.slice(5));
+      else if (/^shoot:/.test(d))
+        setTimeout(function () {
+          if (!needName()) VAMPSHOOT.open(d.slice(6));
+        }, 1100);
       else if (d === "dm") {
         show(true);
         list();

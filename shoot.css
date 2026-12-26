@@ -1,0 +1,399 @@
+/* The photo jobs (shoot.js) and the raise announcement (pay.js). The scene is always dark, the announcement follows light and vamp */
+.sho {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: #0a0610;
+  color: #f7eff2;
+  touch-action: manipulation;
+}
+.sho::backdrop {
+  background: #0a0610;
+}
+.sho-c {
+  position: absolute;
+  inset: 0;
+  image-rendering: pixelated;
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+.sho.up .sho-c {
+  opacity: 1;
+}
+.sho-x {
+  position: absolute;
+  z-index: 4;
+  right: 14px;
+  top: calc(12px + env(safe-area-inset-top));
+  min-width: 64px;
+  min-height: 44px;
+  border: 0;
+  background: #0d0812;
+  box-shadow: inset 0 0 0 1px #4a2a3c;
+  color: #f7eff2;
+  font:
+    500 0.75rem/1 "JB",
+    monospace;
+  cursor: pointer;
+}
+.sho-b {
+  position: absolute;
+  z-index: 2;
+  width: min(340px, calc(100% - 28px));
+  padding: 10px 12px 4px;
+  background: #fbf4ec;
+  color: #1a0f16;
+  box-shadow: 0 0 0 4px #0d0812;
+  cursor: pointer;
+}
+.sho-b[hidden] {
+  display: none;
+}
+.sho-b::after {
+  content: "";
+  position: absolute;
+  left: calc(var(--tip, 50%) - 10px);
+  bottom: -14px;
+  width: 20px;
+  height: 14px;
+  background:
+    linear-gradient(#fbf4ec, #fbf4ec) 50% 0/12px 6px no-repeat,
+    linear-gradient(#fbf4ec, #fbf4ec) 50% 4px/4px 6px no-repeat,
+    linear-gradient(#0d0812, #0d0812) 50% 100%/12px 8px no-repeat,
+    linear-gradient(#0d0812, #0d0812) 50% 0/20px 6px no-repeat;
+}
+.sho-b b {
+  display: block;
+  font-size: 0.8125rem;
+  color: #a30f22;
+}
+.sho-b b i {
+  font-style: normal;
+  font-weight: 400;
+  font-size: 0.75rem;
+  color: #6b4d5a;
+}
+.sho-b p {
+  margin: 4px 0 0;
+  font-size: 1rem;
+  line-height: 1.4;
+}
+.sho-b.you {
+  background: #0d0812;
+  color: #f7eff2;
+  box-shadow:
+    0 0 0 4px #0d0812,
+    inset 0 0 0 1px #4a2a3c;
+}
+.sho-b.you::after {
+  display: none;
+}
+.sho-b.you b {
+  color: #ff8a9c;
+}
+.sho-n {
+  display: flex;
+  justify-content: space-between;
+}
+.sho-n button {
+  min-width: 56px;
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font:
+    700 0.75rem/1 "JB",
+    monospace;
+  cursor: pointer;
+}
+.sho-k:disabled {
+  visibility: hidden;
+}
+.sho-r {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  display: flex;
+  gap: 12px;
+  width: min(480px, calc(100% - 28px));
+  transform: translateX(-50%);
+}
+.sho-r:empty {
+  display: none;
+}
+.sho-r .btn {
+  flex: 1;
+  justify-content: center;
+  min-height: 52px;
+  margin: 0;
+  border: 0;
+  background: #d4142a;
+  color: #fff;
+  text-align: center;
+  box-shadow: 0 0 0 4px #0d0812;
+}
+.sho-r .btn.ghost {
+  background: #2a1c2a;
+}
+.sho-r .btn.brk {
+  background: #ffc83a;
+  color: #1a0f16;
+}
+@media (hover: hover) {
+  .sho-r .btn:hover {
+    background: #b51023;
+  }
+  .sho-r .btn.ghost:hover {
+    background: #3d2a3d;
+  }
+  .sho-r .btn.brk:hover {
+    background: #ffd970;
+  }
+}
+.sho-r .btn:active {
+  transform: translateY(2px);
+}
+.sho-r.note {
+  flex-direction: column;
+  padding: 14px;
+  background: #0d0812;
+  box-shadow: inset 0 0 0 1px #4a2a3c;
+}
+.sho-r.note p {
+  margin: 0;
+  text-align: center;
+}
+.sho-r.card {
+  top: 50%;
+  bottom: auto;
+  width: min(320px, calc(100% - 28px));
+  transform: translate(-50%, -50%);
+}
+.sho-i {
+  flex: 1;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 20px 16px 16px;
+  background: #fbf4ec;
+  color: #1a0f16;
+  text-align: center;
+  box-shadow: 0 0 0 4px #0d0812;
+}
+.sho-i canvas {
+  width: 225px;
+  max-width: 80%;
+  image-rendering: pixelated;
+}
+.sho-i b {
+  font-size: 1.125rem;
+}
+.sho-i span {
+  font-size: 0.875rem;
+  color: #5a3f4c;
+}
+.sho-i .btn {
+  width: 100%;
+  margin-top: 12px;
+}
+/* the photo, still warm */
+.sho-p {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  top: 46%;
+  width: min(400px, calc(100% - 48px));
+  padding: 12px 12px 14px;
+  border: 0;
+  background: #fbf7f0;
+  color: #1a0f16;
+  box-shadow: 0 0 0 4px #0d0812;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transform: translate(-50%, -50%) rotate(-2deg);
+  animation: sho-p 0.5s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+.sho-p img {
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+}
+.sho-p span {
+  display: block;
+  margin-top: 12px;
+  font-size: 1rem;
+}
+.sho-p small {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.75rem;
+  color: #6b4d5a;
+}
+@keyframes sho-p {
+  from {
+    transform: translate(-50%, 60vh) rotate(6deg);
+  }
+}
+.sho button:focus-visible {
+  outline: 3px solid #ffb0c0;
+  outline-offset: 3px;
+}
+.sho-n button:focus-visible {
+  outline-color: #a30f22;
+  outline-offset: -4px;
+}
+.sho-b.you .sho-n button:focus-visible {
+  outline-color: #ffb0c0;
+}
+@media (min-width: 1000px) and (min-height: 700px) {
+  .sho-b {
+    width: 420px;
+  }
+  .sho-b p {
+    font-size: 1.125rem;
+  }
+}
+@media (max-height: 460px) {
+  .sho-b {
+    width: min(440px, calc(100% - 180px));
+    padding-top: 6px;
+  }
+  .sho-p {
+    width: 280px;
+  }
+}
+/* ---------- on the missions page ---------- */
+.shox-c {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.shox-c > div:last-child {
+  flex: 1 1 220px;
+}
+.shox-c p {
+  margin: 0.25rem 0 0.75rem;
+}
+.shox-p {
+  display: flex;
+}
+.shox-p .cpic:last-child {
+  transform: scaleX(-1);
+}
+.shox-g {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+.shox-g figure {
+  margin: 0;
+  padding: 6px 6px 8px;
+  background: #fbf7f0;
+  color: #1a0f16;
+}
+.shox-g img {
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+}
+.shox-g figcaption {
+  margin-top: 6px;
+  font-size: 0.75rem;
+}
+.jb-pay {
+  margin-top: 0.75rem;
+  font-size: 0.875rem;
+}
+.jb-pay b {
+  display: block;
+  color: var(--hi);
+}
+.jb-l li small {
+  display: block;
+  font-weight: 400;
+}
+/* ---------- you moved up ---------- */
+.raise {
+  width: min(380px, calc(100% - 28px));
+  max-height: calc(100% - 28px);
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  border: 2px solid var(--blood);
+  background: var(--panel);
+  color: var(--ink, var(--hi));
+}
+.raise::backdrop {
+  background: rgba(8, 4, 12, 0.78);
+}
+.raise-c {
+  display: grid;
+  justify-items: center;
+  gap: 0.25rem;
+  padding: 1.25rem 1.25rem 1.25rem;
+  text-align: center;
+}
+.raise-p {
+  image-rendering: pixelated;
+}
+.raise small {
+  font-size: 0.875rem;
+  color: var(--red-text);
+}
+.raise h2 {
+  margin: 0;
+  font-size: 1.625rem;
+  color: var(--hi);
+}
+.raise-s {
+  margin: 0.25rem 0 0;
+  font-size: 0.875rem;
+}
+.raise-n {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin: 1rem 0 0;
+  color: var(--hi);
+  font-variant-numeric: tabular-nums;
+}
+.raise-n s {
+  color: var(--ash);
+  font-size: 1.25rem;
+}
+.raise-n b {
+  font-size: 2.5rem;
+  line-height: 1;
+}
+.raise-g {
+  margin: 0.25rem 0 0;
+  font-size: 0.875rem;
+}
+.raise .btn {
+  justify-content: center;
+  width: 100%;
+  min-height: 48px;
+  margin-top: 1rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sho-c {
+    transition: none;
+  }
+  .sho-p {
+    animation: none;
+  }
+}
